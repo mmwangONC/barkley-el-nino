@@ -1,0 +1,70 @@
+name: fetch-onc-data
+
+# Harvests HF radar, ADCP (AS04, JF2C, SCVIP, SEVIP), CTD/O2 and Fraser River data
+# into the repository's `data` branch. Incremental: each run continues where the
+# last one stopped. Install at .github/workflows/fetch_data.yml
+
+on:
+  schedule:
+    - cron: '17 17 * * 1'        # Mondays 17:17 UTC, after the site update
+  workflow_dispatch:
+    inputs:
+      budget_minutes:
+        description: 'Minutes of downloading before saving (max ~320)'
+        default: '300'
+      only:
+        description: 'Which parts (comma list of fraser,scalar,adcp,radar)'
+        default: 'fraser,scalar,adcp,radar'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-onc-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install numpy pandas requests xarray netCDF4
+
+      - name: Open the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$URL" data >/dev/null 2>&1; then
+            git clone --depth 1 --branch data --single-branch "$URL" databranch
+          else
+            mkdir databranch && cd databranch && git init -b data && git remote add origin "$URL"
+            printf 'ONC Salish Sea data harvested by fetch_onc_data.py. Ocean Networks Canada data, CC-BY 4.0.\n' > README.md
+          fi
+
+      - name: Fetch data
+        timeout-minutes: 325
+        env:
+          ONC_TOKEN: ${{ secrets.ONC_TOKEN }}
+        run: |
+          python fetch_onc_data.py --data databranch \
+            --budget-min "${{ github.event.inputs.budget_minutes || '300' }}" \
+            --only "${{ github.event.inputs.only || 'fraser,scalar,adcp,radar' }}"
+
+      - name: Save to the data branch
+        if: always()
+        run: |
+          cd databranch
+          git config user.name  onc-data-bot
+          git config user.email actions@users.noreply.github.com
+          git add -A
+          git diff --staged --quiet && echo "nothing new" && exit 0
+          git commit -q -m "data update $(date -u +%F)"
+          git push origin data
