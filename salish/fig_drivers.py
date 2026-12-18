@@ -353,12 +353,12 @@ def fig_som(out, year=2024, recent=None):
     bx = np.floor((lon - lon.min()) * 111.32 * np.cos(np.radians(lat.mean())) / 2.0).astype(int)
     by = np.floor((lat - lat.min()) * 111.32 / 2.0).astype(int)
     _, first = np.unique(bx * 10000 + by, return_index=True)
-    thin = np.zeros(len(lon), bool); thin[first] = True
+    thin = np.ones(len(lon), bool)   # every 1 km cell (set to the 2 km lattice above to thin)
     for k, ax in enumerate(axs.flat):
         a, b = W[k, :n], W[k, n:]; s = np.hypot(a, b)
         lib.draw_coast(ax, ext)
         q = ax.quiver(lon[thin], lat[thin], (a / s)[thin], (b / s)[thin], s[thin], cmap="viridis", clim=(0, 30),
-                      scale=24, width=0.0045, headwidth=3.5, headlength=4, zorder=2)
+                      scale=34, width=0.0028, headwidth=3.5, headlength=4, zorder=2)
         for st in SOM_SITES:
             x, y = lib.site_xy(st)
             ax.plot(x, y, "^", color=S.RED, mec="k", mew=0.5, ms=5.5, zorder=5)
