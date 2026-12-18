@@ -71,8 +71,8 @@ def build(out):
         s = D[loc]["mean_sub"][per]
         a.plot(s.index, s, color=col, lw=1.1, label=f"{loc} ≈ {D[loc]['z'].mean():.0f} m (20-bin mean)")
     a.axhline(0, color=S.GREY, lw=0.6); a.set_ylabel("Subtidal along-channel\n(cm/s, + seaward)")
-    a.legend(loc="upper left", ncol=3); a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-    a.set_title(f"Daily subtidal along-channel flow, {t0:%d %b} – {t1:%d %b %Y}"); S.letter(a, "a", dx=-0.05)
+    a.set_ylim(top=a.get_ylim()[1] + 12); a.legend(loc="upper left", ncol=3); a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    a.set_title(f"Daily subtidal along-channel flow, {t0:%d %b %Y} – {t1:%d %b %Y}"); S.letter(a, "a", dx=-0.05)
     # b: mean profile
     b = fig.add_subplot(gs[1, 0])
     b.errorbar(surf[per].mean(), 0.5, xerr=surf[per].std(), fmt="o", color=S.BLUE, ms=5, capsize=2)
@@ -136,7 +136,7 @@ def build(out):
     ax.axhline(0, color=S.GREY, lw=0.6); ax.axvline(0, color=S.GREY, lw=0.6)
     ax.set_xlabel("Lag (days; positive = first series leads)"); ax.set_ylabel("Correlation r")
     ax.legend(loc="lower left", ncol=2)
-    ax.set_title(f"Lagged correlation of daily subtidal series, {t0:%b}–{t1:%b %Y}; grey: |r| below 95 % (N_eff ≈ {neff:.0f})")
+    ax.set_title(f"Lagged correlation of daily subtidal series, {t0:%b %Y}–{t1:%b %Y}; grey: |r| below 95 % (N_eff ≈ {neff:.0f})")
     S.save(fig, os.path.join(out, "fig_jdf_coupling.png"))
     for (p, q), (L, r) in best.items():
         M[f"cp_{p}_{q}_lag"] = L; M[f"cp_{p}_{q}_r"] = round(r, 2)

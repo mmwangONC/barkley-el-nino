@@ -164,7 +164,7 @@ def fig_bakun(out):
     last = u[str(YEAR)].dropna().index.max().dayofyear
     todate = pd.Series({y: u[str(y)][u[str(y)].index.dayofyear <= last].sum() / 1000 for y in range(2008, 2026)})
     M.update(bk_cui_base=f"{todate.min():.1f} to {todate.max():.1f}", bk_cui_rank=int((todate < M["bk_cui_2026"]).sum()) + 1,
-             bk_nov_2026=round(float(u[f"{YEAR}-11"].mean()), 0),
+             bk_nov_2026=int(round(float(u[f"{YEAR}-11"].mean()))),
              bk_nov_base=f"{min(u[f'{y}-11'].mean() for y in range(2008, 2026)):.0f} to {max(u[f'{y}-11'].mean() for y in range(2008, 2026)):.0f}")
     M["bk_trans_med"] = M["bk_trans_med"].strftime("%d %b")
     return M
@@ -193,6 +193,7 @@ def fig_renewal_watch(out):
         ax.set_title(lab); S.letter(ax, L, dx=-0.2)
         an = (s - c["mean"].reindex(s.index)).dropna()
         M[f"rw_{v}_anom"] = round(float(an.mean()), 2) if len(an) else None
+        M[f"rw_{v}_anom_abs"] = abs(M[f"rw_{v}_anom"]) if len(an) else None
         M[f"rw_{v}_below10"] = int((s < c["lo"].reindex(s.index)).sum()); M[f"rw_{v}_above90"] = int((s > c["hi"].reindex(s.index)).sum())
         M[f"rw_{v}_n"] = int(an.size)
     S.save(fig, os.path.join(out, "fig_renewal_watch.png"))

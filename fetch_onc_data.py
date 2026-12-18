@@ -37,7 +37,7 @@ RADAR = {                       # tag: (device code, first month with totals)
     "SOGCS": ("STRAITOFGEORGIAARRAY",    "2012-08"),
     "PRCS":  ("PRINCERUPERTARRAY",       "2017-04"),
 }
-ALL_STEPS = "fraser,sealevel,sealevel_monthly,ndbc,sandheads,indices,bakun,linep,cproof,scalar,adcp,radar"
+ALL_STEPS = "audit,fraser,sealevel,sealevel_monthly,ndbc,sandheads,indices,bakun,linep,cproof,scalar,refill,adcp,radar"
 ADCP = {                        # loc: (device category, data product, first month to keep)
     "AS04":  ("ADCP2MHZ",   "NTS",     "2013-01"),   # earlier deployments too; months without one are skipped
     "JF2C":  ("ADCP2MHZ",   "NTS",     "2013-01"),
@@ -417,10 +417,10 @@ def do_adcp(D, M):
 
 
 # ================================================================== scalar time series
-def scalar_fetch(loc, cat, a, b, rs):
+def scalar_fetch(loc, cat, a, b, rs, qc="clean"):
     frames, params = [], dict(locationCode=loc, deviceCategoryCode=cat, dateFrom=iso(a), dateTo=iso(b),
                               resamplePeriod=rs, resampleType="avg", rowLimit=100000,
-                              metadata="Minimum", qualityControl="clean")
+                              metadata="Minimum", qualityControl=qc)
     while True:
         r = get("scalardata/location", timeout=600, **params)
         if r.status_code != 200:
@@ -467,6 +467,14 @@ def do_scalar(D, M):
             b = min(pd.Timestamp(f"{yr + 1}-01-01"), NOW)
             try:
                 X = scalar_fetch(loc, cat, a, b, rs)
+                if X is None and yr >= NOW.year - 2:
+                    # newly ingested deployments can be served as raw before ONC's QC flags are set
+                    X = scalar_fetch(loc, cat, a, b, rs, qc="raw")
+                    if X is not None:
+                        st.setdefault("raw_years", [])
+                        if str(yr) not in st["raw_years"]:
+                            st["raw_years"].append(str(yr))
+                        log(f"scalar {key} {yr}: clean empty, used raw ({len(X)} rows)")
             except Exception as e:
                 log(f"scalar {key} {yr}: {e}"); continue
             if X is not None:
@@ -478,6 +486,93 @@ def do_scalar(D, M):
             if yr < NOW.year and (X is not None or yr < NOW.year - 2):
                 st["complete"].append(str(yr))
             log(f"scalar {key} {yr}: {0 if X is None else len(X)} rows")
+
+
+# ================================================================== gap refill and deployment audit
+def do_refill(D, M, min_frac=0.5, every_days=30):
+    refill_radar(D, M)
+    _refill_scalar(D, M, min_frac, every_days)
+
+
+def _refill_scalar(D, M, min_frac=0.5, every_days=30):
+    """Re-request months that have little or no data inside years already marked complete,
+    because ONC ingests recovered instruments and re-processes data months later.
+    Each year is re-checked at most every `every_days` days."""
+    R = M.setdefault("refill", {})
+    for loc, cat, rs, y0 in SCALAR:
+        key = f"{loc}_{cat}"
+        folder = os.path.join(D, "scalar", key)
+        for yr in range(y0, NOW.year + 1):
+            path = os.path.join(folder, f"{yr}.csv.gz")
+            tag = f"{key}/{yr}"
+            last = R.get(tag)
+            if last and (NOW - pd.Timestamp(last)).days < every_days:
+                continue
+            if left() < 25 * 60:
+                log("refill: time budget reached"); return
+            old = pd.read_csv(path, index_col=0, parse_dates=True) if os.path.exists(path) else None
+            months = pd.date_range(f"{yr}-01-01", min(pd.Timestamp(f"{yr}-12-01"), NOW.normalize()), freq="MS")
+            have = old.resample("MS").count().iloc[:, 0] if old is not None and len(old) else pd.Series(dtype=float)
+            per_month = 86400 // rs * 30
+            gaps = [m for m in months if have.get(m, 0) < min_frac * per_month]
+            added = []
+            for m in gaps:
+                b = min(m + pd.offsets.MonthBegin(1), NOW)
+                try:
+                    X = scalar_fetch(loc, cat, m, b, rs)
+                    qc = "clean"
+                    if X is None:
+                        X = scalar_fetch(loc, cat, m, b, rs, qc="raw"); qc = "raw"
+                except Exception as e:
+                    log(f"refill {key} {m:%Y-%m}: {e}"); continue
+                if X is not None and len(X):
+                    old = X if old is None else pd.concat([old, X]).sort_index()
+                    old = old[~old.index.duplicated(keep="first")]
+                    added.append(f"{m:%m}{'' if qc == 'clean' else 'r'}")
+            if added:
+                os.makedirs(folder, exist_ok=True)
+                old.to_csv(path, compression="gzip", float_format="%.5g")
+                log(f"refill {key} {yr}: filled months {','.join(added)} (r = raw QC)")
+            R[tag] = NOW.isoformat()
+
+
+def refill_radar(D, M, min_hours=550, every_days=30):
+    """Give thin radar months (< min_hours hourly maps) another try, once a month."""
+    R = M.setdefault("refill", {})
+    for tag, st in M.get("radar", {}).items():
+        for f in sorted(glob.glob(os.path.join(D, "radar", tag, "*.npz"))):
+            m = os.path.basename(f)[:7]
+            key = f"radar/{tag}/{m}"
+            last = R.get(key)
+            if last and (NOW - pd.Timestamp(last)).days < every_days:
+                continue
+            try:
+                n = len(np.load(f)["times"])
+            except Exception:
+                n = 0
+            if n < min_hours and m in st.get("complete", []):
+                st["complete"].remove(m); st.get("tries", {}).pop(m, None)
+                log(f"refill radar {tag} {m}: {n} h, queued for another try")
+            R[key] = NOW.isoformat()
+
+
+def do_audit(D, M):
+    """Write ONC deployment records for every location/device category we harvest, so that a gap in
+    the data can be told apart from a gap in deployment (audit/deployments.csv)."""
+    pairs = sorted({(loc, cat) for loc, cat, _, _ in SCALAR} | {(loc, v[0]) for loc, v in ADCP.items()} | {("IONA", "WINDMONITOR")})
+    rows = []
+    for loc, cat in pairs:
+        try:
+            r = get("deployments", timeout=120, locationCode=loc, deviceCategoryCode=cat)
+            for d in (r.json() if r.status_code == 200 else []) or []:
+                rows.append(dict(locationCode=loc, deviceCategoryCode=cat, deviceCode=d.get("deviceCode"),
+                                 begin=d.get("begin"), end=d.get("end"), depth=d.get("depth"), lat=d.get("lat"), lon=d.get("lon")))
+        except Exception as e:
+            log(f"audit {loc} {cat}: {e}")
+    if rows:
+        os.makedirs(os.path.join(D, "audit"), exist_ok=True)
+        pd.DataFrame(rows).sort_values(["locationCode", "deviceCategoryCode", "begin"]).to_csv(os.path.join(D, "audit", "deployments.csv"), index=False)
+        log(f"audit: {len(rows)} deployments written")
 
 
 # ================================================================== Fraser River at Hope
@@ -686,22 +781,26 @@ def do_sandheads(D, M, clim_id="1107010", y0=2008):
     for yr in range(y0, NOW.year + 1):
         if str(yr) in st["complete"]:
             continue
-        rows, off = [], 0
-        try:
-            while True:
-                r = requests.get("https://api.weather.gc.ca/collections/climate-hourly/items", timeout=180, params=dict(
-                    CLIMATE_IDENTIFIER=clim_id, f="json", limit=10000, offset=off,
-                    datetime=f"{yr}-01-01T00:00:00Z/{yr}-12-31T23:59:59Z"))
-                feats = r.json().get("features", [])
-                for f in feats:
-                    p = f["properties"]
-                    rows.append((p.get("UTC_DATE") or p.get("LOCAL_DATE"), p.get("WIND_DIRECTION"), p.get("WIND_SPEED"),
-                                 p.get("TEMP"), p.get("STATION_PRESSURE")))
-                if len(feats) < 10000:
+        rows, failed = [], 0
+        for mo in range(1, 13):                      # month by month: a whole-year query can time out
+            a = pd.Timestamp(yr, mo, 1)
+            if a > NOW:
+                break
+            b = a + pd.offsets.MonthBegin(1)
+            for attempt in range(3):
+                try:
+                    r = requests.get("https://api.weather.gc.ca/collections/climate-hourly/items", timeout=180, params=dict(
+                        CLIMATE_IDENTIFIER=clim_id, f="json", limit=2000,
+                        datetime=f"{a:%Y-%m-%d}T00:00:00Z/{b:%Y-%m-%d}T00:00:00Z"))
+                    for f in r.json().get("features", []):
+                        p = f["properties"]
+                        rows.append((p.get("UTC_DATE") or p.get("LOCAL_DATE"), p.get("WIND_DIRECTION"), p.get("WIND_SPEED"),
+                                     p.get("TEMP"), p.get("STATION_PRESSURE")))
                     break
-                off += 10000
-        except Exception as e:
-            log(f"sandheads {yr}: {e}"); continue
+                except Exception as e:
+                    if attempt == 2:
+                        failed += 1; log(f"sandheads {yr}-{mo:02d}: {e}")
+                    time.sleep(5)
         if not rows:
             if yr < NOW.year - 1: st["complete"].append(str(yr))
             continue
@@ -709,9 +808,9 @@ def do_sandheads(D, M, clim_id="1107010", y0=2008):
         X["time"] = pd.to_datetime(X["time"], utc=True, errors="coerce").dt.tz_convert(None)
         X = X.dropna(subset=["time"]).set_index("time").sort_index(); X = X[~X.index.duplicated()]
         X.to_csv(os.path.join(out, f"{yr}.csv.gz"), compression="gzip")
-        if yr < NOW.year:
+        if yr < NOW.year and not failed:
             st["complete"].append(str(yr))
-        log(f"sandheads {yr}: {len(X)} h")
+        log(f"sandheads {yr}: {len(X)} h" + (f" ({failed} months failed, will retry)" if failed else ""))
 
 
 INDEX_URLS = {   # raw text files, saved as published
@@ -878,7 +977,7 @@ def main():
     BUDGET_S = a.budget_min * 60
     os.makedirs(a.data, exist_ok=True)
     M = load_manifest(a.data)
-    steps = dict(fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, ndbc=do_ndbc, sandheads=do_sandheads,
+    steps = dict(audit=do_audit, refill=do_refill, fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, ndbc=do_ndbc, sandheads=do_sandheads,
                  indices=do_indices, bakun=do_bakun, linep=do_linep, cproof=do_cproof,
                  scalar=do_scalar, adcp=do_adcp, radar=do_radar)
     todo = [s.strip() for s in a.only.split(",") if s.strip()]
