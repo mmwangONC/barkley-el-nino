@@ -1,0 +1,30 @@
+<!-- index.html | Salish Sea observations: what is happening now -->
+<h1>Salish Sea observations: what is happening now</h1>
+<p class="meta">Ocean Networks Canada HF radar and cabled observatory, with public tide-gauge, river, wind and climate data. Rebuilt weekly from the data.</p>
+
+<h2>This week's numbers</h2>
+<div class="cards">
+<div class="card hot">ONI, season centred on {{ONI_last_month}}<b>{{ONI_last}} °C</b>very strong El Niño (2015–16 peak {{ONI_peak_2015}})</div>
+<div class="card hot">Deep Strait of Georgia, 300 m<b>{{SCVIP_T_last}} °C</b>{{SCVIP_T_lastdate}}; 2026 above the 90th percentile on {{SCVIP_T_above90}} of {{SCVIP_T_n}} days</div>
+<div class="card">Oxygen, 300 m<b>{{SCVIP_O2_last}} mL/L</b>{{SCVIP_O2_lastdate}}; annual minima show no trend since 2008</div>
+<div class="card hot">Juan de Fuca outflow, November 2026<b>{{out_nov_2026}} cm/s</b>2020–25 Novembers: {{out_nov_base}} cm/s</div>
+<div class="card">Reversal days, 1 Sep – 17 Dec 2026<b>{{out_rev_2026}}</b>2020–25: {{out_rev_base}}</div>
+<div class="card hot">Neah Bay non-tidal sea level, Nov 2026 mean<b>{{ev_nov_surge_2026}} cm</b>highest earlier November: {{ev_nov_surge_maxbase}} cm</div>
+<div class="card">Cross-strait slope, Sep–Nov 2026<b>{{cs_dx_2026}} cm</b>normal range {{cs_dx_base}} cm, so the outflow kept its normal driver</div>
+<div class="card">Fraser 2026 peak<b>{{fr_pk_2026}} m³/s</b>{{fr_pk_2026_date}}; lower in only {{fr_pk_2026_pct}} % of years since 1912</div>
+<div class="card hot">Bakun index, November 2026<b>{{bk_nov_2026}}</b>most downwelling November since 2008 (earlier: {{bk_nov_base}})</div>
+</div>
+
+<h2>The story so far (reviewed 18 Dec 2026)</h2>
+<p><b>The El Niño reached the coast as sea level, not as a circulation collapse.</b> A poleward-travelling sea-level anomaly raised non-tidal sea level at the
+mouth of Juan de Fuca Strait by up to {{ctw_neah_max_cm}} cm. In ordinary years the outflow weakens as mouth sea level rises, and on that rule November 2026
+should have reversed for the whole month. It weakened and reversed during two southerly storms but stayed seaward on average. The cross-strait slope, which actually
+drives the flow, stayed normal. <a href="elnino.html">El Niño page →</a></p>
+<p><b>The exchange works as two coupled layers.</b> The radar and the newly ingested AS04/JF2C profilers show seaward flow at the surface and landward flow at
+~175 m, with the zero crossing near 100 m. Downwelling winds weaken both layers within 2–3 days. <a href="surface-deep.html">Surface ↔ deep →</a></p>
+<p><b>The deep Strait of Georgia is the warmest on record.</b> In 2026, 300 m water reached {{SCVIP_T_max2026}} °C. After past strong El Niños the spring
+deep-water renewal failed the next year. Whether the 2027 renewal arrives is the main thing to watch. <a href="renewal.html">Renewal watch →</a></p>
+
+<h2>Data freshness</h2>
+<table><tr><th>Series</th><th>Latest</th></tr>{{freshness_rows}}</table>
+<p class="meta">Pages and figures marked STATIC come from the December 2026 V4 report and will be regenerated as the analysis is extended.</p>

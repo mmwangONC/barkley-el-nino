@@ -1,0 +1,319 @@
+"""Page 4 - the 2026-27 El Nino: climate indices, coastal sea-level propagation,
+Juan de Fuca outflow, the estuary rule and the cross-strait sea-level slope."""
+import os, re
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt, matplotlib.dates as mdates
+from scipy import stats
+import lib, style as S
+
+YEAR = 2026
+CTW = [  # NOAA CO-OPS id, name, lat, lon (south to north along the coast)
+    (9410170, "San Diego", 32.714, -117.174), (9410660, "Los Angeles", 33.720, -118.272),
+    (9412110, "Port San Luis", 35.169, -120.754), (9414290, "San Francisco", 37.806, -122.465),
+    (9418767, "Humboldt Bay", 40.767, -124.217), (9419750, "Crescent City", 41.745, -124.184),
+    (9431647, "Port Orford", 42.739, -124.498), (9435380, "South Beach", 44.625, -124.043),
+    (9440910, "Toke Point", 46.708, -123.967), (9443090, "Neah Bay", 48.368, -124.612)]
+NEAH, FRIDAY, PORTANG = 9443090, 9449880, 9444090
+
+
+# ------------------------------------------------------------------ helpers
+def _year_table(path):
+    """Parse 'year v1 .. v12' tables (PDO, PNA). Returns monthly Series."""
+    vals = {}
+    for line in open(path):
+        p = line.split()
+        if len(p) >= 2 and re.fullmatch(r"\d{4}", p[0]):
+            for m, x in enumerate(p[1:13], 1):
+                try:
+                    x = float(x)
+                except ValueError:
+                    continue
+                if abs(x) < 90:
+                    vals[pd.Timestamp(int(p[0]), m, 1)] = x
+    return pd.Series(vals).sort_index()
+
+
+def oni():
+    p = os.path.join(lib.DATA, "indices", "oni.ascii.txt")
+    if not os.path.exists(p):
+        return None
+    seas = ["DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ", "JJA", "JAS", "ASO", "SON", "OND", "NDJ"]
+    v = {}
+    for line in open(p):
+        q = line.split()
+        if len(q) == 4 and q[0] in seas:
+            v[pd.Timestamp(int(q[1]), seas.index(q[0]) + 1, 1)] = float(q[3])
+    return pd.Series(v).sort_index()
+
+
+def index_series():
+    out = {"ONI": oni()}
+    for k, f in [("PDO", "pdo.ersst.v5.dat"), ("PNA", "pna.monthly.txt")]:
+        p = os.path.join(lib.DATA, "indices", f)
+        out[k] = _year_table(p) if os.path.exists(p) else None
+    p = os.path.join(lib.DATA, "indices", "pdo.psl.csv")          # fallback: NOAA PSL ERSSTv5 PDO
+    if out["PDO"] is None and os.path.exists(p):
+        x = pd.read_csv(p, comment="#"); x.columns = ["date", "pdo"][: len(x.columns)]
+        x = x[pd.to_numeric(x["pdo"], errors="coerce").abs() < 90]
+        out["PDO"] = pd.Series(x["pdo"].astype(float).values, index=pd.to_datetime(x["date"])).sort_index()
+    return out
+
+
+def jdf_daily(kind="box"):
+    return lib.subtidal_daily(lib.jdf_outflow_hourly(kind)["along"])
+
+
+def last_day(s):
+    return s.dropna().index.max()
+
+
+# ------------------------------------------------------------------ E1 climate indices
+def fig_indices(out):
+    I = index_series()
+    keys = [k for k in ("ONI", "PDO", "PNA") if I[k] is not None]
+    fig, axs = plt.subplots(len(keys), 1, figsize=(7.2, 1.6 * len(keys)), sharex=True)
+    axs = np.atleast_1d(axs)
+    M = {}
+    labels = {"ONI": "ONI (°C)", "PDO": "PDO", "PNA": "PNA"}
+    for ax, k, L in zip(axs, keys, "abc"):
+        s = I[k]["2012":]
+        ax.fill_between(s.index, s.values, 0, where=s.values > 0, color=S.RED, alpha=0.75, step="mid", lw=0)
+        ax.fill_between(s.index, s.values, 0, where=s.values < 0, color=S.BLUE, alpha=0.75, step="mid", lw=0)
+        ax.axhline(0, color=S.GREY, lw=0.6)
+        ax.axvspan(pd.Timestamp("2014-01-01"), pd.Timestamp("2016-06-30"), color=S.BAND, alpha=0.6, lw=0)
+        ax.axvspan(pd.Timestamp("2026-01-01"), s.index.max() + pd.Timedelta(days=31), color="#fee08b", alpha=0.5, lw=0)
+        if k == "ONI":
+            for y in (0.5, -0.5, 2.0):
+                ax.axhline(y, color=S.GREY, lw=0.5, ls=":")
+        ax.set_ylabel(labels[k]); S.letter(ax, L)
+        M[f"{k}_last"] = round(float(s.iloc[-1]), 2); M[f"{k}_last_month"] = s.index[-1].strftime("%b %Y")
+        if k == "ONI":
+            pk = s["2026":].idxmax(); M["ONI_peak_2026"] = round(float(s[pk]), 2); M["ONI_peak_2026_month"] = pk.strftime("%b %Y")
+            pk15 = s["2015":"2016"].idxmax(); M["ONI_peak_2015"] = round(float(s[pk15]), 2); M["ONI_peak_2015_month"] = pk15.strftime("%b %Y")
+        else:
+            M[f"{k}_2026_mean"] = round(float(s[s.index.year == 2026].mean()), 2); M[f"{k}_2015_mean"] = round(float(s[s.index.year == 2015].mean()), 2)
+    axs[0].set_title("Climate indices 2012–present: grey = 2014–16 Blob/El Niño, yellow = 2026")
+    axs[0].text(pd.Timestamp("2014-03-01"), axs[0].get_ylim()[1] * 0.85, "2014–16", fontsize=7, color=S.GREY)
+    S.save(fig, os.path.join(out, "fig_indices.png"))
+    return M
+
+
+# ------------------------------------------------------------------ E2 coastal-trapped propagation
+def fig_ctw(out, base=(2014, 2025), t0="2026-07-01"):
+    rows, names, dist = [], [], [0.0]
+    for i, (sid, nm, la, lo) in enumerate(CTW):
+        d = lib.nontidal_daily(sid)
+        if d is None or d[str(YEAR)].dropna().empty:
+            continue
+        cl = lib.doy_clim(d, base, smooth=15)
+        an = d[str(YEAR)] - lib.on_year(cl, YEAR)["mean"].reindex(d[str(YEAR)].index)
+        rows.append(an.rolling(7, center=True, min_periods=4).mean().rename(nm)); names.append((nm, la, lo))
+    if len(rows) < 4:
+        return {}
+    A = pd.concat(rows, axis=1)[t0:]
+    # along-coast distance (great circle between successive gauges)
+    R = 6371.0
+    dd = [0.0]
+    for (n1, la1, lo1), (n2, la2, lo2) in zip(names[:-1], names[1:]):
+        p1, p2, dl = np.radians(la1), np.radians(la2), np.radians(lo2 - lo1)
+        dd.append(dd[-1] + R * np.arccos(np.clip(np.sin(p1) * np.sin(p2) + np.cos(p1) * np.cos(p2) * np.cos(dl), -1, 1)))
+    dd = np.array(dd)
+    win = A["2026-09-01":]
+    peak = win.idxmax()
+    pdays = np.array([(peak[c] - pd.Timestamp("2026-09-01")).days for c in A.columns])
+    lr = stats.linregress(dd, pdays)
+    fig = plt.figure(figsize=(7.2, 3.4))
+    ax = fig.add_axes([0.08, 0.14, 0.56, 0.76]); ax2 = fig.add_axes([0.76, 0.14, 0.22, 0.76])
+    v = np.nanpercentile(np.abs(A.values), 98)
+    pc = ax.pcolormesh(A.index, np.arange(len(A.columns)), A.T.values, cmap="RdBu_r", vmin=-v, vmax=v, shading="nearest")
+    ax.plot(peak.values, np.arange(len(A.columns)), "k.", ms=5)
+    ax.set_yticks(np.arange(len(A.columns))); ax.set_yticklabels(A.columns)
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    cb = fig.colorbar(pc, ax=ax, pad=0.01, fraction=0.04); cb.set_label("Non-tidal sea level\nanomaly (cm)")
+    ax.set_title(f"2026 non-tidal sea level minus the {base[0]}–{base[1]} same-day mean (7-day smoothed)")
+    S.letter(ax, "a")
+    ax2.plot(dd, pdays, "o", color=S.RED, ms=4)
+    xx = np.linspace(0, dd.max(), 10); ax2.plot(xx, lr.intercept + lr.slope * xx, color=S.GREY, ls="--", lw=1)
+    ax2.set_xlabel("Along-coast distance\nfrom San Diego (km)"); ax2.set_ylabel("Day of peak after 1 Sep")
+    spd = 1 / lr.slope if lr.slope > 0 else np.nan
+    ax2.set_title(f"Peak timing\nr = {lr.rvalue:.2f}, p = {lr.pvalue:.3f}"); S.letter(ax2, "b", dx=-0.3)
+    S.save(fig, os.path.join(out, "fig_ctw.png"))
+    nb = A["Neah Bay"] if "Neah Bay" in A else None
+    return {"ctw_r": round(lr.rvalue, 2), "ctw_p": round(lr.pvalue, 4), "ctw_speed_kmd": round(spd, 0) if np.isfinite(spd) else None,
+            "ctw_ndays_span": int(pdays.max() - pdays.min()), "ctw_n": len(A.columns),
+            "ctw_neah_max_cm": round(float(nb.max()), 1) if nb is not None else None,
+            "ctw_neah_max_date": nb.idxmax().strftime("%d %b") if nb is not None else None,
+            "ctw_sd_max_cm": round(float(A.iloc[:, 0].max()), 1), "ctw_last": A.index.max().strftime("%d %b %Y")}
+
+
+# ------------------------------------------------------------------ E3 Juan de Fuca outflow 2026
+def fig_outflow(out):
+    J = jdf_daily("box")
+    cl = lib.doy_clim(J, lib.BASE_JDF)
+    c26 = lib.on_year(cl, YEAR)
+    s = J[str(YEAR)]
+    end = last_day(s)
+    fig, (a, b) = plt.subplots(2, 1, figsize=(7.2, 4.6), gridspec_kw=dict(height_ratios=[1.5, 1], hspace=0.45))
+    a.fill_between(c26.index, c26["lo"], c26["hi"], color=S.BAND, lw=0, label="2020–25, 10–90 %")
+    a.plot(c26.index, c26["mean"], color=S.CLIM, lw=1, ls="--", label="2020–25 mean")
+    a.plot(s.index, s.values, color=S.RED, lw=1.3, label="2026")
+    a.fill_between(s.index, s.values, 0, where=s.values < 0, color=S.RED, alpha=0.25, lw=0)
+    a.axhline(0, color=S.GREY, lw=0.6)
+    a.axvspan(pd.Timestamp("2026-09-01"), pd.Timestamp("2026-12-31"), color="#c6dbef", alpha=0.35, lw=0)
+    a.set_xlim(pd.Timestamp("2026-01-01"), pd.Timestamp("2026-12-31"))
+    a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    a.set_ylabel("Subtidal surface outflow\n(cm/s, + seaward 288°T)")
+    a.set_title(f"Central Juan de Fuca surface outflow, 2026 (to {end:%d %b}) against 2020–25")
+    a.legend(loc="upper left", ncol=3); S.letter(a, "a")
+    # monthly means by year
+    mm = J.resample("MS").mean(); cnt = J.resample("MS").count()
+    mm = mm.where(cnt >= 20)
+    tab = pd.DataFrame({"y": mm.index.year, "m": mm.index.month, "v": mm.values}).dropna()
+    for y, g in tab.groupby("y"):
+        if y == YEAR:
+            b.plot(g.m, g.v, "-o", color=S.RED, ms=4, lw=1.3, label="2026", zorder=5)
+        elif lib.BASE_JDF[0] <= y <= lib.BASE_JDF[1]:
+            b.plot(g.m + (y - 2022.5) * 0.06, g.v, "o", color="#9e9e9e", ms=2.5, label="2020–25 (each year)" if y == 2020 else None)
+    base = tab[(tab.y >= lib.BASE_JDF[0]) & (tab.y <= lib.BASE_JDF[1])].groupby("m").v
+    b.plot(base.mean().index, base.mean().values, color=S.CLIM, ls="--", lw=1, label="2020–25 mean")
+    b.axhline(0, color=S.GREY, lw=0.6); b.set_xticks(range(1, 13)); b.set_xticklabels("JFMAMJJASOND")
+    b.set_ylabel("Monthly mean (cm/s)"); b.legend(loc="upper left", ncol=3); S.letter(b, "b")
+    b.set_title("Monthly means (months with ≥20 days)")
+    S.save(fig, os.path.join(out, "fig_jdf_outflow_2026.png"))
+    # metrics
+    def per(a_, b_, y):
+        x = J[f"{y}-{a_}":f"{y}-{b_}"]
+        return x
+    son = {y: J[f"{y}-09-01":f"{y}-11-30"].mean() for y in range(2020, YEAR + 1)}
+    nov = {y: J[f"{y}-11-01":f"{y}-11-30"].mean() for y in range(2020, YEAR + 1)}
+    rev = {y: int((J[f"{y}-09-01":f"{y}-12-17"] < 0).sum()) for y in range(2020, YEAR + 1)}
+    base_son = np.mean([son[y] for y in range(2020, 2026)])
+    rank = sorted(nov.values()).index(nov[YEAR]) + 1
+    return {"out_end": end.strftime("%d %b %Y"), "out_son_2026": round(son[YEAR], 1), "out_son_base": round(base_son, 1),
+            "out_son_range": f"{min(son[y] for y in range(2020,2026)):.1f} to {max(son[y] for y in range(2020,2026)):.1f}",
+            "out_nov_2026": round(nov[YEAR], 1), "out_nov_rank": rank, "out_nov_n": len(nov),
+            "out_nov_base": f"{min(nov[y] for y in range(2020,2026)):.1f} to {max(nov[y] for y in range(2020,2026)):.1f}",
+            "out_rev_2026": rev[YEAR], "out_rev_base": f"{min(rev[y] for y in range(2020,2026))} to {max(rev[y] for y in range(2020,2026))}",
+            "out_rev_days_2026_total": int((J[str(YEAR)] < 0).sum()), "out_ndays_2026": int(J[str(YEAR)].notna().sum()),
+            "out_mean_all": round(J.mean(), 1)}
+
+
+# ------------------------------------------------------------------ E4 the evidence figure
+def fig_evidence(out, w0="2026-10-25"):
+    A = jdf_daily("A")
+    nb = lib.nontidal_daily(NEAH)
+    X = lib.sealevel(NEAH)
+    trange = (X["pred_m"].resample("D").max() - X["pred_m"].resample("D").min())
+    W = lib.ndbc("46087")
+    to = np.radians((W["WDIR"] + 180) % 360)
+    vn = (W["WSPD"] * np.cos(to)).resample("h").mean()        # northward wind (+ = downwelling-favourable)
+    wind = lib.daily(lib.godin(vn))
+    w1 = min(last_day(A[str(YEAR)]), last_day(nb[str(YEAR)]))
+    t = pd.date_range(w0, w1, freq="D")
+    def env(s):
+        M = []
+        for y in range(2020, 2026):
+            tt = t - pd.DateOffset(years=YEAR - y)
+            M.append(s.reindex(tt).values)
+        M = np.array(M)
+        return np.nanpercentile(M, 10, axis=0), np.nanpercentile(M, 90, axis=0)
+    slo, shi = env(nb); olo, ohi = env(A)
+    fig = plt.figure(figsize=(7.2, 4.6))
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.35, 1], hspace=0.5, wspace=0.42)
+    a = fig.add_subplot(gs[0, 0]); b = fig.add_subplot(gs[1, 0], sharex=a); c = fig.add_subplot(gs[2, 0], sharex=a)
+    d = fig.add_subplot(gs[:, 1])
+    a.fill_between(t, slo, shi, color=S.BAND, lw=0); a.plot(t, nb.reindex(t), color=S.GREEN, lw=1.5)
+    a.axhline(0, color=S.GREY, lw=0.6); a.set_ylabel("Neah Bay\nnon-tidal (cm)")
+    a.set_title("(a) Sea level at the mouth (grey: 2020–25 range)"); plt.setp(a.get_xticklabels(), visible=False)
+    wv = wind.reindex(t)
+    b.fill_between(t, wv, 0, where=wv > 0, color=S.ORANGE, alpha=0.35, lw=0); b.plot(t, wv, color=S.ORANGE, lw=1.2)
+    b.axhline(0, color=S.GREY, lw=0.6); b.set_ylabel("46087 northward\nwind (m/s)")
+    br = b.twinx(); br.bar(t, trange.reindex(t), width=0.6, color=S.PURPLE, alpha=0.25)
+    br.set_ylabel("Tidal range (m)", color=S.PURPLE); br.tick_params(axis="y", colors=S.PURPLE); br.spines["right"].set_visible(True)
+    b.set_title("(b) Downwelling wind (+) and daily tidal range"); plt.setp(b.get_xticklabels(), visible=False)
+    ov = A.reindex(t)
+    c.fill_between(t, olo, ohi, color=S.BAND, lw=0); c.plot(t, ov, color=S.BLUE, lw=1.5)
+    c.fill_between(t, ov, 0, where=ov < 0, color=S.RED, alpha=0.25, lw=0); c.axhline(0, color=S.GREY, lw=0.6)
+    c.set_ylabel("Surface outflow\n(cm/s, + seaward)"); c.set_title("(c) HF-radar subtidal surface outflow")
+    c.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=0, interval=2)); c.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+    # d: November means, fit on 2020-25
+    xs = {y: nb[f"{y}-11-01":f"{y}-11-30"].mean() for y in range(2020, YEAR + 1)}
+    ys = {y: A[f"{y}-11-01":f"{y}-11-30"].mean() for y in range(2020, YEAR + 1)}
+    yy = [y for y in range(2020, 2026) if np.isfinite(xs[y]) and np.isfinite(ys[y])]
+    fit = stats.linregress([xs[y] for y in yy], [ys[y] for y in yy])
+    xr = np.linspace(min(xs.values()) - 3, max(xs.values()) + 3, 50)
+    d.plot(xr, fit.intercept + fit.slope * xr, color=S.GREY, ls="--", lw=1)
+    for y in yy:
+        d.plot(xs[y], ys[y], "o", color=S.BLUE, ms=5); d.annotate(str(y), (xs[y], ys[y]), xytext=(4, 3), textcoords="offset points", fontsize=7)
+    pred = fit.intercept + fit.slope * xs[YEAR]
+    d.plot(xs[YEAR], ys[YEAR], "D", color=S.RED, ms=6)
+    d.annotate("2026\n(not in fit)", (xs[YEAR], ys[YEAR]), xytext=(-6, 8), textcoords="offset points", ha="right", fontsize=7, color=S.RED)
+    d.annotate("", xy=(xs[YEAR], ys[YEAR]), xytext=(xs[YEAR], pred), arrowprops=dict(arrowstyle="<->", color=S.RED, lw=0.9))
+    d.axhline(0, color=S.GREY, lw=0.6)
+    d.set_xlabel("November mean non-tidal sea level, Neah Bay (cm)"); d.set_ylabel("November mean surface outflow (cm/s)")
+    d.set_title(f"(d) November means; line fitted to 2020–25\nr = {fit.rvalue:.2f}, n = {len(yy)}")
+    fig.suptitle(f"Juan de Fuca under El Niño, {pd.Timestamp(w0):%d %b} – {w1:%d %b %Y}", x=0.02, ha="left", fontsize=9.5, fontweight="bold")
+    S.save(fig, os.path.join(out, "fig_jfcs_elnino_evidence.png"))
+    return {"ev_end": w1.strftime("%d %b %Y"), "ev_r": round(fit.rvalue, 2), "ev_n": len(yy), "ev_slope": round(fit.slope, 2),
+            "ev_nov_surge_2026": round(xs[YEAR], 1), "ev_nov_surge_maxbase": round(max(xs[y] for y in yy), 1),
+            "ev_nov_out_2026": round(ys[YEAR], 1), "ev_pred_2026": round(pred, 1), "ev_resid_2026": round(ys[YEAR] - pred, 1),
+            "ev_surge_peak": round(float(nb.reindex(t).max()), 1), "ev_surge_peak_date": nb.reindex(t).idxmax().strftime("%d %b"),
+            "ev_out_min": round(float(ov.min()), 1), "ev_out_min_date": ov.idxmin().strftime("%d %b"),
+            "ev_rev_days": int((ov < 0).sum()), "ev_ndays": int(ov.notna().sum())}
+
+
+# ------------------------------------------------------------------ E5 cross-strait slope (geostrophy) and the estuary rule
+def fig_crossstrait(out):
+    J = jdf_daily("box")
+    fh, pa, nb = lib.nontidal_daily(FRIDAY), lib.nontidal_daily(PORTANG), lib.nontidal_daily(NEAH)
+    dx = (fh - pa)
+    df = pd.concat([J.rename("out"), dx.rename("dx"), nb.rename("nb")], axis=1)["2020-03":]
+    ok = df[["out", "dx"]].dropna()
+    r = ok.corr().iloc[0, 1]
+    r15 = df[["out", "dx"]].rolling(15, center=True, min_periods=10).mean().dropna().corr().iloc[0, 1]
+    rm = df[["out", "dx"]].resample("MS").mean().dropna().corr().iloc[0, 1]
+    seas = {}
+    for y in range(2020, YEAR + 1):
+        w = df[f"{y}-09-01":f"{y}-11-30"]
+        seas[y] = (w["out"].mean(), w["nb"].mean(), w["dx"].mean())
+    fig = plt.figure(figsize=(7.2, 4.8))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], hspace=0.5, wspace=0.32)
+    a = fig.add_subplot(gs[0, :])
+    m = df.rolling(15, center=True, min_periods=8).mean()
+    a.plot(m.index, m["out"], color=S.BLUE, lw=1, label="surface outflow (cm/s)")
+    ar = a.twinx(); ar.plot(m.index, m["dx"], color=S.PURPLE, lw=1, label="Friday Harbor − Port Angeles (cm)")
+    ar.spines["right"].set_visible(True); ar.set_ylabel("Cross-strait\ndifference (cm)", color=S.PURPLE); ar.tick_params(axis="y", colors=S.PURPLE)
+    a.set_ylabel("Outflow (cm/s)", color=S.BLUE); a.tick_params(axis="y", colors=S.BLUE)
+    a.set_title(f"(a) Outflow and cross-strait sea-level difference, 15-day means (daily r = {r:.2f}, n = {len(ok)} days)")
+    for k, (ax, i, lab) in enumerate([(fig.add_subplot(gs[1, 0]), 1, "Neah Bay non-tidal sea level (cm)"),
+                                      (fig.add_subplot(gs[1, 1]), 2, "Friday Harbor − Port Angeles (cm)")]):
+        yy = [y for y in range(2020, YEAR) if np.all(np.isfinite(seas[y]))]
+        xv = np.array([seas[y][i] for y in yy]); yv = np.array([seas[y][0] for y in yy])
+        f = stats.linregress(xv, yv)
+        xr_ = np.linspace(min(xv.min(), seas[YEAR][i]) - 1, max(xv.max(), seas[YEAR][i]) + 1, 20)
+        ax.plot(xr_, f.intercept + f.slope * xr_, ls="--", color=S.GREY, lw=1)
+        for y, xx_, yy_ in zip(yy, xv, yv):
+            ax.plot(xx_, yy_, "o", color=S.BLUE, ms=4.5); ax.annotate(str(y), (xx_, yy_), xytext=(3, 3), textcoords="offset points", fontsize=6.5)
+        ax.plot(seas[YEAR][i], seas[YEAR][0], "D", color=S.RED, ms=6)
+        ax.annotate("2026", (seas[YEAR][i], seas[YEAR][0]), xytext=(4, -10), textcoords="offset points", color=S.RED, fontsize=7)
+        ax.set_xlabel(lab); ax.set_ylabel("Sep–Nov mean outflow (cm/s)" if k == 0 else "")
+        ax.set_title(f"({'bc'[k]}) Autumn means; fit 2020–25: r = {f.rvalue:.2f}")
+        seas[f"fit{i}"] = f
+    S.save(fig, os.path.join(out, "fig_crossstrait.png"))
+    f1, f2 = seas["fit1"], seas["fit2"]
+    base_nb = [seas[y][1] for y in range(2020, YEAR)]; base_dx = [seas[y][2] for y in range(2020, YEAR)]
+    return {"cs_r15": round(r15, 2), "cs_rm": round(rm, 2), "cs_r_daily": round(r, 2), "cs_ndays": len(ok), "cs_r_nb": round(f1.rvalue, 2), "cs_r_dx": round(f2.rvalue, 2),
+            "cs_nb_2026": round(seas[YEAR][1], 1), "cs_nb_base": f"{min(base_nb):.1f} to {max(base_nb):.1f}",
+            "cs_dx_2026": round(seas[YEAR][2], 1), "cs_dx_base": f"{min(base_dx):.1f} to {max(base_dx):.1f}",
+            "cs_out_2026": round(seas[YEAR][0], 1),
+            "cs_pred_nb": round(f1.intercept + f1.slope * seas[YEAR][1], 1), "cs_pred_dx": round(f2.intercept + f2.slope * seas[YEAR][2], 1)}
+
+
+def build(out):
+    M = {}
+    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait):
+        try:
+            M.update(f(out))
+        except Exception as e:
+            print(f"elnino {f.__name__}: {type(e).__name__}: {e}")
+    return M

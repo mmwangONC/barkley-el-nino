@@ -1,0 +1,40 @@
+<!-- data.html | Data and methods -->
+<h1>Data and methods</h1>
+
+<h2>Where the data come from</h2>
+<p>Every series on this site is harvested by a GitHub Actions workflow (<code>fetch_onc_data.py</code>, weekly) into the <code>data</code> branch of this
+repository. The full list of files and variables is in <code>DATA_CATALOG.md</code> on that branch.</p>
+<table>
+<tr><th>Source</th><th>What</th><th>Notes</th></tr>
+<tr><td>Ocean Networks Canada, Oceans 3.0 API</td><td>HF-radar hourly totals JFCS (2020–), SOGCS (2012–), PRCS (2017–); CTD and oxygen at SCVIP, SEVIP,
+AS04, JF2C, Barkley, Folger, NCBC; ADCP profiles AS04/JF2C (Nortek 2 MHz) and SCVIP/SEVIP (RDI 150 kHz); Iona wind</td><td>qualityControl=clean; ADCP via data products (NTS, RADCPTS)</td></tr>
+<tr><td>NOAA CO-OPS</td><td>Hourly water level and tidal prediction: Neah Bay, Port Angeles, Friday Harbor, and nine outer-coast gauges San Diego–Toke Point</td><td>verified, plus preliminary for the latest month</td></tr>
+<tr><td>NOAA NDBC</td><td>Buoy 46087 (Neah Bay), hourly wind</td><td>historical + monthly + real-time files</td></tr>
+<tr><td>ECCC</td><td>Sand Heads hourly wind; Fraser River at Hope (08MF005) daily discharge</td><td>Fraser approved to Feb 2025, then provisional</td></tr>
+<tr><td>NOAA CPC / PSL / NCEI</td><td>ONI, RONI, Niño indices, PNA, PDO, MEI</td><td>monthly</td></tr>
+<tr><td>NOAA PFEL (ERDDAP)</td><td>Bakun upwelling index, 48°N 125°W, 6-hourly</td><td>dataset erdUI486hr</td></tr>
+<tr><td>CIOOS Pacific (ERDDAP)</td><td>Line P station P4 CTD profiles</td><td>IOS_CTD_Profiles</td></tr>
+<tr><td>C-PROOF</td><td>Line P glider sections (gridded)</td><td>since 2023</td></tr>
+</table>
+
+<h2>Latest data used in this build</h2>
+<table><tr><th>Series</th><th>Latest</th></tr>{{freshness_rows}}</table>
+
+<h2>Common methods</h2>
+<ul>
+<li><b>Subtidal filter:</b> Godin 24-24-25 h running means on hourly data (gaps ≤ 6 h interpolated), then daily means (≥ 75 % of hours).</li>
+<li><b>Radar indices:</b> hourly box means of u, v over valid cells (Juan de Fuca box ≥ 10 cells; plume box ≥ 20 cells), rotated to 288.4°T (Juan de Fuca,
+principal axis, positive seaward) or 305°T (Strait of Georgia, positive north-westward). The El Niño evidence figure uses index A (cells with &gt; 50 % record
+coverage, ≥ 20 cells), which correlates with the box mean at r = 0.99.</li>
+<li><b>Climatologies:</b> day-of-year mean and 10th–90th percentiles over the baseline years (radar 2020–25; deep 2008–25; Fraser 1912–2024; Bakun 2008–25),
+smoothed with 7- or 15-day running means.</li>
+<li><b>Non-tidal sea level:</b> observed minus NOAA predicted water level, Godin-filtered, daily.</li>
+<li><b>Wind stress:</b> τ = ρₐC_d|W|W with ρₐ = 1.225 kg m⁻³ and C_d = 1.3 × 10⁻³, projected on the stated axis.</li>
+<li><b>Profilers:</b> AS04/JF2C cells on a fixed bin index, bin depth from pressure minus range (see Surface ↔ deep).</li>
+<li><b>Significance:</b> correlations are tested with an effective sample size from the lag-1 autocorrelation; spring–neap tests use two independent samples per
+fortnightly cycle.</li>
+</ul>
+
+<h2>Code</h2>
+<p>Figures and numbers: <code>salish/</code> in this repository (<code>lib.py</code> loaders and methods; one module per page; <code>build_site.py</code>). Workflow:
+<code>.github/workflows/salish_site.yml</code>, which runs after each data harvest.</p>

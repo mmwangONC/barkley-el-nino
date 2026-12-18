@@ -272,7 +272,7 @@ def to_bins(ds):
     """Nortek NTS files carry a 'depth' coordinate that is the instrument's (moving)
     depth plus bin offsets, so it differs from file to file and an outer join
     explodes it into hundreds of mostly-empty levels.  Put every file on a fixed
-    bin index (ordered shallow to deep) and keep the depths as bin_depth(bin, time).
+    bin index (1 = farthest from the transducer, shallowest for an upward-looking unit) and keep the depths as bin_depth(bin, time).
     Also repairs files merged the old way: each column's finite values are packed
     back into the first n cells, in their original order."""
     import xarray as xr
@@ -691,6 +691,7 @@ INDEX_URLS = {   # raw text files, saved as published
     "pdo.ersst.v5.dat": "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat",
     "npgo.txt": ["https://www.o3d.org/npgo/data/NPGO.txt", "http://www.o3d.org/npgo/npgo.php"],
     "meiv2.data": "https://psl.noaa.gov/enso/mei/data/meiv2.data",
+    "pdo.psl.csv": "https://psl.noaa.gov/pdo/data/pdo.timeseries.ersstv5.csv",
 }
 
 

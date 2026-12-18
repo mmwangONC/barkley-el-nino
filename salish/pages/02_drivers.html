@@ -1,0 +1,72 @@
+<!-- drivers.html | What drives the surface currents -->
+<h1>What drives the currents</h1>
+<p class="meta">Baseline analysis (V4 report, December 2026, radar 2020–25). <span class="static">The figures on this page are static.</span> They will be recomputed
+once a year on the full record. The text was revised on 18 Dec 2026 to correct three statements in the V4 report.</p>
+
+<div class="key"><b>Summary.</b> The two radar-covered straits are run by different forcing. In Juan de Fuca Strait the tides carry about 82 % of the surface-current
+variance. The small subtidal remainder is set mainly by the outer-coast (remote) wind acting with a 3–4 day lag, not by the local wind. Over the Strait of Georgia
+plume only about 22 % of the variance is tidal, and the local wind drives about half of the subtidal current, the same day. The Fraser and the spring–neap cycle add
+little to the box-mean current at either site. The fortnightly tide matters at depth, not at the surface (Surface ↔ deep page).</div>
+
+<h2>1. Where the energy is: rotary spectra</h2>
+<figure><img src="static/v4_fig03_spectra.png" alt="Rotary spectra"><figcaption><b>Figure 2.1.</b> Rotary (clockwise / counter-clockwise) spectra of hourly
+currents in 2026 at the surface (JFCS and SOGCS radar cells) and near the bottom (SCVIP and AS04 current meters). Diurnal (O1/K1), semidiurnal (M2/S2), inertial
+(f ≈ 1.51 cpd, clockwise) and subtidal (&lt; 0.8 cpd) bands marked.</figcaption></figure>
+<p>In Juan de Fuca the tidal peaks stand about two orders of magnitude above the subtidal band, at the surface and near the bottom. Over the Strait of Georgia plume,
+the subtidal band is as energetic as the tidal peaks and the diurnal–inertial band is clockwise-polarised, the signature of wind-driven rotary motion. Near the
+bottom of the Strait of Georgia the spectrum is again tidal. The depth-resolved version (Fig. 2.6) shows that the wind and near-inertial energy is trapped in the upper
+~60 m.</p>
+<figure><img src="static/v4_fig03b_sevip_spectra.png" alt="SEVIP spectra"><figcaption><b>Figure 2.2.</b> As Fig. 2.1 for the eastern Strait of Georgia (SEVIP):
+surface (radar cell nearest the platform) against near-bottom (~168 m).</figcaption></figure>
+
+<h2>2. A variance budget for each site and layer</h2>
+<figure><img src="static/v4_fig04b_budget_method.png" alt="Budget method"><figcaption><b>Figure 2.3.</b> How the budget is built, for one Juan de Fuca and one Strait of
+Georgia box: harmonic tidal fit (12 constituents), Godin low-pass of the residual, and the subtidal current against the local along-channel wind stress
+(r = 0.16 in Juan de Fuca, r = 0.73 over the plume).</figcaption></figure>
+<figure><img src="static/v4_fig04_variance_budget.png" alt="Variance budget"><figcaption><b>Figure 2.4.</b> Share of along-channel current variance explained by
+the tide and by each subtidal driver (local wind, remote outer-coast wind at 46087, Fraser discharge, spring–neap envelope), from a multiple regression with
+drop-one partial R² at each driver's best lag (0–10 days), 2020–25. "Unexplained" is the remainder.</figcaption></figure>
+<h3>Methods</h3>
+<p>Box-mean radar currents (Juan de Fuca box 48.18–48.33°N, 124.05–123.70°W; plume box 49.00–49.22°N, 123.45–123.20°W) are rotated to 288°T and 305°T. The tide
+is a 12-constituent least-squares fit, and the subtidal current is the Godin low-pass of the residual. Wind stress uses τ = ρₐC_d|W|W (ρₐ = 1.225 kg m⁻³,
+C_d = 1.3 × 10⁻³): Sand Heads for the local wind over the Strait of Georgia, buoy 46087 for Juan de Fuca, and 46087 projected on 340°T as the remote,
+upwelling/downwelling-favourable wind.</p>
+<h3>Results and comparison</h3>
+<p>Juan de Fuca: 82 % tidal at the surface. Of the subtidal remainder, the remote wind at a 3-day lag is the strongest single driver (r = −0.42), which explains
+about 18 % of the subtidal variance and therefore only about 3 % of the total. This agrees with <a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins
+(2025)</a>, who found that outflow reversals lag outer-coast downwelling winds by 3–4 days. Strait of Georgia plume box: 22 % tidal; the local wind alone explains
+about 20 % of the total variance (half of the subtidal part); the Fraser and spring–neap terms are near zero, and about 58 % is unexplained. This is consistent
+with the wind- and river-forced surface currents described by <a href="https://doi.org/10.1080/07055900.2016.1138927">Halverson &amp; Pawlowicz (2016)</a>†. The
+small Fraser term in a box-mean current is consistent with <a href="https://doi.org/10.1029/2024jc021432">Li &amp; Pawlowicz (2025)</a>†, who describe the plume
+as strongly tidally modulated near the mouth.</p>
+<div class="warn">Corrections to the V4 report. (1) V4 Figs 4 and 8 cited Payandeh et al. (2023) for submesoscale eddies in the southern Strait of Georgia. That
+paper (<a href="https://doi.org/10.1029/2023jc019914">doi:10.1029/2023JC019914</a>) is about the Southern California Bight. It is relevant only as an analogous
+HF-radar study, not as evidence for this region. (2) V4 Fig. 7 said "the main driver [of the Juan de Fuca surface exchange] is wind". See the Surface ↔ deep page:
+the mean exchange is buoyancy-driven, with tidal mixing setting its strength. The largest identifiable driver of its day-to-day variability is the remote wind;
+the local wind is not significant here. (3) The 83–86 % tidal fraction attributed to Holbrook et al. has not been checked against that paper and is not repeated
+here.</div>
+
+<h2>3. Where each driver wins, and when</h2>
+<figure><img src="static/v4_fig05_driver_maps.png" alt="Driver maps"><figcaption><b>Figure 2.5.</b> For every radar cell with more than 80 % data return in 2024:
+(a) the driver with the largest drop-one partial R² (grey: none above 5 %), (b) the full-model R², (c) the best local-wind lag. The Strait of Georgia surface is
+local-wind controlled with zero lag; Juan de Fuca cells are dominated by the remote wind with multi-day lags. Only HF radar can show this as a map.</figcaption></figure>
+<figure><img src="static/v4_fig06_wavelet.png" alt="Wavelet coherence"><figcaption><b>Figure 2.6.</b> Wavelet coherence (Morlet; 95 % level against AR1 red
+noise, 100-member Monte Carlo) between the daily subtidal plume-box current and (a) local wind, (b) remote wind, (c) Fraser discharge, 2020–2026. The local wind
+is coherent continuously across 2–30 day periods; the remote wind only in episodes; the Fraser mainly near the annual period.
+Note: panel (c) ended in Feb 2025 when made; the Fraser record now runs to the present.</figcaption></figure>
+<figure><img src="static/v4_fig17_rotary_depth.png" alt="Rotary vs depth"><figcaption><b>Figure 2.7.</b> Rotary spectra against depth from the SCVIP 150 kHz ADCP
+(2026, 54 clean bins ≈10–275 m). Tides are barotropic (same at all depths); the subtidal, broadband and clockwise near-inertial energy is concentrated in the upper
+~60 m.</figcaption></figure>
+
+<h2>Planned updates</h2>
+<ul><li>Recompute Figs 2.3–2.6 on 2020–2026, adding the cross-strait sea-level difference as a Juan de Fuca driver.</li>
+<li>Add the AS04/JF2C profilers (2025–26) and the SCVIP/SEVIP ADCP depth layers to the budget.</li>
+<li>Extend the wavelet coherence with the Fraser record through 2026.</li></ul>
+
+<h2>References</h2>
+<ul class="refs">
+<li>Cummins, P. F. (2025) <a href="https://doi.org/10.1080/07055900.2025.2552478">doi:10.1080/07055900.2025.2552478</a></li>
+<li>Halverson, M. &amp; Pawlowicz, R. (2016) <a href="https://doi.org/10.1080/07055900.2016.1138927">doi:10.1080/07055900.2016.1138927</a> †</li>
+<li>Li, S. &amp; Pawlowicz, R. (2025) <a href="https://doi.org/10.1029/2024jc021432">doi:10.1029/2024JC021432</a> †</li>
+</ul>
+<p class="meta">† checked from the abstract or a summary only; not read in full.</p>

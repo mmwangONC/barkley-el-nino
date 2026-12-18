@@ -1,0 +1,60 @@
+<!-- fraser.html | The Fraser River and the Strait of Georgia surface layer -->
+<h1>The Fraser River and the Strait of Georgia surface layer</h1>
+<p class="meta">Interpretation reviewed 18 Dec 2026. Fraser discharge through {{fr_end}}; SoG radar through {{sog_end}}.</p>
+
+<div class="key"><b>Summary.</b> 2025 and 2026 brought two weak, early Fraser freshets in a row. The 2026 peak was {{fr_pk_2026}} m³/s on {{fr_pk_2026_date}};
+only {{fr_pk_2026_pct}} % of the years since 1912 had a lower peak. In the Strait of Georgia surface layer the autumn 2026 current over the plume box was ordinary
+({{sog_son_2026}} cm/s against a 2020–25 range of {{sog_son_base}} cm/s). The earlier statement that it ran ~5 cm/s stronger than normal does not hold on the full
+autumn record.</div>
+
+<h2>1. Two weak freshets</h2>
+<figure><img src="fig/fig_fraser_2026.png" alt="Fraser">
+<figcaption><b>Figure 6.1.</b> Daily discharge of the Fraser River at Hope (Water Survey of Canada 08MF005). 2026 (red) and 2025 (dashed) against the 1912–2024
+day-of-year mean and 10–90 % range (7-day smoothed). Sources: approved record to Feb 2025 (ECCC GeoMet); 2025 from the WSC daily-mean file supplied by the author;
+2026 provisional real-time data ({{fr_status_2026}}).</figcaption></figure>
+<h3>Results</h3>
+<p>The 2025 peak was {{fr_pk_2025}} m³/s on {{fr_pk_2025_date}} and the 2026 peak {{fr_pk_2026}} m³/s on {{fr_pk_2026_date}}; the 1912–2024 median annual peak is
+{{fr_pk_median}} m³/s. Only {{fr_pk_2025_pct}} % and {{fr_pk_2026_pct}} % of the years 1912–2024 had a lower peak. The April–July mean discharge was
+{{fr_amjj_2025}} m³/s in 2025 (percentile {{fr_amjj_2025_pct}}) and {{fr_amjj_2026}} m³/s in 2026 (percentile {{fr_amjj_2026_pct}}); the median is
+{{fr_amjj_median}} m³/s. January–March 2026 flows were 1.3–1.9 times the monthly median (Fig. 6.1).</p>
+<h3>Caveat</h3>
+<p>2025 and 2026 values are provisional and may be revised by the Water Survey of Canada. Where the supplied 2025 file overlaps the approved record it is identical.</p>
+
+<h2>2. The surface current over the Fraser plume in 2026</h2>
+<figure><img src="fig/fig_sog_outflow_2026.png" alt="SoG surface">
+<figcaption><b>Figure 6.2.</b> Daily subtidal surface current along 305°T averaged over the SOGCS HF-radar plume box (49.00–49.22°N, 123.45–123.20°W; at least
+20 cells), 2026 against the 2020–25 same-day mean and 10–90 % range.</figcaption></figure>
+<h3>Results</h3>
+<p>The surface current over the plume box is dominated by events of ±20–30 cm/s lasting a few days. These are the wind-driven response documented on the Drivers page:
+local wind explains about half of the subtidal variance. The September–November 2026 mean was {{sog_son_2026}} cm/s. The 2020–25 autumn means range from
+{{sog_son_base}} cm/s (mean {{sog_son_basemean}}). Summer (June–August) means were {{sog_jja_2025}} cm/s in 2025 and {{sog_jja_2026}} cm/s in 2026. Across the
+{{sog_fr_n}} summers of radar record, the summer mean current correlates with the May–July Fraser discharge at r = {{sog_fr_r}} (p = {{sog_fr_p}}).</p>
+<div class="warn">Two corrections to the V4 report. (1) Figs 15 and 19 called the 305°T component "seaward outflow". The geographic exit of the Strait of
+Georgia is to the south-east, through Haro Strait and Boundary Pass. 305°T points north-west, up the strait. In the plume box the mean surface flow is north-westward,
+which agrees with a plume deflected to the right of the river mouth. The component is labelled here as the north-westward along-strait current. (2) V4 Fig. 19
+reported the autumn 2026 current as about 5 cm/s above the climatology, using data to early November. With the full autumn it is {{sog_son_2026}} cm/s, inside the
+2020–25 range. V4 Fig. 15 found r = +0.66 between freshet and summer current from five summers. With 2025 and 2026 added the relation is {{sog_fr_r}}. With so few
+summers the sign is not robust, and no physical conclusion should be drawn from it yet.</div>
+<h3>Comparison with published work</h3>
+<p><a href="https://doi.org/10.1080/07055900.2016.1138927">Halverson &amp; Pawlowicz (2016)</a>† decomposed the HF-radar surface currents over the Fraser plume into
+tidal, wind-driven and river-driven parts. <a href="https://doi.org/10.1029/2024jc021432">Li &amp; Pawlowicz (2025)</a>† show that the Fraser plume is strongly
+modulated by the tides. Both point to the river's effect being concentrated near the mouth and in the plume's extent, rather than in a box-mean current. This is
+consistent with the weak and unstable freshet–current relation found here.</p>
+
+<h2>3. Recurring surface states</h2>
+<figure><img src="static/v4_fig08_eof.png" alt="EOF"><figcaption><b>Figure 6.3</b> <span class="static">STATIC — V4 report Fig. 8 (2024).</span>
+Leading EOFs of the subtidal surface current. EOF1 explains 52 % (SoG) and 49 % (JdF) of the subtidal variance as a nearly in-phase, basin-wide mode; EOF2
+(12 %, 22 %) is a cross-strait structure. Will be recomputed on 2020–26.</figcaption></figure>
+<figure><img src="static/v4_fig09_som.png" alt="SOM"><figcaption><b>Figure 6.4</b> <span class="static">STATIC — V4 report Fig. 9 (2024).</span>
+Six recurring daily surface-current states from a 2×3 self-organizing map, ordered by mean speed (5.4 to 18.3 cm/s).</figcaption></figure>
+<figure><img src="static/v4_fig10_som_2026.png" alt="SOM 2026"><figcaption><b>Figure 6.5</b> <span class="static">STATIC — V4 report Fig. 10.</span>
+Daily state sequence for 2026 (to early November). The autumn-2026 state mix was close to 2024 (mean rank 2.97 vs 3.18). The SOM does not indicate an unusually
+strong autumn 2026, and neither does the direct record in Fig. 6.2. The statements in V4 Figs 11 and 19 that the SOM put autumn 2026 in stronger states should be
+disregarded.</figcaption></figure>
+
+<h2>References</h2>
+<ul class="refs">
+<li>Halverson, M. &amp; Pawlowicz, R. (2016) <a href="https://doi.org/10.1080/07055900.2016.1138927">Atmosphere-Ocean, doi:10.1080/07055900.2016.1138927</a> †</li>
+<li>Li, S. &amp; Pawlowicz, R. (2025) <a href="https://doi.org/10.1029/2024jc021432">J. Geophys. Res. Oceans, doi:10.1029/2024JC021432</a> †</li>
+</ul>
+<p class="meta">† checked from the abstract or a summary only; not read in full.</p>

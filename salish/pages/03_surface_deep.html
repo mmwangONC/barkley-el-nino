@@ -1,0 +1,94 @@
+<!-- surface-deep.html | Surface and deep: the Juan de Fuca two-layer exchange -->
+<h1>Surface and deep: the Juan de Fuca two-layer exchange</h1>
+<p class="meta">Interpretation reviewed 18 Dec 2026. Profiler record used here: {{tl_start}} – {{tl_end}} ({{tl_ndays}} days); it will extend back to
+November 2025 as ONC finishes processing the remaining months.</p>
+
+<div class="key"><b>Summary.</b> For the first time, the HF radar (surface) and two near-bottom profilers in central Juan de Fuca Strait, AS04 (bins at
+{{tl_as04_z}} m) and JF2C ({{tl_jf2c_z}} m), measure the estuarine exchange at three levels in the same year. The surface flows seaward at {{tl_surf_mean}} cm/s on
+average. The flow at ~100 m is weak ({{tl_as04_mean}} cm/s). The flow at ~175 m is landward ({{tl_jf2c_mean}} cm/s) on {{tl_jf2c_land}} % of days. The zero
+crossing in the mean profile lies near {{tl_interface}} m. Outer-coast downwelling winds weaken both layers within 2–3 days, the surface outflow and the deep
+inflow together. The spring–neap cycle leaves no detectable imprint at the surface and at most a weak one at depth.</div>
+
+<h2>1. The mean two-layer structure in 2026</h2>
+<figure><img src="fig/fig_jdf_twolayer.png" alt="Two-layer exchange">
+<figcaption><b>Figure 3.1.</b> (a) Daily subtidal along-channel velocity (288.4°T, positive seaward) at the surface (HF-radar box, as on the El Niño page) and
+averaged over the 20 bins of the AS04 and JF2C Nortek 2 MHz profilers. (b) Time-mean profile ± one standard deviation, each profiler bin shown at its depth.
+(c) Percentage of days with landward flow. (d) Same-day surface against JF2C velocity.</figcaption></figure>
+<h3>Methods</h3>
+<p>The profilers are upward-looking Nortek Aquadopp 2 MHz units with 20 cells of 0.5 m. They sit about 12 m above the bottom: the median pressure is
+{{tl_as04_p}} dbar at AS04 and {{tl_jf2c_p}} dbar at JF2C. Bin depths are taken from the pressure sensor minus each cell's range. ONC's <i>binmap_depth</i> in these files
+is the nominal site depth minus range and would place the bins about 12 m too deep. Velocities (ONC NTS product, 30-min ensembles) are rotated to 288.4°T,
+averaged to hours, Godin low-passed and averaged to days. Note: in the files first downloaded, each month's slightly different depth axis had been merged into one
+exploded axis; the harvester now stores the cells on a fixed bin index and repairs the old files.</p>
+<h3>Results</h3>
+<p>The mean flow is seaward at the surface ({{tl_surf_mean}} cm/s; landward on {{tl_surf_land}} % of days). It is weakly seaward across the AS04 range, decreasing from
+{{tl_as04_top}} cm/s at its top bin to {{tl_as04_bot}} cm/s at its deepest bin, and landward at JF2C ({{tl_jf2c_top}} cm/s at its top bin, {{tl_jf2c_bot}} cm/s at
+its bottom bin). Linear interpolation between the deepest AS04 bin and the shallowest JF2C bin puts the zero crossing near {{tl_interface}} m. The 70 m gap between
+the instruments leaves this depth uncertain by tens of metres. AS04 sits in the transition layer: its daily flow changes sign often (landward on
+{{tl_as04_land}} % of days). JF2C is in the inflowing layer almost all the time.</p>
+<h3>Comparison with published work</h3>
+<p>The two-layer estuarine exchange of Juan de Fuca Strait — brackish outflow over saline inflow — is the classical picture
+(<a href="https://doi.org/10.1029/2006jc003925">Thomson et al. 2007</a>†; <a href="https://doi.org/10.3137/ao.440101">Masson 2006</a>†). From moored current
+meters, Thomson et al. (2007) place the estuarine-state outflow above about 60 ± 15 m. Our 2026 mean is still weakly seaward at 94–103 m, which puts the zero
+crossing deeper. The difference may come from the averaging period (March–October here), the across-strait position of the moorings, or interannual change.
+The full annual record, including winter, is needed before reading more into it. The V4 report gave the AS04 depth as 116 m and the JF2C depth as 190 m; those were
+ONC's nominal depths. The instruments measure the water 12–20 m shallower, which matters when comparing with model levels.</p>
+
+<h2>2. How the layers respond together</h2>
+<figure><img src="fig/fig_jdf_coupling.png" alt="Lagged correlation">
+<figcaption><b>Figure 3.2.</b> Lagged correlation between daily subtidal series, {{tl_start}} – {{tl_end}}: alongshore (340°T) wind stress at NDBC 46087
+(positive = poleward, downwelling-favourable) against the surface, AS04 and JF2C flow, and the surface against JF2C. Positive lag: the first series leads.
+Grey band: |r| below the 95 % level for an effective sample size of {{cp_neff}} (lag-1 autocorrelation correction).</figcaption></figure>
+<h3>Results</h3>
+<p>Poleward (downwelling) wind is followed by a weaker surface outflow (r = {{cp_wind_surface_r}} at {{cp_wind_surface_lag}} days). It is also followed by a weaker
+deep inflow at JF2C (r = {{cp_wind_JF2C_r}} at {{cp_wind_JF2C_lag}} days; positive r means less landward flow). The AS04 level does not respond significantly
+(r = {{cp_wind_AS04_r}}). The surface and JF2C series are anti-correlated (r = {{cp_surface_JF2C_r}} at lag {{cp_surface_JF2C_lag}} days), as an exchange that
+strengthens and weakens as a whole would produce. That correlation is close to the significance level (|r| ≈ {{cp_rcrit}}).</p>
+<h3>Interpretation and comparison</h3>
+<p>The 2–3 day lag of the surface response matches the 3–4 day lag that <a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a> found between
+outer-coast downwelling winds and outflow reversals. The simultaneous weakening of the deep inflow fits the "transient state" of
+<a href="https://doi.org/10.1029/2006jc003925">Thomson et al. (2007)</a>†, in which poleward shelf winds raise coastal sea level and reduce the estuarine pressure gradient
+that drives the whole exchange. This is the first time both layers have been observed responding in the same events. The present record covers spring to autumn
+only. The winter season, when these events are most frequent, will test the result once the November 2025 – February 2026 profiler months arrive.</p>
+
+<h2>3. Spring–neap tides and the exchange</h2>
+<figure><img src="fig/fig_springneap_2026.png" alt="Spring-neap">
+<figcaption><b>Figure 3.3.</b> (a) Subtidal flow at each level and the spring–neap envelope, band-passed to 9–22 days (3rd-order Butterworth, zero phase) and
+normalised. The envelope is the 25-h RMS of the tidal-band current (current minus its Godin low-pass). (b) Correlation of each level with its own spring–neap envelope
+(dark; p from an effective sample size of two per fortnightly cycle) and the share of each level's subtidal variance in the 9–22 d band (light). This replaces V4 Fig. 7,
+which used 2019–22 single-depth current meters.</figcaption></figure>
+<h3>Results</h3>
+<p>The fortnightly band holds {{sn_surface_frac}} % of the subtidal variance at the surface, {{sn_AS04_frac}} % at AS04 and {{sn_JF2C_frac}} % at JF2C. Only at
+JF2C does it follow the spring–neap envelope at all (r = {{sn_JF2C_r}}, p = {{sn_JF2C_p}}; best lag {{sn_JF2C_lag}} d, r = {{sn_JF2C_rlag}}). At the surface
+(r = {{sn_surface_r}}) and at AS04 (r = {{sn_AS04_r}}) there is no in-phase relation; allowing lags of up to ±7 days gives at most r = {{sn_surface_rlag}} and
+{{sn_AS04_rlag}}. AS04 has large fortnightly variability that is not locked to the tide.</p>
+<h3>Interpretation and comparison</h3>
+<p>The tides dominate the current variance in Juan de Fuca Strait. On the V4 variance budget they account for about 82 % at the surface, consistent with
+<a href="https://doi.org/10.1029/jc086ic11p10908">Holbrook &amp; Frisch (1981)</a>†. That does not make them the driver of the exchange. The mean two-layer exchange is
+buoyancy-driven: Fraser and other runoff, with tidal mixing over the sills setting its strength
+(<a href="https://doi.org/10.1016/0272-7714(90)90052-s">Griffin &amp; LeBlond 1990</a>†). The spring–neap cycle modulates that mixing. Models disagree on the sign of
+the modulation: <a href="https://doi.org/10.1357/002224000321511106">Masson &amp; Cummins (2000)</a>† obtained stronger exchange at neap tides, while
+<a href="https://doi.org/10.1175/2011jpo4540.1">Sutherland et al. (2011)</a>† found the exchange flow increased at spring tides in a 3-D model. Our 2026 profiler
+record shows a weak positive association at ~175 m and none at the surface. With positive meaning seaward, a positive r means the deep inflow is slightly weaker
+at spring tides and stronger at neap tides, the sense of Masson &amp; Cummins (2000). It is not significant at the 5 % level on eight months of data. The largest
+identifiable driver of day-to-day surface-outflow variability is the remote, outer-coast wind (Section 2), not the local wind and not the spring–neap cycle.</p>
+<div class="warn">Correction to the V4 report, Fig. 7: "the main driver [of the Juan de Fuca surface exchange] is wind" should read: the mean exchange is
+buoyancy-driven, with tidal mixing setting its strength; tides dominate the variance but not the exchange; and the largest identifiable driver of the day-to-day
+variability of the surface outflow is the remote outer-coast wind at a 2–4 day lag. Local wind is not significant (V4 Fig. 4, r = 0.16).</div>
+
+<h2>4. Strait of Georgia Central: the full-depth profile</h2>
+<figure><img src="static/v4_fig20_scvip_adcp.png" alt="SCVIP ADCP"><figcaption><b>Figure 3.4</b> <span class="static">STATIC — V4 report Fig. 20 (Jan–Nov 2026); will be rebuilt
+when the SCVIP and SEVIP 150 kHz ADCP months back to 2020 are harvested.</span> Mean subtidal along-strait profile, depth–time section and tidal fraction from the
+SCVIP ADCP at 300 m. The mean profile is a surface-intensified outflow over a weak, episodic deep inflow, and the interior (≈40–230 m) is more than 95 % tidal.</figcaption></figure>
+
+<h2>References</h2>
+<ul class="refs">
+<li>Cummins, P. F. (2025) <a href="https://doi.org/10.1080/07055900.2025.2552478">doi:10.1080/07055900.2025.2552478</a></li>
+<li>Griffin, D. A. &amp; LeBlond, P. H. (1990) <a href="https://doi.org/10.1016/0272-7714(90)90052-s">doi:10.1016/0272-7714(90)90052-S</a> †</li>
+<li>Holbrook, J. R. &amp; Frisch, A. S. (1981) <a href="https://doi.org/10.1029/jc086ic11p10908">doi:10.1029/JC086iC11p10908</a> †</li>
+<li>Masson, D. (2006) <a href="https://doi.org/10.3137/ao.440101">doi:10.3137/ao.440101</a> †</li>
+<li>Masson, D. &amp; Cummins, P. F. (2000) <a href="https://doi.org/10.1357/002224000321511106">doi:10.1357/002224000321511106</a> †</li>
+<li>Sutherland, D. A. et al. (2011) <a href="https://doi.org/10.1175/2011jpo4540.1">doi:10.1175/2011JPO4540.1</a> †</li>
+<li>Thomson, R. E. et al. (2007) <a href="https://doi.org/10.1029/2006jc003925">doi:10.1029/2006JC003925</a> †</li>
+</ul>
+<p class="meta">† checked from the abstract or a summary only; not read in full.</p>

@@ -1,0 +1,87 @@
+<!-- renewal.html | Upwelling, deep-water renewal and oxygen: the 2027 renewal watch -->
+<h1>Upwelling, deep-water renewal and oxygen</h1>
+<p class="meta">Interpretation reviewed 18 Dec 2026. Deep data through {{SCVIP_T_lastdate}}; Bakun index through {{bk_end}}.</p>
+
+<div class="key"><b>Summary.</b> The deep Strait of Georgia was the warmest on record in 2026: at 300 m the temperature was above the 2008–25 90th percentile on
+{{SCVIP_T_above90}} of {{SCVIP_T_n}} days and reached {{SCVIP_T_max2026}} °C ({{SCVIP_T_max2026_date}}; previous maximum {{SCVIP_T_prevmax}} °C,
+{{SCVIP_T_prevmax_date}}). Oxygen at 300 m was below normal in winter–spring and has since returned to its usual range. The annual oxygen minimum shows no trend
+since 2008. The question for 2027 is whether the spring–summer deep-water renewal arrives. After past strong El Niños the spring renewal season failed and the
+deep water stayed warm for another year (<a href="https://doi.org/10.1006/ecss.2001.0833">Masson 2002</a>). November 2026 had the strongest downwelling of the
+2008–2026 Bakun record ({{bk_nov_2026}} m³/s per 100 m of coast, against {{bk_nov_base}} in earlier Novembers).</div>
+
+<h2>1. The deep Strait of Georgia in 2026</h2>
+<figure><img src="fig/fig_sog_deep_2026.png" alt="Deep SoG 2026">
+<figcaption><b>Figure 5.1.</b> Daily temperature, potential density σθ (axis inverted: lighter up) and oxygen at Strait of Georgia Central (SCVIP, ~300 m) and East
+(SEVIP, ~170 m), ONC cabled CTD and optode. 2026 in red, 2016 (the year after the 2015–16 El Niño) dashed, against the 2008–25 day-of-year mean and 10–90 % range
+(15-day smoothed; SEVIP oxygen from 2017).</figcaption></figure>
+<h3>Methods</h3>
+<p>Hourly ONC data are averaged to days. QC: physical range gates; days removed where the CTD and the optode temperatures differ by more than 0.2 °C
+(SCVIP {{SCVIP_qc_days}} days, all in 2008–10, a constant −0.23 °C CTD offset; SEVIP {{SEVIP_qc_days}} days). Oxygen is ONC's <i>oxygen_corrected</i>; sensor
+exchanges have not been cross-calibrated here. The baseline includes the long-term warming, so anomalies relative to it understate the change since 2008.</p>
+<h3>Results</h3>
+<p>At 300 m, 2026 temperature averaged {{SCVIP_T_anom_mean}} °C above the same-day mean and never fell below the 10th percentile. At 170 m the mean anomaly was
+{{SEVIP_T_anom_mean}} °C (above the 90th percentile on {{SEVIP_T_above90}} of {{SEVIP_T_n}} days); the 2026 maximum, {{SEVIP_T_max2026}} °C, is just below
+the 2015 record of {{SEVIP_T_prevmax}} °C. Density at 300 m was lower than normal for most of the year (below the 10th percentile on {{SCVIP_sig_below10}} days).
+Oxygen at 300 m averaged {{SCVIP_O2_anom_mean}} mL/L relative to the mean and was below the 10th percentile on {{SCVIP_O2_below10}} days, almost all before
+mid-April. A renewal pulse in mid-April briefly cooled the 300 m water and raised its oxygen. The 2016 curve, the year after the previous strong El Niño, shows similar
+persistent warmth in the first half of the year.</p>
+<h3>Comparison with published work</h3>
+<p><a href="https://doi.org/10.1006/ecss.2001.0833">Masson (2002)</a> analysed 1179 near-bottom samples from central Juan de Fuca Strait over 62 years. Deep-water
+renewal comes in two seasons: cold, oxygen-rich water in late winter–spring, and warm, salty, low-oxygen water in late summer–autumn. Within a season, events recur
+about every second neap tide. In the year after the onset of the strong El Niños of 1976, 1982, 1986, 1991 and 1997, the deep water showed no typical spring cooling.
+Masson attributes this to reduced shelf upwelling and a fresher deep return flow. The persistent 2026 warmth fits this picture, and so does 2016.</p>
+
+<h2>2. Eighteen years at 300 m: renewal and oxygen</h2>
+<figure><img src="fig/fig_deep_record.png" alt="Deep record">
+<figcaption><b>Figure 5.2.</b> SCVIP (~300 m) daily temperature, salinity, σθ and oxygen, {{rec_start}}–present (grey), 91-day running mean (black). Blue lines:
+detected renewal pulses. Red dots: annual oxygen minima (years with more than 300 days of data); dotted line: 1.4 mL/L.</figcaption></figure>
+<h3>Methods</h3>
+<p>Renewal pulses are detected after <a href="https://doi.org/10.1038/s41598-020-63123-3">Ayranci &amp; Dashtgard (2020)</a>†. σθ is smoothed with a 7-day
+running mean, its 14-day increase is computed, and days in the top 10 % of that increase are flagged. Flagged days less than two weeks apart are merged into one
+event, dated at its peak rate. Trends are least-squares fits to the daily values.</p>
+<h3>Results</h3>
+<p>The detector finds {{rec_nev}} events ({{rec_ev_peryear}} per year; {{rec_ev_2026}} in 2026). By month: {{rec_ev_months}}. Temperature at 300 m has risen
+by {{rec_T_trend_dec}} °C per decade over the record, and the fit includes the 2026 anomaly. The oxygen trend is {{rec_O2_trend_dec}} mL/L per decade. The annual
+oxygen minimum ranges from {{rec_omin_low}} mL/L ({{rec_omin_low_year}}) upward; it was {{rec_omin_2026}} mL/L in 2026. Its trend is {{rec_omin_slope}} mL/L per
+decade (p = {{rec_omin_p}}), indistinguishable from zero.</p>
+<h3>Comparison with published work and caveats</h3>
+<p>Our detector finds most events in June–September and few in spring. Masson (2002) found a distinct late-winter–spring renewal season. A detector based on density
+increases favours the denser summer–autumn intrusions: the cold spring water need not raise σθ as sharply at 300 m. Detection settings (smoothing, the 10 %
+threshold) change the count, so the event list is indicative, not a catalogue. <a href="https://doi.org/10.4319/lo.2014.59.1.0211">Johannessen et al. (2014)</a>
+documented a multi-decadal decline of deep-water oxygen in the Strait of Georgia. They also argued that vigorous mixing in Haro Strait buffers the deep basin
+against low-oxygen shelf water. Over 2008–2026 the 300 m minima show no significant trend. This is one site and an 18-year record, too short to test their
+multi-decadal decline.</p>
+
+<h2>3. Upwelling at the shelf: the Bakun index</h2>
+<figure><img src="fig/fig_bakun.png" alt="Bakun">
+<figcaption><b>Figure 5.3.</b> (a) Daily Bakun upwelling index at 48°N 125°W (NOAA PFEL/ERDDAP erdUI486hr, 6-hourly averaged to days; positive = upwelling), 2026
+5-day mean against the 2008–25 day-of-year mean and 10–90 % range. (b) Cumulative index from 1 January for each year; 2026 red.</figcaption></figure>
+<h3>Results</h3>
+<p>At 48°N the index is negative (downwelling) for most of the year; summer upwelling is weak. The spring transition, taken as the date of the minimum of the
+cumulative index before August, came on {{bk_trans_2026}} in 2026 (2008–25 median {{bk_trans_med}}). The cumulative index to the latest date is
+{{bk_cui_2026}} × 10³, rank {{bk_cui_rank}} from most negative among the same-date values of 2008–2026 (range {{bk_cui_base}} × 10³). November 2026 was the most
+strongly downwelling November in the record.</p>
+<h3>Why this matters for 2027</h3>
+<p>Dense, upwelled shelf water enters Juan de Fuca Strait along the bottom and supplies the deep-water renewal of the Strait of Georgia. Section 4 below tracks
+whether that water is dense enough to reach 300 m. A weak or late 2027 upwelling season, combined with the El Niño–warmed and lighter water now on the shelf,
+would be the conditions under which Masson (2002) found the spring renewal season to fail. The indicators to watch through spring 2027 are the spring transition
+date (panel b), the density at JF2C relative to SCVIP (Section 4), and whether the 300 m temperature drops in spring as it does in normal years (Fig. 5.1).</p>
+
+<h2>4. Renewal watch: is the inflowing water dense enough?</h2>
+{{rw_html}}
+
+<h2>5. Water-mass view and tidal straining</h2>
+<figure><img src="static/v4_fig23_ts.png" alt="T-S"><figcaption><b>Figure 5.5</b> <span class="static">STATIC — V4 report Fig. 23.</span>
+T–S and O₂–S diagrams at 300 m, 2026 against 2008–25: at fixed salinity (31.0–31.3) 2026 was about 0.5 °C warmer, with oxygen inside the historical envelope.</figcaption></figure>
+<figure><img src="static/v4_fig22_straining.png" alt="Straining"><figcaption><b>Figure 5.6</b> <span class="static">STATIC — V4 report Fig. 22.</span>
+Deep density residual (minus a 30-day mean) binned by spring–neap amplitude: denser at spring tides (r = +0.14 over more than 6000 days). This reversible
+straining is distinct from the irreversible renewal events, which <a href="https://doi.org/10.1038/s41598-020-63123-3">Ayranci &amp; Dashtgard (2020)</a>† and
+Masson (2002) find at neap tides.</figcaption></figure>
+
+<h2>References</h2>
+<ul class="refs">
+<li>Ayranci, K. &amp; Dashtgard, S. E. (2020) <a href="https://doi.org/10.1038/s41598-020-63123-3">Sci. Rep., doi:10.1038/s41598-020-63123-3</a> †</li>
+<li>Johannessen, S. C. et al. (2014) <a href="https://doi.org/10.4319/lo.2014.59.1.0211">Limnol. Oceanogr., doi:10.4319/lo.2014.59.1.0211</a></li>
+<li>Masson, D. (2002) <a href="https://doi.org/10.1006/ecss.2001.0833">Estuar. Coast. Shelf Sci., doi:10.1006/ecss.2001.0833</a></li>
+</ul>
+<p class="meta">† checked from the abstract or a summary only; not read in full. Bakun index: NOAA PFEL via the CoastWatch ERDDAP server.</p>
