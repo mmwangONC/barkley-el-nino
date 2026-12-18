@@ -14,7 +14,7 @@ on:
         default: '300'
       only:
         description: 'Which parts (comma list of fraser,scalar,adcp,radar)'
-        default: 'fraser,scalar,adcp,radar'
+        default: 'all'
 
 permissions:
   contents: write
@@ -56,7 +56,7 @@ jobs:
         run: |
           python fetch_onc_data.py --data databranch \
             --budget-min "${{ github.event.inputs.budget_minutes || '300' }}" \
-            --only "${{ github.event.inputs.only || 'fraser,scalar,adcp,radar' }}"
+            --only "${{ github.event.inputs.only || 'all' }}"
 
       - name: Save to the data branch
         if: always()
