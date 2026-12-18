@@ -168,8 +168,11 @@ def build(out):
                              f"in {yrs} years of record (previous {word}: {f.format(r['hi'] if r['cls'] == 'hi' else r['lo'])} {r['unit']} in "
                              f"{r['hi_year'] if r['cls'] == 'hi' else r['lo_year']}).")
             else:
-                share.append(f"The {r['short']} averaged {f.format(r['value'])} {r['unit']} over {r['start']}–{r['end']}, against "
-                             f"{f.format(r['mean'])} {r['unit']} on average for these dates ({r['base']}).")
+                d = r["value"] - r["mean"]
+                share.append(f"The {r['short']} averaged {f.format(r['value'])} {r['unit']} over {r['start']}–{r['end']}, "
+                             f"{f.format(abs(d))} {r['unit']} {'above' if d > 0 else 'below'} the {r['base']} average for these dates "
+                             f"({['', 'highest', '2nd highest', '3rd highest'][r['rank_hi']] if r['rank_hi'] <= 3 else 'rank ' + str(r['rank_hi'])}"
+                             f" of {r['n']} years).")
     E = enso_text()
     enso = ""
     if "oni" in E:
@@ -206,7 +209,7 @@ def build(out):
         fh.write("".join(json.dumps(h) + "\n" for h in hist[-60:]))
     sp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "enso_status.txt")
     M["bull_cpc"] = open(sp).read().strip() if os.path.exists(sp) else ""
-    M.update(bull_changes=M_chg, bull_table=table, bull_share="".join(f"<li>{t}</li>" for t in share) or "<li>No indicator is outside its normal range this week.</li>",
+    M.update(bull_changes=M_chg, bull_table=table, bull_share="".join(f"<li>{t}</li>" for t in share) or "<li>No indicator is far outside its normal range this week.</li>",
              bull_enso=enso, bull_asof=now, bull_n=len(rows),
              bull_stale=("Data more than 10 days old: " + ", ".join(stale) + ".") if stale else "All indicators have data from the last 10 days.",
              bull_rows=json.dumps([{k: r[k] for k in ("name", "value", "mean", "rank_hi", "n", "flag", "end")} for r in rows]))

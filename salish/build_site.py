@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 OUT = os.environ.get("SALISH_OUT", os.path.join(ROOT, "docs", "salish"))
 FIG = os.path.join(OUT, "fig")
 
-NAV = [("index.html", "Home"), ("bulletin.html", "Bulletin"), ("background.html", "Background"), ("drivers.html", "Drivers"),
+NAV = [("index.html", "Home"), ("bulletin.html", "Ocean report"), ("background.html", "Background"), ("drivers.html", "Drivers"),
        ("surface-deep.html", "Surface ↔ deep"), ("elnino.html", "El Niño 2026–27"),
        ("renewal.html", "Renewal & oxygen"), ("fraser.html", "Fraser & SoG surface"),
        ("open.html", "Open questions"), ("news.html", "HF radar news"), ("data.html", "Data for users"), ("changes.html", "Change log")]

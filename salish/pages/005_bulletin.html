@@ -1,38 +1,34 @@
 <!-- bulletin.html | Salish Sea and Barkley slope ocean bulletin -->
-<h1>Ocean conditions bulletin: Salish Sea and the west coast of Vancouver Island</h1>
-<p class="meta">Updated automatically twice a week (Mondays and Thursdays) from Ocean Networks Canada observatory data and public records. Data to
-{{bull_asof}}. Page built {{built}}. What the ocean observatories are showing now, compared with the same time of year in earlier years.</p>
+<h1>Ocean conditions report</h1>
+<p class="meta">Ocean Networks Canada observatory data, Salish Sea and the continental slope off Vancouver Island. Data to {{bull_asof}}; updated every
+Monday and Thursday. Page built {{built}}. All numbers are computed automatically from the observatory record and public data sets.</p>
 
-<div class="status"><b>ENSO status.</b> {{bull_enso}} {{bull_cpc}}<br>
-<b>Local picture.</b> See the table: each indicator's last 7 days against the same 7 calendar days in every earlier year of its record.</div>
+<div class="status"><b>El Niño.</b> {{bull_enso}} {{bull_cpc}}</div>
 
-<h2>1. This week at a glance</h2>
+<h2>1. Key findings</h2>
+<ul>{{bull_share}}</ul>
+
+<h2>2. This week against earlier years</h2>
+<p>Each indicator's mean over the last 7 days, compared with the same 7 calendar days in every earlier year of its record.</p>
 {{bull_table}}
 <p class="small">Status: <i>record high / record low</i> = highest or lowest of all years for these dates; <i>well above / below normal</i> = more than 1.5
-standard deviations from the mean of earlier years; <i>above / below normal</i> = 0.75–1.5 standard deviations. Records are short (6–17 years except the
-Fraser), so "record" means "within this observatory record", not historical. {{bull_stale}}</p>
+standard deviations from the mean of earlier years; <i>above / below normal</i> = 0.75–1.5 standard deviations. The records are 6–18 years long (the Fraser
+gauge 30 years), so "record" means within the observatory record. {{bull_stale}}</p>
 
-<h2>2. What changed</h2>
+<h2>3. What changed since the last report</h2>
 {{bull_changes}}
 
-<h2>3. The last 90 days</h2>
-<figure><img src="fig/fig_bulletin.png" alt="Last 90 days"><figcaption><b>Figure B.1.</b> Daily values for the last 90 days (red) against the same dates in
+<h2>4. The last 90 days</h2>
+<figure><img src="fig/fig_bulletin.png" alt="Last 90 days"><figcaption><b>Figure R.1.</b> Daily values for the last 90 days (red) against the same dates in
 earlier years (grey: 10–90 % range; black: mean). Sea level and outflow are 3-day running means of Godin-filtered daily values. Barkley slope: NCBC (396 m) and
 BACND (643 m); Folger Passage: FGPPN (25 m); Strait of Georgia: SCVIP (300 m); Neah Bay: NOAA 9443090 observed minus predicted tide; outflow: ONC JFCS HF radar,
 central-strait box, along 288.4°T, positive seaward.</figcaption></figure>
 
-<h2>4. Highlights</h2>
-<p>Indicators that are well outside their normal range this week. Each line gives the value, the dates and the years compared, and is computed directly from the
-observatory data.</p>
-<ul>{{bull_share}}</ul>
-
-<h2>5. Notes for readers</h2>
+<h2>5. Notes on the numbers</h2>
 <ul>
-<li>"Record" means the highest or lowest for these calendar dates within the observatory record (6–17 years depending on the instrument), not in history.</li>
-<li>One week of data is not attributed to El Niño on this page. The mechanisms that link the 2026 El Niño to the coast (raised coastal sea level, warm
-water pushed down on the slope) are set out on the <a href="elnino.html">El Niño page</a>.</li>
-<li>Reversals of the Juan de Fuca surface outflow happen every winter and are not unusual by themselves.</li>
-<li>Oxygen values are provisional until the sensors' calibration has been checked.</li>
-<li>Data: Ocean Networks Canada (cabled observatories and HF radar), NOAA CO-OPS (Neah Bay), Water Survey of Canada (Fraser River at Hope), NOAA CPC (ENSO).
-Values may change as data are reprocessed.</li>
+<li>Values are daily means of ONC's quality-controlled ("clean") data; occasional raw data fill gaps in recent months and may be revised.</li>
+<li>Oxygen sensors drift between servicing; oxygen anomalies are confirmed against calibration casts before they are used in publications.</li>
+<li>One week is weather as much as climate. Links to El Niño are discussed on the <a href="elnino.html">El Niño page</a>, where the mechanisms (coastal sea
+level, deep warming on the slope) are shown.</li>
+<li>Reversals of the Juan de Fuca surface outflow happen every winter (<a href="elnino.html">El Niño page</a>, Section 2).</li>
 </ul>
