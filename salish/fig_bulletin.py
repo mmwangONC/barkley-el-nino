@@ -214,3 +214,110 @@ def build(out):
              bull_stale=("Data more than 10 days old: " + ", ".join(stale) + ".") if stale else "All indicators have data from the last 10 days.",
              bull_rows=json.dumps([{k: r[k] for k in ("name", "value", "mean", "rank_hi", "n", "flag", "end")} for r in rows]))
     return M
+
+
+# ------------------------------------------------ 2027 watch: the year after a strong El Niño
+ANALOGS = {2026: S.RED, 2015: S.BLUE, 1997: S.PURPLE}     # El Niño year Y0 (the watch year is Y0+1)
+
+
+def _aligned(s, y0, months=24):
+    """Daily series from 1 Jan of y0 for `months` months, indexed by day since 1 Jan y0."""
+    a = pd.Timestamp(f"{y0}-01-01"); b = a + pd.DateOffset(months=months) - pd.Timedelta(days=1)
+    x = s[a:b]
+    return pd.Series(x.values, index=(x.index - a).days)
+
+
+def watch_metrics(T, O2, sig, Q, bk):
+    """Spring indicators of deep-water renewal and freshet in year y (the year after El Niño)."""
+    def spring(y):
+        r = {}
+        t = T[f"{y}-04":f"{y}-07"]; o = O2[f"{y}-05":f"{y}-06"]; g = sig[f"{y}-01":f"{y}-04"]
+        r["Tmin"] = float(t.rolling(7, min_periods=4).mean().min()) if t.notna().sum() > 60 else np.nan
+        r["O2"] = float(o.mean()) if o.notna().sum() > 30 else np.nan
+        r["sig"] = float(g.mean()) if g.notna().sum() > 60 else np.nan
+        q = Q[f"{y}-03":f"{y}-08"]
+        r["Qpk"] = float(q.max()) if q.notna().sum() > 120 else np.nan
+        r["Qday"] = q.idxmax().strftime("%d %b") if q.notna().sum() > 120 else ""
+        bky = bk[f"{y}-01-01":f"{y}-12-31"] if bk is not None else None
+        if bky is not None and len(bky) > 200:
+            x = bky.fillna(0).cumsum(); r["bk"] = x[: f"{y}-07-31"].idxmin().strftime("%d %b")
+        else:
+            r["bk"] = ""
+        return r
+    return spring
+
+
+def fig_watch(out):
+    from fig_deep import bakun
+    d, _ = deep("SCVIP")
+    T, O2, sig = d["T"], d["O2"], d["sig"]
+    Q = lib.fraser()["Q"].astype(float)
+    bk = bakun()
+    fig, axs = plt.subplots(2, 2, figsize=(7.2, 5.4), sharex=True, gridspec_kw=dict(hspace=0.35, wspace=0.3))
+    panels = [(T, "Strait of Georgia 300 m temperature (°C)", (2008, 2025)), (O2, "Strait of Georgia 300 m oxygen (mL/L)", (2008, 2025)),
+              (sig, "Strait of Georgia 300 m σθ (kg/m³)", (2008, 2025)), (Q, "Fraser River at Hope (m³/s)", (1991, 2020))]
+    for ax, (s, ttl, base) in zip(axs.flat, panels):
+        sm = s.rolling(7, center=True, min_periods=3).mean()
+        cl = lib.doy_clim(sm, base)
+        c2 = pd.concat([lib.on_year(cl, 2001), lib.on_year(cl, 2002)])      # two generic years
+        x = (c2.index - pd.Timestamp("2001-01-01")).days
+        ax.fill_between(x, c2["lo"], c2["hi"], color=S.BAND, lw=0)
+        ax.plot(x, c2["mean"], color=S.CLIM, lw=0.8)
+        for y0, col in ANALOGS.items():
+            a = _aligned(sm, y0)
+            if a.notna().sum() < 30:
+                continue
+            lab = f"{y0}–{str(y0 + 1)[2:]}" + (" (to date)" if y0 == 2026 else "")
+            ax.plot(a.index, a.values, color=col, lw=1.3 if y0 == 2026 else 1.0, label=lab)
+        ax.axvspan(365 + 90, 365 + 212, color="#fdf3d8", zorder=0)          # Apr–Jul of the watch year
+        ax.set_title(ttl, fontsize=8.5)
+        ax.set_xticks([0, 90, 181, 273, 365, 455, 546, 638]); ax.set_xticklabels(["Jan", "Apr", "Jul", "Oct"] * 2)
+        ax.tick_params(labelsize=7)
+    axs[0, 0].legend(loc="lower left", fontsize=6.5); axs[1, 1].legend(loc="upper right", fontsize=6.5)
+    for ax in axs[1]:
+        ax.set_xlabel("El Niño year (left half) and the year after (right half)", fontsize=7)
+    fig.suptitle("The year after a strong El Niño: 2026–27 against 2015–16 and 1997–98 (yellow: spring renewal and freshet season)", fontsize=8.5, y=0.995)
+    S.save(fig, os.path.join(out, "fig_watch.png"))
+    # table: spring of the year after El Niño
+    spring = watch_metrics(T, O2, sig, Q, bk)
+    yrs = {y: spring(y) for y in range(2009, 2027)}
+    clim = {k: float(np.nanmean([v[k] for y, v in yrs.items() if y <= 2025])) for k in ("Tmin", "O2", "sig", "Qpk")}
+    r16, r27, r98 = spring(2016), spring(2027), spring(1998)
+    bdays = [pd.Timestamp(f"2001-{v['bk']}") if False else pd.to_datetime(v["bk"] + " 2001", format="%d %b %Y").dayofyear
+             for y, v in yrs.items() if y <= 2025 and v["bk"]]
+    bk_norm = (pd.Timestamp("2001-01-01") + pd.Timedelta(days=int(np.median(bdays)) - 1)).strftime("%d %b") if bdays else ""
+    def f(v, d=2):
+        return "—" if v is None or (isinstance(v, float) and np.isnan(v)) else f"{v:.{d}f}"
+    status = "waiting: the spring season (April–July 2027) has not started" if pd.Timestamp.now() < pd.Timestamp("2027-04-01") else "in progress"
+    rows = [("Lowest 7-day temperature at 300 m, Apr–Jul (°C)", f(clim["Tmin"]), f(r16["Tmin"]), "no data (record starts 2008)", f(r27["Tmin"]),
+             "Cold spring renewal water normally lowers the 300 m temperature each spring."),
+            ("Mean oxygen at 300 m, May–Jun (mL/L)", f(clim["O2"]), f(r16["O2"]), "no data", f(r27["O2"]), "The spring renewal is the main oxygen refill of the deep basin."),
+            ("Mean σθ at 300 m, Jan–Apr (kg/m³)", f(clim["sig"]), f(r16["sig"]), "no data", f(r27["sig"]), "Light deep water before spring makes renewal easier; very light water means the previous autumn renewal was weak."),
+            ("Fraser freshet peak, highest daily flow (m³/s, date)", f(clim["Qpk"], 0), f"{f(r16['Qpk'], 0)} ({r16['Qday']})", f"{f(r98['Qpk'], 0)} ({r98['Qday']})",
+             f"{f(r27['Qpk'], 0)} {('(' + r27['Qday'] + ')') if r27['Qday'] else ''}", "A low, early freshet weakens the estuarine exchange that drives inflow."),
+            ("Bakun spring transition (date)", f"{bk_norm} (median)", r16["bk"], r98["bk"] or "no data", r27["bk"] or "—", "A late or weak upwelling season supplies less dense water at the sills.")]
+    html = ('<table class="bull"><tr><th>Indicator</th><th>Normal (2009–2025 mean)</th><th>2016, after the 2015 El Niño</th><th>1998, after the 1997 El Niño</th>'
+            '<th>2027 so far</th><th>Why it matters</th></tr>' +
+            "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d_}</td><td>{e}</td><td>{g}</td></tr>" for a, b, c, d_, e, g in rows) + "</table>")
+    now = d.dropna(how="all").index.max()
+    M = dict(watch_table=html, watch_status=status,
+             w_T_now=f(float(T.dropna().iloc[-7:].mean())), w_T_dec2015=f(float(T["2015-12"].mean())), w_T_clim_dec=f(float(T[T.index.month == 12]["2008":"2025"].mean())),
+             w_sig_now=f(float(sig.dropna().iloc[-7:].mean())), w_sig_dec2015=f(float(sig["2015-12"].mean())),
+             w_sig_son2026=f(float(sig["2026-09":"2026-11"].mean())), w_sig_son_clim=f(float(sig[sig.index.month.isin([9, 10, 11])]["2008":"2025"].mean())),
+             w_O2_spr2016=f(r16["O2"]), w_O2_clim=f(clim["O2"]), w_T_min2016=f(r16["Tmin"]), w_T_minclim=f(clim["Tmin"]),
+             w_sig_spr2016=f(r16["sig"]), w_sig_clim=f(clim["sig"]), w_Q2016=f(r16["Qpk"], 0), w_Q2016_day=r16["Qday"], w_Qclim=f(clim["Qpk"], 0),
+             w_asof=now.strftime("%d %b %Y"))
+    return M
+
+
+_build_core = build
+
+
+def build(out):
+    M = _build_core(out)
+    try:
+        M.update(fig_watch(out))
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        print("bulletin watch:", e)
+    return M
