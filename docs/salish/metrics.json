@@ -245,6 +245,17 @@
  "eof_SOGCS_cells": 951,
  "eof_SOGCS_days": 300,
  "eof_year": 2024,
+ "dm_JFCS_cells": 360,
+ "dm_JFCS_R2med": 0.26,
+ "dm_JFCS_local_pct": 16,
+ "dm_JFCS_remote_pct": 48,
+ "dm_JFCS_lagmed": 4,
+ "dm_SOGCS_cells": 871,
+ "dm_SOGCS_R2med": 0.51,
+ "dm_SOGCS_local_pct": 95,
+ "dm_SOGCS_remote_pct": 0,
+ "dm_SOGCS_lagmed": 0,
+ "dm_year": 2024,
  "som_year": 2024,
  "som_recent": 2026,
  "som_cells": 951,
@@ -323,5 +334,5 @@
  "bud_scvip_bot_R2": 0.13,
  "bud_scvip_bot_period": "Jan 2020\u2013Dec 2026",
  "cov_nseries": 31,
- "built": "2026-12-18 16:51 UTC"
+ "built": "2026-12-18 17:00 UTC"
 }

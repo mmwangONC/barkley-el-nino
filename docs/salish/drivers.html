@@ -20,7 +20,7 @@ table{border-collapse:collapse;font-size:14px;margin:10px 0}td,th{border:1px sol
 .refs li{font-size:14px;margin-bottom:4px}
 </style></head><body><nav><a href="index.html" class="">Home</a><a href="background.html" class="">Background</a><a href="drivers.html" class="on">Drivers</a><a href="surface-deep.html" class="">Surface ↔ deep</a><a href="elnino.html" class="">El Niño 2026–27</a><a href="renewal.html" class="">Renewal & oxygen</a><a href="fraser.html" class="">Fraser & SoG surface</a><a href="open.html" class="">Open questions</a><a href="data.html" class="">Data for users</a><a href="changes.html" class="">Change log</a></nav>
 <h1>What drives the currents</h1>
-<p class="meta">Interpretation reviewed 18 Dec 2026. Figures 2.1–2.3 are recomputed from the harvested data; Figs 2.4–2.6 are
+<p class="meta">Interpretation reviewed 18 Dec 2026. Figures 2.1–2.4 are recomputed from the harvested data; Figs 2.5–2.6 are
 <span class="static">static</span> V4-report figures, to be recomputed once a year.</p>
 
 <div class="key"><b>Summary.</b> The two radar-covered straits are run by different forcing. In Juan de Fuca Strait the tides carry 82 % of
@@ -69,16 +69,24 @@ checked against that paper; the fractions here are our own.</div>
 <h2>3. Spatial modes of the subtidal surface current</h2>
 <figure><img src="fig/fig_eof.png" alt="EOF"><figcaption><b>Figure 2.3.</b> First two EOFs of the daily subtidal surface current (2024; cells with more than
 70 % hourly coverage: 372 in Juan de Fuca, 951 in the Strait of Georgia), computed on the combined u and v anomalies. Arrows show
-direction only, colour shows the relative amplitude. Land: GSHHS full-resolution shoreline. Triangles: radar sites.</figcaption></figure>
+direction only (one arrow per 1 km radar cell), colour shows the relative amplitude. Land: GSHHS full-resolution shoreline. Triangles: radar sites.</figcaption></figure>
 <p>EOF1 explains 48 % (Juan de Fuca) and 52 % (Strait of Georgia) of the subtidal variance. In both straits it is a nearly in-phase,
 along-channel mode: the whole surface layer speeding up and slowing down together. EOF2 (21 %, 12 %) has cross-channel structure. In
 Juan de Fuca it is concentrated in the central and southern strait; in the Strait of Georgia it is a north–south dipole about the Fraser plume. Note: the GSHHS
-shoreline predates recent port expansions at Roberts Bank, so the Westshore terminal (VCOL) sits just off the drawn shoreline.</p>
+shoreline predates the Roberts Bank terminal expansion, so the Westshore terminal site (VCOL) is drawn on the nearest GSHHS shoreline, 0.8 km east of its true
+position.</p>
 
 <h2>4. Where each driver wins, and when</h2>
-<figure><img src="static/v4_fig05_driver_maps.png" alt="Driver maps"><figcaption><b>Figure 2.4</b> <span class="static">STATIC</span>. For every radar cell with more than 80 % data return in 2024:
-(a) the driver with the largest drop-one partial R² (grey: none above 5 %), (b) the full-model R², (c) the best local-wind lag. The Strait of Georgia surface is
-local-wind controlled with zero lag; Juan de Fuca cells are dominated by the remote wind with multi-day lags. Only HF radar can show this as a map.</figcaption></figure>
+<figure><img src="fig/fig_driver_maps.png" alt="Driver maps"><figcaption><b>Figure 2.4.</b> For every 1 km radar cell with more than 80 % hourly data
+return in 2024 (360 cells in Juan de Fuca, 871 in the Strait of Georgia), a regression of the daily subtidal along-channel current
+(288.4°T in Juan de Fuca, 305°T in the Strait of Georgia) on four drivers, each at its best lag of 0–10 days: local wind stress along the channel (NDBC 46087 for Juan
+de Fuca, Sand Heads for the Strait of Georgia), remote (outer-coast) wind stress at 46087 along 340°T, Fraser discharge at Hope, and the spring–neap envelope of the
+box-mean tidal current. (a) The driver with the largest drop-one partial R² (grey: none above 5 %); (b) the full-model R²; (c) the best lag of the local wind.
+Triangles: radar sites; land: GSHHS full resolution.</figcaption></figure>
+<p>In the Strait of Georgia the local wind is the leading driver in 95 % of cells, at a median lag of 0 days, and the four drivers
+explain a median R² of 0.51. In Juan de Fuca the remote wind leads in 48 % of cells and the local wind in 16 %;
+the median R² is only 0.26, and the best local-wind lag (median 4 days) splits the strait into a near-zero-lag northern band and a
+multi-day-lag central and southern part. Only HF radar can show this partition as a map.</p>
 <figure><img src="static/v4_fig06_wavelet.png" alt="Wavelet coherence"><figcaption><b>Figure 2.5</b> <span class="static">STATIC</span>. Wavelet coherence (Morlet; 95 % level against AR1 red
 noise, 100-member Monte Carlo) between the daily subtidal plume-box current and (a) local wind, (b) remote wind, (c) Fraser discharge, 2020–2026. The local wind
 is coherent continuously across 2–30 day periods; the remote wind only in episodes; the Fraser mainly near the annual period.
@@ -88,7 +96,7 @@ Note: panel (c) ended in Feb 2025 when made; the Fraser record now runs to the p
 ~60 m.</figcaption></figure>
 
 <h2>Planned updates</h2>
-<ul><li>Recompute Figs 2.4–2.5 on 2020–2026, adding the cross-strait sea-level difference as a Juan de Fuca driver.</li>
+<ul><li>Extend Fig. 2.4 to 2020–2026 and recompute Fig. 2.5, adding the cross-strait sea-level difference as a Juan de Fuca driver.</li>
 <li>Add SEVIP ADCP layers and the 2020–26 SCVIP record by depth to Fig. 2.6.</li>
 <li>Extend the wavelet coherence with the Fraser record through 2026.</li></ul>
 
@@ -102,4 +110,4 @@ Note: panel (c) ended in Feb 2025 when made; the Fraser record now runs to the p
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data each week; the interpretation was written by hand on the date shown on each page.
-Built 2026-12-18 16:51 UTC.</p></body></html>
+Built 2026-12-18 17:00 UTC.</p></body></html>
