@@ -18,7 +18,7 @@ add the newest data.
 Usage:  ONC_TOKEN=... python fetch_onc_data.py --data data --budget-min 300 [--only radar,adcp,scalar,fraser]
 Needs:  numpy pandas requests xarray netCDF4
 """
-import os, re, io, sys, json, time, gzip, argparse, datetime as dt
+import os, re, glob, io, sys, json, time, gzip, argparse, datetime as dt
 import concurrent.futures as cf
 import numpy as np, pandas as pd, requests
 
@@ -58,7 +58,7 @@ SCALAR = [                      # (loc, device category, resample seconds, first
     ("BACND", "CTD", 86400, 2009), ("BACND", "OXYSENSOR", 86400, 2009),
     ("BACAX", "CTD", 86400, 2009), ("BACAX", "OXYSENSOR", 86400, 2009),
 ]
-MAX_PENDING = 8                 # ONC data-product requests kept in flight at once
+MAX_PENDING = 16                # ONC data-product requests kept in flight at once
 
 
 def log(msg):
@@ -268,16 +268,48 @@ def adcp_download(run_id, tmpdir):
         idx += 1
 
 
+def to_bins(ds):
+    """Nortek NTS files carry a 'depth' coordinate that is the instrument's (moving)
+    depth plus bin offsets, so it differs from file to file and an outer join
+    explodes it into hundreds of mostly-empty levels.  Put every file on a fixed
+    bin index (ordered shallow to deep) and keep the depths as bin_depth(bin, time).
+    Also repairs files merged the old way: each column's finite values are packed
+    back into the first n cells, in their original order."""
+    import xarray as xr
+    if "depth" not in ds.dims or "nortek" not in str(ds.attrs.get("source", "")).lower():
+        return ds
+    n = int(ds.attrs.get("adcp_setup_number_cells", 0) or 0)
+    if not n or ds.sizes["depth"] == n:
+        if n and ds.sizes["depth"] == n:
+            ds = ds.rename({"depth": "bin"}).assign_coords(bin=np.arange(1, n + 1))
+            ds["bin_depth"] = (("bin",), np.asarray(ds.get("binmap_depth", ds["bin"]).values, float))
+        return ds
+    # old exploded file: pack along depth
+    ref = "u" if "u" in ds else [v for v in ds.data_vars if ds[v].dims == ("depth", "time")][0]
+    fin = np.isfinite(ds[ref].values)                     # (depth, time)
+    order = np.argsort(~fin, axis=0, kind="stable")[:n]    # first n finite rows per column
+    dz = np.broadcast_to(ds["depth"].values[:, None], fin.shape)
+    out = {}
+    for v in ds.data_vars:
+        if ds[v].dims == ("depth", "time"):
+            out[v] = (("bin", "time"), np.take_along_axis(ds[v].values, order, axis=0))
+        elif "depth" not in ds[v].dims:
+            out[v] = ds[v]
+    out["bin_depth"] = (("bin", "time"), np.take_along_axis(dz, order, axis=0))
+    return xr.Dataset(out, coords=dict(bin=np.arange(1, n + 1), time=ds["time"].values),
+                      attrs=ds.attrs)
+
+
 def merge_nc(paths, out):
     import xarray as xr
     dss = []
     for p in paths:
         try:
-            dss.append(xr.open_dataset(p).load())
+            dss.append(to_bins(xr.open_dataset(p).load()))
         except Exception as e:
             log(f"  unreadable {os.path.basename(p)}: {e}")
     if os.path.exists(out):
-        dss.append(xr.open_dataset(out).load())
+        dss.append(to_bins(xr.open_dataset(out).load()))
     if not dss:
         return 0
     ds = xr.concat(dss, dim="time", data_vars="minimal", coords="minimal", compat="override",
@@ -289,6 +321,36 @@ def merge_nc(paths, out):
     for d_ in dss: d_.close()
     os.replace(tmp, out)
     return int(ds.sizes["time"])
+
+
+def adcp_drain(D, M):
+    """ONC prepares data products in minutes to hours.  After the other steps,
+    keep collecting finished requests and submitting the next months until the
+    time budget runs out, instead of waiting a week for the next run."""
+    while left() > 15 * 60:
+        pend = sum(len(v.get("pending", {})) for v in M["adcp"].values())
+        if not pend:
+            break
+        log(f"adcp: {pend} requests pending at ONC, checking again in 3 min")
+        time.sleep(180)
+        do_adcp(D, M)
+        save_manifest(D, M); M["runs"].pop()
+
+
+def repair_adcp_files(D):
+    """One-off: rewrite Nortek month files saved with the exploded depth axis."""
+    import xarray as xr
+    for f in sorted(glob.glob(os.path.join(D, "adcp", "*", "*.nc"))):
+        try:
+            with xr.open_dataset(f) as ds:
+                bad = "depth" in ds.dims and "nortek" in str(ds.attrs.get("source", "")).lower()
+            if bad:
+                ds = to_bins(xr.open_dataset(f).load())
+                enc = {v: {"zlib": True, "complevel": 4} for v in ds.data_vars if ds[v].dtype.kind in "fiu"}
+                ds.to_netcdf(f + ".tmp", encoding=enc); os.replace(f + ".tmp", f)
+                log(f"adcp repaired {os.path.relpath(f, D)}: {ds.sizes.get('bin')} bins x {ds.sizes['time']} times")
+        except Exception as e:
+            log(f"adcp repair {f}: {e}")
 
 
 def do_adcp(D, M):
@@ -785,14 +847,19 @@ def main():
     steps = dict(fraser=do_fraser, sealevel=do_sealevel, ndbc=do_ndbc, sandheads=do_sandheads,
                  indices=do_indices, bakun=do_bakun, linep=do_linep, cproof=do_cproof,
                  scalar=do_scalar, adcp=do_adcp, radar=do_radar)
+    todo = [s.strip() for s in a.only.split(",") if s.strip()]
+    if "adcp" in todo:
+        repair_adcp_files(a.data)
     try:
-        for k in [s.strip() for s in a.only.split(",") if s.strip()]:
+        for k in todo:
             log(f"=== {k} ===")
             try:
                 steps[k](a.data, M)
             except Exception as e:
                 log(f"{k} stopped: {type(e).__name__}: {e}")
             save_manifest(a.data, M); M["runs"].pop()   # checkpoint
+        if "adcp" in todo:
+            adcp_drain(a.data, M)
     finally:
         try:
             write_catalog(a.data, M)
