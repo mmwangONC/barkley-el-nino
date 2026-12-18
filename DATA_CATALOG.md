@@ -1,0 +1,19 @@
+# Data catalog
+
+Last harvest: 2026-12-18 07:56 UTC by fetch_onc_data.py. ONC data © Ocean Networks Canada (CC-BY 4.0); other sources as credited.
+
+| Path | What | How to read | Files | Latest |
+|---|---|---|---|---|
+| `radar/<TAG>/YYYY-MM.npz` | ONC HF radar hourly total vectors (.tuv): JFCS Juan de Fuca, SOGCS Strait of Georgia, PRCS Prince Rupert | np.load: times (str yyyymmddTHHMMSS, UTC), lon, lat, u, v (cm/s, east/north). Grid differs month to month: key cells by rounded (lon,lat). | 367 | 2026-12.npz |
+| `adcp/<LOC>/YYYY-MM.nc` | ONC ADCP hourly averages: AS04, JF2C (Nortek 2 MHz, NTS), SCVIP, SEVIP (RDI 150 kHz, RADCPTS, 3600 s ensembles) | xarray.open_dataset; u, v (m/s), depth bins, temperature, pressure as delivered by ONC | 176 | 2026-12.nc |
+| `scalar/<LOC>_<CAT>/YYYY.csv.gz` | ONC scalar sensors, all properties: CTD, OXYSENSOR at SCVIP, SEVIP, AS04, JF2C (hourly); FGPPN, FGPD, NCBC, BACND, BACAX (daily); Iona WINDMONITOR (hourly); ADCP2MHZ temperature (daily) | pd.read_csv(index_col=0, parse_dates=True); columns 'sensor[unit]'; QC 'clean' (ONC flags applied), UTC | 271 | 2026.csv.gz |
+| `fraser/08MF005_daily.csv` | Fraser River at Hope daily discharge 1912-present (status: approved / provisional_supplied / provisional) | pd.read_csv(index_col=0, parse_dates=True); Q m3/s | 1 | 08MF005_daily.csv |
+| `sealevel/<STATION>/YYYY.csv.gz` | NOAA CO-OPS hourly water level and tide prediction (MSL, m, UTC): Neah Bay, Port Angeles, Friday Harbor + coastal-trapped-wave chain San Diego to Toke Point | wl_m (verified hourly_height, recent weeks preliminary), pred_m; surge = wl_m - pred_m | 174 | 2026.csv.gz |
+| `ndbc/46087/YYYY.csv.gz` | NDBC buoy 46087 Neah Bay: wind dir/speed/gust, waves, pressure, air/water temperature (UTC) | pd.read_csv(index_col=0, parse_dates=True) | 17 | 2026.csv.gz |
+| `wind_sandheads/YYYY.csv.gz` | ECCC Sand Heads (1107010) hourly wind: direction in tens of degrees (from), speed km/h; temp, pressure | pd.read_csv(index_col=0, parse_dates=True) | 18 | 2026.csv.gz |
+| `indices/*` | Climate indices as published: ONI, RONI, Nino regions (CPC), PNA, PDO (NCEI ERSSTv5), NPGO, MEI.v2 | raw text; see each provider's format | 7 | pna.monthly.txt |
+| `bakun/erdUI486hr.csv` | PFEL Bakun upwelling index 48N 125W, 6-hourly | ERDDAP csv (2nd line = units) | 1 | erdUI486hr.csv |
+| `linep/P4_IOS_CTD.csv.gz` | IOS CTD casts at Line P station P4 (48.65N 126.67W), 1972-present | ERDDAP csv (2nd line = units); oxygen DOXYZZ01/DOXMZZ01 mL/L | 1 | P4_IOS_CTD.csv.gz |
+| `cproof/*.nc` | C-PROOF Line P glider gridded profiles, 2023-present deployments | xarray.open_dataset; depth x time; T, S, oxygen_concentration (umol/L), potential_density | 8 | dfo-walle652-20261023_grid.nc |
+
+Progress, pending ONC data-product requests and the last run's log are in `manifest.json`.
