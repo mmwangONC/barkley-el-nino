@@ -1,0 +1,75 @@
+<!-- science.html | Science highlights from the ONC observatory record -->
+<h1>Science highlights</h1>
+<p class="meta">What Ocean Networks Canada's observatories in the Salish Sea and off Vancouver Island are showing. Interpretation reviewed 18 Dec 2026;
+every number on this page is recomputed from the data at each update (latest data {{bull_asof}}). Each highlight links to the page with the full methods,
+uncertainties and references.</p>
+
+<p>This page is meant to be reused: each panel is a self-contained result with one figure, suitable for a talk slide or a short post. Please credit
+Ocean Networks Canada and link back to this site.</p>
+
+<h2>The 2026–27 El Niño, as seen by the observatories</h2>
+<p>The tropical Pacific El Niño of 2026 is a very strong event by the tropical measure: the Oceanic Niño Index (ONI) reached {{ONI_peak_2026}} °C
+({{ONI_peak_2026_month}}), above the 2015–16 peak of {{ONI_peak_2015}} °C. ONC's cabled and moored instruments, three HF-radar networks and the
+public tide gauges let us follow it from the open coast into the inland sea, event by event.</p>
+
+<h3>1. A sea-level signal ran up the coast from California</h3>
+<figure><img src="fig/fig_ctw.png" alt="Coastal sea level from San Diego to Neah Bay"><figcaption>Non-tidal sea level at ten tide gauges from San Diego
+to Neah Bay, as the anomaly from each gauge's 2014–25 same-day mean.</figcaption></figure>
+<p>From September, non-tidal sea level rose along the whole coast and peaked progressively later to the north, at about {{ctw_speed_kmd}} km per day
+(r = {{ctw_r}}, {{ctw_n}} gauges). At Neah Bay, the mouth of Juan de Fuca Strait, it reached {{ctw_neah_max_cm}} cm above normal on {{ctw_neah_max_date}}.
+This is the coastal route by which El Niño reaches British Columbia. <a href="elnino.html">More on the El Niño page.</a></p>
+
+<h3>2. The Salish Sea's surface outflow weakened, reversed, and came back</h3>
+<figure><img src="fig/fig_jfcs_elnino_evidence.png" alt="Juan de Fuca outflow and El Niño evidence"><figcaption>HF-radar surface outflow in Juan de Fuca
+Strait and the coastal sea level that pushes against it.</figcaption></figure>
+<p>November 2026's surface outflow ({{out_nov_2026}} cm/s) ranked {{out_nov_rank}} from the weakest of {{out_nov_n}} Novembers in the radar record. The flow
+reversed, running into the strait, on {{out_rev_2026}} days between September and mid-December, within the 2020–25 range of {{out_rev_base}} days. The
+reversals were short: across {{rv_n}} reversal events since 2020 the median one lasted {{rv_dur_med}} days and the outflow was back to normal a median
+{{rv_rec_med}} days later. The estuarine circulation bent but did not break. <a href="elnino.html">Methods and the long record.</a></p>
+
+<h3>3. The deep Strait of Georgia is the warmest in its record</h3>
+<figure><img src="fig/fig_sog_deep_2026.png" alt="Deep Strait of Georgia 2026"><figcaption>Temperature, salinity and oxygen at 300 m (Strait of Georgia
+Central node), 2026 against 2008–25.</figcaption></figure>
+<p>At 300 m the water reached {{SCVIP_T_max2026}} °C on {{SCVIP_T_max2026_date}}, above the previous maximum of {{SCVIP_T_prevmax}} °C
+({{SCVIP_T_prevmax_date}}), and was above the 2008–25 90th percentile on {{SCVIP_T_above90}} of {{SCVIP_T_n}} days. It is still {{SCVIP_T_last}} °C on
+{{SCVIP_T_lastdate}}. Since 2008 the deep water has warmed by about {{rec_T_trend_dec}} °C per decade. <a href="renewal.html">Renewal &amp; oxygen page.</a></p>
+
+<h3>4. What to watch in 2027: will the deep water be renewed?</h3>
+<figure><img src="fig/fig_watch.png" alt="2026-27 against 2015-16 and 1997-98"><figcaption>The deep Strait of Georgia in 2026–27 against the same months
+after the 2015–16 and 1997–98 El Niños.</figcaption></figure>
+<p>The deep basin is refilled each spring and summer by dense water spilling over the sills. After the 2015–16 El Niño the spring 2016 renewal was weak:
+oxygen at 300 m in May–June 2016 averaged {{w_O2_spr2016}} mL/L against a normal {{w_O2_clim}} mL/L. In December 2026 the deep water is warmer
+({{w_T_now}} °C) than in December 2015 ({{w_T_dec2015}} °C). Whether spring 2027 repeats 2016 is the main question we are tracking; the
+<a href="bulletin.html">Ocean report</a> updates it twice a week.</p>
+
+<h3>5. On the open coast: El Niño pushed the slope water down</h3>
+<p>On the continental slope off Barkley Sound (Barkley Canyon, 396–985 m) autumn 2026 was warm and unusually light for the season. On fixed density
+surfaces at 396 m, temperature and salinity sit on their usual relationship: the warming is dominated by the density surfaces being pushed down
+(downwelling, consistent with the coastal sea-level rise), not by tropical water arriving. Oxygen is the exception: on the same density surfaces it is about
+0.3 mL/L lower than usual, a real loss of oxygen in the source water. Live values are in the <a href="bulletin.html">Ocean report</a>.</p>
+
+<h2>Other results from the record</h2>
+
+<h3>6. Two straits, two engines</h3>
+<figure><img src="fig/fig_budget.png" alt="Variance budget"><figcaption>Share of current variance explained by tides, local wind, remote wind and the
+Fraser River, Juan de Fuca Strait against the Strait of Georgia.</figcaption></figure>
+<p>Tides carry {{bud_jdf_surf_tide}} % of the surface-current variance in Juan de Fuca Strait, but only {{bud_sog_surf_tide}} % over the Fraser plume in
+the Strait of Georgia, where the local wind explains {{bud_sog_surf_local}} %. The two neighbouring straits respond to very different forcing.
+<a href="drivers.html">Drivers page.</a></p>
+
+<h3>7. The Fraser plume has a handful of recurring states, and recovers fast</h3>
+<figure><img src="fig/fig_som.png" alt="Self-organizing map of surface current states"><figcaption>Six recurring surface-current patterns over the
+Strait of Georgia (self-organizing map of daily HF-radar fields).</figcaption></figure>
+<p>Daily surface-current maps fall into six recurring patterns. After {{rc_n}} wind events since 2020, the surface returned to its normal state in a
+median of {{rc_med}} days. <a href="fraser.html">Fraser &amp; Strait of Georgia surface page.</a></p>
+
+<h3>8. The two-layer exchange, measured through a full year</h3>
+<figure><img src="fig/fig_jdf_twolayer.png" alt="Two-layer exchange in Juan de Fuca Strait"><figcaption>Surface (HF radar) and near-bottom (moored
+profilers) flow in Juan de Fuca Strait, {{tl_start}} – {{tl_end}}.</figcaption></figure>
+<p>Radar at the surface and two near-bottom profilers together show the textbook estuarine exchange in one record: seaward at the surface
+({{tl_surf_mean}} cm/s on average), landward near the bottom at the western site (mean {{tl_jf2c_mean}} cm/s, landward on {{tl_jf2c_land}} % of days).
+<a href="surface-deep.html">Surface ↔ deep page.</a></p>
+
+<h2>Want to work with these data?</h2>
+<p>All the records behind these results are open. The <a href="data.html">Data for users</a> page lists every record, its length and gaps, and how to load
+it in three lines of code. Ideas for studies are on the <a href="open.html">Open questions</a> page.</p>

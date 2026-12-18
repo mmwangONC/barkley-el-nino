@@ -1,12 +1,68 @@
-<!-- data.html | Data for users: what is available and how it was used -->
+<!-- data.html | Data for users: what ONC measures here, and how to use it -->
 <h1>Data for users</h1>
-<p>Everything on this site comes from open data. This page shows what is measured, where and since when, and how to get it.</p>
+<p>Everything on this site comes from open data, and every figure is rebuilt from it automatically. This page is for anyone who wants to use the
+records: what Ocean Networks Canada (ONC) measures in the Salish Sea and off the west coast of Vancouver Island, for how long, where the gaps are,
+and how to get the data in a few lines of code.</p>
+
+<div class="key"><b>In one line.</b> {{cat_nrec}} ONC records in this region hold about {{cat_years}} instrument-years of delivered data, most of them
+hourly, several longer than 15 years, and they span two very strong El Niños (2015–16 and 2026–27). Everything listed here is free to use under CC-BY 4.0.</div>
+
+<h2>1. Who these records are for</h2>
+<div class="cards">
+<div class="card"><b>Climate &amp; ENSO</b>Continuous deep records since 2008 that capture both the 2015–16 Blob/El Niño and the 2026–27 El Niño at the same
+instruments: a rare matched pair for comparing how two very strong events reach a coastal sea.</div>
+<div class="card"><b>Hypoxia &amp; ocean change</b>Hourly oxygen at 100–1000 m from the inland sea to the continental slope: the Strait of Georgia deep basin,
+Juan de Fuca Strait and Barkley Canyon. Trends, renewal events and low-oxygen episodes can be resolved event by event.</div>
+<div class="card"><b>Ocean modellers</b>Independent hourly validation for SalishSeaCast, LiveOcean and regional NEMO/ROMS set-ups: surface current maps,
+bottom-water properties and current profiles in the main exchange channel.</div>
+<div class="card"><b>HF-radar community</b>Three networks (16 and 25 MHz) with up to 14 years of hourly totals, next to moored profilers, for testing
+gap-filling, wave-current, plume and wind-driven-flow methods.</div>
+<div class="card"><b>Machine learning</b>Long, multi-variable, quality-controlled time series with known events (renewals, reversals, storms): benchmark
+material for forecasting, anomaly detection and gap filling.</div>
+<div class="card"><b>Ecology &amp; fisheries</b>The physical context (temperature, oxygen, outflow, Fraser plume) for salmon, herring, plankton and
+harmful-algae work in the Salish Sea and on the outer coast.</div>
+</div>
+
+<h2>2. Catalogue of records</h2>
+<p>One row per site and instrument, rebuilt from ONC's deployment records at every update. <i>Data years</i> counts days with delivered data;
+<i>share</i> is the fraction of deployed days that have data; <i>longest gap</i> is the longest deployed stretch with none (gaps under 30 days are not listed).
+A gap here means no data were delivered by ONC for that period, even though an instrument was deployed.</p>
+<table class="bull"><tr><th>Site</th><th>Instrument</th><th>Depth</th><th>Record</th><th>Data years</th><th>Share</th><th>Longest gap</th><th>Good for</th></tr>
+{{catalog_rows}}</table>
+<p class="small">Not yet included here: ONC hydrophones, cameras, BC Ferries FerryBox, community observatories and other instruments at these nodes
+(for example turbidity and fluorometers). They are available from ONC Oceans 3.0.</p>
+
+<h2>3. Get the data in three lines</h2>
+<p><b>Ready-made files (no account needed).</b> The files used on this site sit on the <code>data</code> branch of this repository and can be read
+straight from the web, for example the 2026 Strait of Georgia deep CTD record:</p>
+<pre style="background:#f6f8fb;padding:10px;font-size:13px;overflow-x:auto">import pandas as pd
+url = "https://raw.githubusercontent.com/mmwangONC/barkley-el-nino/data/scalar/SCVIP_CTD/2026.csv.gz"
+ctd = pd.read_csv(url, index_col=0, parse_dates=True)   # hourly, UTC, columns 'sensor[unit]'</pre>
+<p>The full list of files, variables and formats is in <code>DATA_CATALOG.md</code> on the <code>data</code> branch.</p>
+<p><b>Full archive.</b> Every ONC record, at full resolution and with ONC's quality flags, is available through
+<a href="https://data.oceannetworks.ca">Oceans 3.0</a> (free account and API token), either interactively or through the
+Oceans 3.0 API (documented on the Oceans 3.0 site):</p>
+<pre style="background:#f6f8fb;padding:10px;font-size:13px;overflow-x:auto">import requests
+r = requests.get("https://data.oceannetworks.ca/api/scalardata/location", params=dict(
+    locationCode="SCVIP", deviceCategoryCode="CTD", dateFrom="2026-12-01T00:00:00.000Z",
+    dateTo="2026-12-02T00:00:00.000Z", token="YOUR_TOKEN"))</pre>
+
+<h2>4. How to cite and whom to ask</h2>
+<ul>
+<li>ONC data: © Ocean Networks Canada, licensed CC-BY 4.0. Cite the dataset DOI shown for each instrument in Oceans 3.0 Data Search, and
+acknowledge Ocean Networks Canada.</li>
+<li>Other sources on this site (NOAA, ECCC, DFO, C-PROOF) keep their own terms; see the table in section 5.</li>
+<li>Questions, ideas or a planned study using these records: open an issue on this repository on GitHub, or contact the ONC HF-radar and
+physical-oceanography team through <a href="https://www.oceannetworks.ca">oceannetworks.ca</a>. We are glad to help new users get started.</li>
+</ul>
+
+<h2>5. Maps and coverage</h2>
 <figure><img src="fig/fig_inventory_map.png" alt="Inventory map"><figcaption><b>Figure 7.1.</b> Ocean Networks Canada HF-radar coverage (cells with more than
 30 % hourly data return in 2025), ONC cabled and moored sites (red), and the public stations used here (gold). Coastline: GSHHS full resolution.</figcaption></figure>
 <figure><img src="fig/fig_coverage.png" alt="Coverage"><figcaption><b>Figure 7.2.</b> Months with data in the archive harvested for this site, rebuilt each week.
 Gaps are real gaps in the delivered data, not in the instruments' deployment records.</figcaption></figure>
 
-<h2>Where the data come from</h2>
+<h2>6. Where the data on this site come from</h2>
 <p>Every series on this site is harvested by a GitHub Actions workflow (<code>fetch_onc_data.py</code>, weekly) into the <code>data</code> branch of this
 repository. The full list of files and variables is in <code>DATA_CATALOG.md</code> on that branch.</p>
 <table>
@@ -22,10 +78,10 @@ AS04, JF2C, Barkley, Folger, NCBC; ADCP profiles AS04/JF2C (Nortek 2 MHz) and SC
 <tr><td>C-PROOF</td><td>Line P glider sections (gridded)</td><td>since 2023</td></tr>
 </table>
 
-<h2>Latest data used in this build</h2>
+<h2>7. Latest data used in this build</h2>
 <table><tr><th>Series</th><th>Latest</th></tr>{{freshness_rows}}</table>
 
-<h2>Common methods</h2>
+<h2>8. Common methods</h2>
 <ul>
 <li><b>Subtidal filter:</b> Godin 24-24-25 h running means on hourly data (gaps ≤ 6 h interpolated), then daily means (≥ 75 % of hours).</li>
 <li><b>Radar indices:</b> hourly box means of u, v over valid cells (Juan de Fuca box ≥ 10 cells; plume box ≥ 20 cells), rotated to 288.4°T (Juan de Fuca,
@@ -40,6 +96,6 @@ smoothed with 7- or 15-day running means.</li>
 fortnightly cycle.</li>
 </ul>
 
-<h2>Code</h2>
+<h2>9. Code</h2>
 <p>Figures and numbers: <code>salish/</code> in this repository (<code>lib.py</code> loaders and methods; one module per page; <code>build_site.py</code>). Workflow:
 <code>.github/workflows/salish_site.yml</code>, which runs after each data harvest.</p>

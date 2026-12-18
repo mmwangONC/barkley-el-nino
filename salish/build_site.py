@@ -15,10 +15,10 @@ ROOT = os.path.dirname(HERE)
 OUT = os.environ.get("SALISH_OUT", os.path.join(ROOT, "docs", "salish"))
 FIG = os.path.join(OUT, "fig")
 
-NAV = [("index.html", "Home"), ("bulletin.html", "Ocean report"), ("background.html", "Background"), ("drivers.html", "Drivers"),
+NAV = [("index.html", "Home"), ("science.html", "Science highlights"), ("bulletin.html", "Ocean report"), ("background.html", "Background"), ("drivers.html", "Drivers"),
        ("surface-deep.html", "Surface ↔ deep"), ("elnino.html", "El Niño 2026–27"),
        ("renewal.html", "Renewal & oxygen"), ("fraser.html", "Fraser & SoG surface"),
-       ("open.html", "Open questions"), ("news.html", "HF radar news"), ("data.html", "Data for users"), ("changes.html", "Change log")]
+       ("open.html", "Open questions"), ("news.html", "HF radar news"), ("learning.html", "From the literature"), ("data.html", "Data for users"), ("changes.html", "Change log")]
 
 CSS = """
 table.bull{border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;width:100%}table.bull td,table.bull th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}tr.hi td{background:#fde4e1}tr.lo td{background:#dfe9f7}tr.mid td{background:#fbf3dc}.status{background:#f4f4f4;border-left:4px solid #b2182b;padding:8px 12px;font-family:Helvetica,Arial,sans-serif;font-size:14px}.small{font-size:13px;color:#555}
@@ -62,9 +62,9 @@ def fill(text, M):
 def run_figures():
     style.apply()
     os.makedirs(FIG, exist_ok=True)
-    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_bulletin, fig_events
+    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_bulletin, fig_events, fig_catalog
     M = {}
-    for mod in (fig_bulletin, fig_events, fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory):
+    for mod in (fig_bulletin, fig_events, fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_catalog):
         try:
             M.update(mod.build(FIG))
         except Exception as e:
@@ -126,6 +126,19 @@ def lit_rows():
                    f'<td>{e(r["finding"])}</td></tr>' for r in rows)
 
 
+def methods_rows():
+    import csv, html
+    p = os.path.join(HERE, "news", "methods_backlog.csv")
+    if not os.path.exists(p):
+        return ""
+    rows = sorted(csv.DictReader(open(p, encoding="utf-8")), key=lambda r: (not r["status"].startswith("done"), r["date"]), reverse=False)
+    e = html.escape
+    def src(r):
+        return f'<a href="{e(r["source_url"])}">{e(r["source"])}</a>' if r["source_url"] else e(r["source"])
+    return "".join(f'<tr class="{"lo" if r["status"].startswith("done") else ""}"><td>{e(r["date"])}</td><td>{src(r)}</td><td>{e(r["idea"])}</td>'
+                   f'<td>{e(r["onc_application"])}</td><td>{e(r["status"])}</td></tr>' for r in rows)
+
+
 def main():
     built = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     M = run_figures()
@@ -147,6 +160,7 @@ def main():
     M["changes_rows"] = changes_table(hist)
     M["news_rows"] = news_rows()
     M["lit_rows"] = lit_rows()
+    M["methods_rows"] = methods_rows()
     for p in sorted(glob.glob(os.path.join(HERE, "pages", "*.html"))):
         raw = open(p).read()
         m = re.match(r"<!--\s*(\S+)\s*\|\s*(.*?)\s*-->", raw)
