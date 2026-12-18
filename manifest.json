@@ -1337,6 +1337,16 @@
     "[07:56:14] adcp SEVIP 2020-08: downloaded 1 files, 744 hourly records",
     "[07:56:15] adcp SEVIP 2020-07: downloaded 1 files, 744 hourly records"
    ]
+  },
+  {
+   "finished_utc": "2026-12-18T10:38:18.024586+00:00",
+   "minutes": 0.0,
+   "log_tail": [
+    "[10:38:15] === sealevel_monthly ===",
+    "[10:38:16] sealevel monthly 9443090: 563 months",
+    "[10:38:17] sealevel monthly 9444090: 562 months",
+    "[10:38:18] sealevel monthly 9449880: 563 months"
+   ]
   }
  ],
  "sealevel": {

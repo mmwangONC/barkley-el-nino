@@ -1,6 +1,6 @@
 # Data catalog
 
-Last harvest: 2026-12-18 07:56 UTC by fetch_onc_data.py. ONC data © Ocean Networks Canada (CC-BY 4.0); other sources as credited.
+Last harvest: 2026-12-18 10:38 UTC by fetch_onc_data.py. ONC data © Ocean Networks Canada (CC-BY 4.0); other sources as credited.
 
 | Path | What | How to read | Files | Latest |
 |---|---|---|---|---|
@@ -9,6 +9,7 @@ Last harvest: 2026-12-18 07:56 UTC by fetch_onc_data.py. ONC data © Ocean Netwo
 | `scalar/<LOC>_<CAT>/YYYY.csv.gz` | ONC scalar sensors, all properties: CTD, OXYSENSOR at SCVIP, SEVIP, AS04, JF2C (hourly); FGPPN, FGPD, NCBC, BACND, BACAX (daily); Iona WINDMONITOR (hourly); ADCP2MHZ temperature (daily) | pd.read_csv(index_col=0, parse_dates=True); columns 'sensor[unit]'; QC 'clean' (ONC flags applied), UTC | 271 | 2026.csv.gz |
 | `fraser/08MF005_daily.csv` | Fraser River at Hope daily discharge 1912-present (status: approved / provisional_supplied / provisional) | pd.read_csv(index_col=0, parse_dates=True); Q m3/s | 1 | 08MF005_daily.csv |
 | `sealevel/<STATION>/YYYY.csv.gz` | NOAA CO-OPS hourly water level and tide prediction (MSL, m, UTC): Neah Bay, Port Angeles, Friday Harbor + coastal-trapped-wave chain San Diego to Toke Point | wl_m (verified hourly_height, recent weeks preliminary), pred_m; surge = wl_m - pred_m | 174 | 2026.csv.gz |
+| `sealevel_monthly/<STATION>.csv` | NOAA CO-OPS monthly mean sea level since 1980 (MSL datum, m): Neah Bay, Port Angeles, Friday Harbor | columns month, msl_m | 3 | 9449880.csv |
 | `ndbc/46087/YYYY.csv.gz` | NDBC buoy 46087 Neah Bay: wind dir/speed/gust, waves, pressure, air/water temperature (UTC) | pd.read_csv(index_col=0, parse_dates=True) | 17 | 2026.csv.gz |
 | `wind_sandheads/YYYY.csv.gz` | ECCC Sand Heads (1107010) hourly wind: direction in tens of degrees (from), speed km/h; temp, pressure | pd.read_csv(index_col=0, parse_dates=True) | 18 | 2026.csv.gz |
 | `indices/*` | Climate indices as published: ONI, RONI, Nino regions (CPC), PNA, PDO (NCEI ERSSTv5), NPGO, MEI.v2 | raw text; see each provider's format | 7 | pna.monthly.txt |
