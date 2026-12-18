@@ -115,6 +115,17 @@ def news_rows():
                    f'<td><a href="{e(r["url"])}">{e(r["source_title"])}</a></td></tr>' for r in rows)
 
 
+def lit_rows():
+    import csv, html
+    p = os.path.join(HERE, "news", "literature_updates.csv")
+    if not os.path.exists(p):
+        return ""
+    rows = sorted(csv.DictReader(open(p, encoding="utf-8")), key=lambda r: r["date_read"], reverse=True)
+    e = html.escape
+    return "".join(f'<tr><td>{e(r["date_read"])}</td><td>{e(r["topic"])}</td><td><a href="{e(r["doi_or_url"])}">{e(r["citation"])}</a></td>'
+                   f'<td>{e(r["finding"])}</td></tr>' for r in rows)
+
+
 def main():
     built = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     M = run_figures()
@@ -135,6 +146,7 @@ def main():
     M["freshness_rows"] = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)
     M["changes_rows"] = changes_table(hist)
     M["news_rows"] = news_rows()
+    M["lit_rows"] = lit_rows()
     for p in sorted(glob.glob(os.path.join(HERE, "pages", "*.html"))):
         raw = open(p).read()
         m = re.match(r"<!--\s*(\S+)\s*\|\s*(.*?)\s*-->", raw)
