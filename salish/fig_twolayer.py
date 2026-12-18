@@ -57,7 +57,8 @@ def build(out):
         D[loc] = dict(A=A, z=z, sub=subtidal(A), mean_sub=lib.daily(lib.godin(A.mean(axis=1))), P=P, T=T, h=A.mean(axis=1))
     if len(D) < 2:
         print("twolayer: ADCP missing"); return M
-    t0 = max(D[k]["mean_sub"].dropna().index.min() for k in D); t1 = min(D[k]["mean_sub"].dropna().index.max() for k in D)
+    DEPLOY = pd.Timestamp("2025-11-01")   # the 2025-26 deployment; earlier deployments are analysed separately
+    t0 = max([DEPLOY] + [D[k]["mean_sub"].dropna().index.min() for k in D]); t1 = min(D[k]["mean_sub"].dropna().index.max() for k in D)
     per = slice(t0, t1)
     M.update(tl_start=t0.strftime("%d %b %Y"), tl_end=t1.strftime("%d %b %Y"), tl_ndays=int((t1 - t0).days) + 1)
 

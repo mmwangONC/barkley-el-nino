@@ -18,7 +18,7 @@ FIG = os.path.join(OUT, "fig")
 NAV = [("index.html", "Home"), ("background.html", "Background"), ("drivers.html", "Drivers"),
        ("surface-deep.html", "Surface ↔ deep"), ("elnino.html", "El Niño 2026–27"),
        ("renewal.html", "Renewal & oxygen"), ("fraser.html", "Fraser & SoG surface"),
-       ("data.html", "Data & methods"), ("changes.html", "Change log")]
+       ("open.html", "Open questions"), ("data.html", "Data for users"), ("changes.html", "Change log")]
 
 CSS = """
 body{font-family:Georgia,'Times New Roman',serif;max-width:980px;margin:0 auto;padding:0 18px 60px;color:#222;line-height:1.55;font-size:16px}
@@ -61,9 +61,9 @@ def fill(text, M):
 def run_figures():
     style.apply()
     os.makedirs(FIG, exist_ok=True)
-    import fig_elnino, fig_twolayer, fig_deep, fig_surface
+    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory
     M = {}
-    for mod in (fig_elnino, fig_twolayer, fig_deep, fig_surface):
+    for mod in (fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory):
         try:
             M.update(mod.build(FIG))
         except Exception as e:

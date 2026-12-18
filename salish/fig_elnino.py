@@ -311,9 +311,45 @@ def fig_crossstrait(out):
 
 def build(out):
     M = {}
-    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait):
+    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait, fig_crossstrait_long):
         try:
             M.update(f(out))
         except Exception as e:
             print(f"elnino {f.__name__}: {type(e).__name__}: {e}")
+    return M
+
+
+# ------------------------------------------------------------------ E6 cross-strait slope back to 1980
+def fig_crossstrait_long(out):
+    def mon(sid):
+        p = os.path.join(lib.DATA, "sealevel_monthly", f"{sid}.csv")
+        x = pd.read_csv(p, parse_dates=["month"]).set_index("month")["msl_m"].astype(float) * 100
+        return x
+    fh, pa, nb = mon(FRIDAY), mon(PORTANG), mon(NEAH)
+    def anom(s):
+        b = s["1980":"2025"]
+        c = b.groupby(b.index.month).mean()
+        return s - c.reindex(s.index.month).values
+    dx, nba = anom(fh - pa), anom(nb)
+    events = {"1982": "1982-83", "1997": "1997-98", "2015": "2015-16", str(YEAR): f"{YEAR}-27"}
+    fig, (a, b) = plt.subplots(2, 1, figsize=(7.2, 4.4), sharex=True, gridspec_kw=dict(hspace=0.3))
+    a.plot(nba.index, nba.rolling(3, center=True).mean(), color=S.GREEN, lw=0.8)
+    b.plot(dx.index, dx.rolling(3, center=True).mean(), color=S.PURPLE, lw=0.8)
+    M = {}
+    for y, lab in events.items():
+        w0, w1 = f"{y}-09-01", f"{y}-11-30"
+        for ax, s in ((a, nba), (b, dx)):
+            seg = s[w0:w1]
+            ax.plot(seg.index, seg.values, color=S.RED, lw=2.2)
+        a.annotate(lab, (pd.Timestamp(w0), float(nba[w0:w1].max())), xytext=(0, 4), textcoords="offset points", fontsize=6.5, color=S.RED, ha="center")
+        M[f"csl_nb_{y}"] = round(float(nba[w0:w1].mean()), 1); M[f"csl_dx_{y}"] = round(float(dx[w0:w1].mean()), 1)
+    for ax in (a, b):
+        ax.axhline(0, color=S.GREY, lw=0.6)
+    a.set_ylabel("Neah Bay anomaly (cm)"); b.set_ylabel("Friday Harbor − Port Angeles\nanomaly (cm)")
+    a.set_title("(a) Monthly sea level at the mouth (3-month mean); red: Sep–Nov of strong El Niño years")
+    b.set_title("(b) Cross-strait sea-level difference, same months")
+    S.letter(a, "a"); S.letter(b, "b")
+    S.save(fig, os.path.join(out, "fig_crossstrait_long.png"))
+    M["csl_nb_sd"] = round(float(nba["1980":"2025"].std()), 1); M["csl_dx_sd"] = round(float(dx["1980":"2025"].std()), 1)
+    M["csl_start"] = dx.dropna().index.min().strftime("%Y")
     return M

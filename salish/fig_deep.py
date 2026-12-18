@@ -171,32 +171,128 @@ def fig_bakun(out):
 
 
 def fig_renewal_watch(out):
-    """Renewal criterion: is the water near the bottom of Juan de Fuca (JF2C) denser than
-    the deep Strait of Georgia (SCVIP)?  Needs JF2C CTD from ONC."""
-    J = lib.scalar("JF2C", "CTD")
-    if J is None or "sigma_theta[kg/m3]" not in J:
-        return {"rw_status": "waiting for JF2C CTD data",
-                "rw_html": '<p class="warn">Waiting for the JF2C CTD record (ingested by ONC in December 2026); the harvester will pick it up and this figure will appear automatically.</p>'}
-    js = J["sigma_theta[kg/m3]"].resample("D").mean()
-    X, _ = deep("SCVIP")
-    dd = (js - X["sig"]).dropna()
-    fig, ax = plt.subplots(figsize=(7.2, 2.6))
-    ax.plot(dd.index, dd, color=S.GREY, lw=0.6); ax.plot(dd.rolling(15, center=True, min_periods=8).mean(), color="k", lw=1.2)
-    ax.axhline(0, color=S.RED, lw=0.8, ls="--")
-    ax.set_ylabel("σθ(JF2C) − σθ(SCVIP 300 m)\n(kg/m³)"); ax.set_title("Renewal watch: positive = Juan de Fuca bottom water denser than the deep Strait of Georgia")
+    """Source-water watch: near-bottom water at AS04 (eastern Juan de Fuca, ~104 m), upstream of the sills,
+    against its own 2013-25 climatology. Denser, colder, lower-oxygen water there in spring-summer is the
+    supply for deep renewal of the Strait of Georgia."""
+    C = lib.scalar("AS04", "CTD"); O = lib.scalar("AS04", "OXYSENSOR")
+    if C is None or "sigma_theta[kg/m3]" not in C:
+        return {"rw_html": '<p class="warn">Waiting for the AS04 CTD record.</p>'}
+    d = pd.DataFrame({"sig": C["sigma_theta[kg/m3]"], "T": C["temperature[C]"]}).resample("D").mean()
+    d.loc[~d["sig"].between(22, 27.5), "sig"] = np.nan
+    if O is not None:
+        d["O2"] = O["oxygen_corrected[ml/l]"].resample("D").mean().where(lambda x: x.between(0.2, 9))
+    xd = pd.date_range(f"{YEAR}-01-01", f"{YEAR}-12-31")
+    vars_ = [("sig", "σθ (kg/m³)"), ("T", "Temperature (°C)")] + ([("O2", "Oxygen (mL/L)")] if "O2" in d else [])
+    fig, axs = plt.subplots(1, len(vars_), figsize=(7.2, 2.6), gridspec_kw=dict(wspace=0.35))
+    M = {}
+    for ax, (v, lab), L in zip(axs, vars_, "abc"):
+        c = lib.on_year(lib.doy_clim(d[v], (2013, YEAR - 1), smooth=15), YEAR)
+        ax.fill_between(xd, c["lo"], c["hi"], color=S.BAND, lw=0); ax.plot(xd, c["mean"], color=S.CLIM, lw=1)
+        s = d[v][str(YEAR)]; ax.plot(s.index, s, color=S.RED, lw=1.3)
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b")); ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
+        ax.set_title(lab); S.letter(ax, L, dx=-0.2)
+        an = (s - c["mean"].reindex(s.index)).dropna()
+        M[f"rw_{v}_anom"] = round(float(an.mean()), 2) if len(an) else None
+        M[f"rw_{v}_below10"] = int((s < c["lo"].reindex(s.index)).sum()); M[f"rw_{v}_above90"] = int((s > c["hi"].reindex(s.index)).sum())
+        M[f"rw_{v}_n"] = int(an.size)
     S.save(fig, os.path.join(out, "fig_renewal_watch.png"))
-    html = ('<figure><img src="fig/fig_renewal_watch.png" alt="Renewal watch"><figcaption><b>Figure 5.4.</b> Daily potential-density difference '
-            'between the bottom of Juan de Fuca Strait (JF2C CTD) and the 300 m Strait of Georgia (SCVIP); black: 15-day mean. Positive values mean the inflowing '
-            'water is dense enough to sink to 300 m.</figcaption></figure>')
-    return {"rw_html": html, "rw_status": "ok", "rw_last": round(float(dd.iloc[-1]), 3), "rw_lastdate": dd.index.max().strftime("%d %b %Y"),
-            "rw_frac_pos": round(float((dd > 0).mean() * 100)), "rw_start": dd.index.min().strftime("%b %Y")}
+    sg = d["sig"].dropna()
+    M["rw_lastdate"] = sg.index.max().strftime("%d %b %Y"); M["rw_start"] = sg.index.min().strftime("%Y")
+    M["rw_html"] = ('<figure><img src="fig/fig_renewal_watch.png" alt="Source water watch"><figcaption><b>Figure 5.4.</b> Near-bottom water at AS04 '
+                    '(eastern Juan de Fuca Strait, ~104 m, upstream of the sills): daily σθ, temperature and oxygen, 2026 (red) against the '
+                    f'2013–{YEAR - 1} day-of-year mean and 10–90 % range. ONC CTD and optode, data through {M["rw_lastdate"]}.</figcaption></figure>')
+    return M
 
 
 def build(out):
     M = {}
-    for f in (fig_deep_2026, fig_deep_record, fig_bakun, fig_renewal_watch):
+    for f in (fig_deep_2026, fig_deep_record, fig_bakun, fig_renewal_watch, fig_ts, fig_straining, fig_oxygen_minima):
         try:
             M.update(f(out))
         except Exception as e:
             print(f"deep {f.__name__}: {type(e).__name__}: {e}")
     return M
+
+
+def fig_ts(out):
+    X, _ = deep("SCVIP")
+    d = X.dropna(subset=["T", "S"])
+    base, cur = d[d.index.year < YEAR], d[d.index.year == YEAR]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw=dict(wspace=0.3))
+    a.plot(base["S"], base["T"], ".", color="#c8c8c8", ms=2, label=f"{lib.BASE_DEEP[0]}–{YEAR - 1}")
+    a.plot(cur["S"], cur["T"], ".", color=S.RED, ms=3, label=str(YEAR))
+    # sigma-theta contours from a quadratic fit to ONC's own sigma_theta
+    q = d.dropna(subset=["sig"])
+    A = np.column_stack([np.ones(len(q)), q["S"], q["T"], q["T"] ** 2, q["S"] * q["T"]])
+    c, *_ = np.linalg.lstsq(A, q["sig"], rcond=None)
+    ss, tt = np.meshgrid(np.linspace(d["S"].min(), d["S"].max(), 60), np.linspace(d["T"].min(), d["T"].max(), 60))
+    sg = c[0] + c[1] * ss + c[2] * tt + c[3] * tt ** 2 + c[4] * ss * tt
+    cs = a.contour(ss, tt, sg, levels=np.arange(23.4, 24.8, 0.2), colors=S.GREY, linewidths=0.5)
+    a.clabel(cs, fmt="%.1f", fontsize=6)
+    a.set_xlabel("Salinity (PSU)"); a.set_ylabel("Temperature (°C)"); a.legend(loc="upper left", markerscale=3)
+    a.set_title("(a) T–S at 300 m; grey lines: σθ"); S.letter(a, "a")
+    o = X.dropna(subset=["S", "O2"])
+    b.plot(o.loc[o.index.year < YEAR, "S"], o.loc[o.index.year < YEAR, "O2"], ".", color="#c8c8c8", ms=2)
+    b.plot(o.loc[o.index.year == YEAR, "S"], o.loc[o.index.year == YEAR, "O2"], ".", color=S.RED, ms=3)
+    b.set_xlabel("Salinity (PSU)"); b.set_ylabel("Oxygen (mL/L)"); b.set_title("(b) Oxygen–salinity at 300 m"); S.letter(b, "b")
+    S.save(fig, os.path.join(out, "fig_ts.png"))
+    band = lambda df: df[(df["S"] >= 31.0) & (df["S"] <= 31.3)]
+    return {"ts_T_band_2026": round(float(band(cur)["T"].mean()), 2), "ts_T_band_base": round(float(band(base)["T"].mean()), 2),
+            "ts_O_band_2026": round(float(band(o[o.index.year == YEAR])["O2"].mean()), 2),
+            "ts_O_band_base": round(float(band(o[o.index.year < YEAR])["O2"].mean()), 2)}
+
+
+def fig_straining(out):
+    """Deep density residual (minus 30-day mean) against the spring-neap amplitude: the envelope of the
+    semidiurnal band of the NOAA tidal prediction at Friday Harbor (Haro Strait), scaled 0-1 within each 15-day window."""
+    X, _ = deep("SCVIP")
+    res = X["sig"] - X["sig"].rolling(30, center=True, min_periods=20).mean()
+    from scipy import signal as sg
+    P = lib.sealevel(9449880)["pred_m"].interpolate(limit=6).dropna()
+    sos = sg.butter(4, [1.7 / 24, 2.3 / 24], btype="band", fs=1.0, output="sos")   # semidiurnal band (M2, S2, N2)
+    sd = pd.Series(sg.sosfiltfilt(sos, P.values - P.mean()), index=P.index)
+    env = np.sqrt((sd ** 2).rolling(25, center=True).mean()).resample("D").mean()
+    lo, hi = env.rolling(15, center=True, min_periods=10).min(), env.rolling(15, center=True, min_periods=10).max()
+    amp = ((env - lo) / (hi - lo)).clip(0, 1)
+    df = pd.concat([res.rename("r"), amp.rename("a")], axis=1).dropna()
+    bins = np.linspace(0, 1, 9); df["b"] = pd.cut(df["a"], bins, include_lowest=True)
+    g = df.groupby("b", observed=True)["r"].agg(["mean", "sem", "count"])
+    x = 0.5 * (bins[1:] + bins[:-1])[: len(g)]
+    r = df[["r", "a"]].corr().iloc[0, 1]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw=dict(wspace=0.32, width_ratios=[1, 1.6]))
+    a.errorbar(x, g["mean"] * 1000, yerr=g["sem"] * 1000, fmt="-o", color=S.PURPLE, ms=4, capsize=2)
+    a.axhline(0, color=S.GREY, lw=0.6); a.set_xlabel("Spring–neap amplitude (0 = neap, 1 = spring)")
+    a.set_ylabel("σθ residual (g/m³)"); a.set_title(f"(a) r = {r:.2f}, n = {len(df)} days"); S.letter(a, "a")
+    z = df[str(YEAR - 2):]
+    b.plot(z.index, z["r"], color=S.PURPLE, lw=0.8)
+    br = b.twinx(); br.fill_between(z.index, z["a"], color=S.BAND, alpha=0.6, lw=0); br.set_ylim(0, 3); br.set_yticks([])
+    b.axhline(0, color=S.GREY, lw=0.6); b.set_ylabel("σθ residual (kg/m³)"); b.set_title("(b) Residual (purple) and spring–neap amplitude (grey)")
+    S.letter(b, "b", dx=-0.1); b.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    for lab_ in b.get_xticklabels():
+        lab_.set_rotation(0)
+    b.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
+    S.save(fig, os.path.join(out, "fig_straining.png"))
+    lag = [(L, df["r"].corr(df["a"].shift(L))) for L in range(0, 15)]
+    Lb, rb = max(lag, key=lambda x: abs(x[1]))
+    return {"st_r": round(r, 2), "st_n": len(df), "st_diff": round(float((g["mean"].iloc[-1] - g["mean"].iloc[0]) * 1000), 1),
+            "st_lag": Lb, "st_rlag": round(rb, 2)}
+
+
+def fig_oxygen_minima(out):
+    X, _ = deep("SCVIP")
+    o = X["O2"].dropna()
+    mins = o.groupby(o.index.year).agg(["min", "idxmin", "count"])
+    mins = mins[mins["count"] > 300]
+    yrs = [y for y in mins.index if y <= YEAR - 1]
+    f = stats.linregress(yrs, mins.loc[yrs, "min"])
+    fig, ax = plt.subplots(figsize=(7.2, 2.8))
+    ax.plot(o.index, o, color="#7fbf7b", lw=0.5, label="daily oxygen, 300 m")
+    ax.plot(list(mins["idxmin"]), mins["min"], "-o", color=S.RED, ms=4, lw=1, label="annual minimum")
+    xx = np.array([yrs[0], YEAR + 1]); ax.plot(pd.to_datetime([f"{y}-07-01" for y in xx]), f.intercept + f.slope * xx, "--", color=S.RED, lw=0.8,
+                                              label=f"trend of minima {f.slope * 10:+.2f} mL/L per decade (p = {f.pvalue:.2f})")
+    ax.axhline(1.4, color="k", ls=":", lw=0.8); ax.text(o.index[20], 1.45, "1.4 mL/L", fontsize=6.5)
+    ax.axvspan(pd.Timestamp(f"{YEAR + 1}-01-01"), pd.Timestamp(f"{YEAR + 1}-12-31"), color="#fee08b", alpha=0.4, lw=0)
+    ax.set_ylim(0, None); ax.set_ylabel("Oxygen (mL/L)"); ax.legend(loc="lower left", ncol=3, fontsize=6.5)
+    ax.set_title("Strait of Georgia Central, 300 m: annual oxygen minima; shaded: 2027 watch")
+    S.save(fig, os.path.join(out, "fig_oxygen_minima.png"))
+    return {}

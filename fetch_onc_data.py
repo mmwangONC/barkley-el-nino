@@ -37,10 +37,10 @@ RADAR = {                       # tag: (device code, first month with totals)
     "SOGCS": ("STRAITOFGEORGIAARRAY",    "2012-08"),
     "PRCS":  ("PRINCERUPERTARRAY",       "2017-04"),
 }
-ALL_STEPS = "fraser,sealevel,ndbc,sandheads,indices,bakun,linep,cproof,scalar,adcp,radar"
+ALL_STEPS = "fraser,sealevel,sealevel_monthly,ndbc,sandheads,indices,bakun,linep,cproof,scalar,adcp,radar"
 ADCP = {                        # loc: (device category, data product, first month to keep)
-    "AS04":  ("ADCP2MHZ",   "NTS",     "2025-11"),
-    "JF2C":  ("ADCP2MHZ",   "NTS",     "2025-11"),
+    "AS04":  ("ADCP2MHZ",   "NTS",     "2013-01"),   # earlier deployments too; months without one are skipped
+    "JF2C":  ("ADCP2MHZ",   "NTS",     "2013-01"),
     "SCVIP": ("ADCP150KHZ", "RADCPTS", "2020-01"),
     "SEVIP": ("ADCP150KHZ", "RADCPTS", "2020-01"),
 }
@@ -389,6 +389,9 @@ def do_adcp(D, M):
         for m in reversed(months(first, cur)):
             if len(st["pending"]) >= MAX_PENDING or left() < 10 * 60:
                 break
+            nd = st.get("nodeploy", {}).get(m)
+            if nd and (NOW - pd.Timestamp(nd)).days < 7:
+                continue
             if m in st["complete"] or m in st["pending"]:
                 continue
             a, b = month_bounds(m)
@@ -403,7 +406,14 @@ def do_adcp(D, M):
                 st["pending"][m] = req
                 log(f"adcp {loc} {m}: requested {a:%Y-%m-%d %H:%M} to {b:%Y-%m-%d %H:%M} (est. {req.get('est')})")
             except Exception as e:
-                log(f"adcp {loc} {m}: {e}")
+                if "'errorCode': 127" in str(e):           # no instrument deployed in that window
+                    if b < NOW - pd.Timedelta(days=60):    # old month: nothing will appear later
+                        st["complete"].append(m)
+                    else:
+                        st.setdefault("nodeploy", {})[m] = NOW.isoformat()
+                    log(f"adcp {loc} {m}: no {cat} deployed in this month")
+                else:
+                    log(f"adcp {loc} {m}: {e}")
 
 
 # ================================================================== scalar time series
@@ -559,6 +569,27 @@ def _coops(st, product, beg, end):
         return None
     t = pd.to_datetime(d["Date Time"]); v = d[[c for c in d.columns if c != "Date Time"][0]].astype(float)
     return pd.Series(v.values, index=t).sort_index()
+
+
+def do_sealevel_monthly(D, M, stations=(9443090, 9444090, 9449880), y0=1980):
+    """NOAA monthly mean sea level (MSL datum) since 1980, for long cross-strait comparisons."""
+    out = os.path.join(D, "sealevel_monthly"); os.makedirs(out, exist_ok=True)
+    for sid in stations:
+        rows = []
+        for a in range(y0, NOW.year + 1, 10):
+            b = min(a + 9, NOW.year)
+            try:
+                r = requests.get(COOPS, timeout=120, params=dict(product="monthly_mean", station=sid, datum="MSL",
+                                 units="metric", time_zone="gmt", format="json", application="ONC_salish",
+                                 begin_date=f"{a}0101", end_date=f"{b}1231"))
+                for x in r.json().get("data", []):
+                    rows.append((f"{x['year']}-{int(x['month']):02d}-01", x.get("MSL")))
+            except Exception as e:
+                log(f"sealevel monthly {sid} {a}: {e}")
+        if rows:
+            df = pd.DataFrame(rows, columns=["month", "msl_m"]).drop_duplicates("month")
+            df.to_csv(os.path.join(out, f"{sid}.csv"), index=False)
+            log(f"sealevel monthly {sid}: {len(df)} months")
 
 
 def do_sealevel(D, M):
@@ -806,6 +837,8 @@ CATALOG = [
      "pd.read_csv(index_col=0, parse_dates=True); Q m3/s"),
     ("sealevel/<STATION>/YYYY.csv.gz", "NOAA CO-OPS hourly water level and tide prediction (MSL, m, UTC): Neah Bay, Port Angeles, Friday Harbor + coastal-trapped-wave chain San Diego to Toke Point",
      "wl_m (verified hourly_height, recent weeks preliminary), pred_m; surge = wl_m - pred_m"),
+    ("sealevel_monthly/<STATION>.csv", "NOAA CO-OPS monthly mean sea level since 1980 (MSL datum, m): Neah Bay, Port Angeles, Friday Harbor",
+     "columns month, msl_m"),
     ("ndbc/46087/YYYY.csv.gz", "NDBC buoy 46087 Neah Bay: wind dir/speed/gust, waves, pressure, air/water temperature (UTC)", "pd.read_csv(index_col=0, parse_dates=True)"),
     ("wind_sandheads/YYYY.csv.gz", "ECCC Sand Heads (1107010) hourly wind: direction in tens of degrees (from), speed km/h; temp, pressure", "pd.read_csv(index_col=0, parse_dates=True)"),
     ("indices/*", "Climate indices as published: ONI, RONI, Nino regions (CPC), PNA, PDO (NCEI ERSSTv5), NPGO, MEI.v2", "raw text; see each provider's format"),
@@ -845,7 +878,7 @@ def main():
     BUDGET_S = a.budget_min * 60
     os.makedirs(a.data, exist_ok=True)
     M = load_manifest(a.data)
-    steps = dict(fraser=do_fraser, sealevel=do_sealevel, ndbc=do_ndbc, sandheads=do_sandheads,
+    steps = dict(fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, ndbc=do_ndbc, sandheads=do_sandheads,
                  indices=do_indices, bakun=do_bakun, linep=do_linep, cproof=do_cproof,
                  scalar=do_scalar, adcp=do_adcp, radar=do_radar)
     todo = [s.strip() for s in a.only.split(",") if s.strip()]

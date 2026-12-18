@@ -175,3 +175,70 @@ def save_metrics(page, d):
     M = json.load(open(p)) if os.path.exists(p) else {}
     M.setdefault(page, {}).update(d)
     json.dump(M, open(p, "w"), indent=1, default=float)
+
+
+# ---------------------------------------------------------------- coastline (GSHHS full resolution, clipped)
+SITES = {"VJOR": (-124.0453, 48.4199, "Jordan River"), "VROC": (-123.5325, 48.2979, "Race Rocks"),
+         "VATK": (-123.264433, 49.330067, "Point Atkinson"), "VSPT": (-123.2633, 49.20553, "Iona Spit"),
+         "VCOL": (-123.17188, 49.01805, "Westshore Terminal"), "VGPT": (-123.291017, 48.873717, "Georgina Point")}
+
+
+def draw_coast(ax, extent, land="#d9d9d9", edge="#7f7f7f"):
+    """Fill land from the GSHHS full-resolution shoreline (Wessel & Smith), clipped to the Salish Sea."""
+    from matplotlib.collections import PolyCollection
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "coast_salish.npz")
+    z = np.load(p)
+    x0, x1, y0, y1 = extent
+    polys, cols, i = [], [], 0
+    for t, n in zip(z["types"], z["lens"]):
+        lo, la = z["lon"][i:i + n], z["lat"][i:i + n]; i += n
+        if lo.max() < x0 or lo.min() > x1 or la.max() < y0 or la.min() > y1:
+            continue
+        polys.append(np.c_[lo, la]); cols.append(land if t % 2 == 1 else "white")
+    ax.add_collection(PolyCollection(polys, facecolors=cols, edgecolors=edge, linewidths=0.4, zorder=3))
+    ax.set_xlim(x0, x1); ax.set_ylim(y0, y1)
+    ax.set_aspect(1 / np.cos(np.radians((y0 + y1) / 2)))
+
+
+def adcp_uv(loc, zmin=None, zmax=None):
+    """Hourly u, v (cm/s) averaged over profiler bins. Nortek (AS04/JF2C): all 20 bins.
+    RDI (SCVIP/SEVIP, upward-looking 150 kHz): bins with depth between zmin and zmax (m)."""
+    import xarray as xr
+    fs = sorted(glob.glob(os.path.join(DATA, "adcp", loc, "*.nc")))
+    U, V = [], []
+    for f in fs:
+        with xr.open_dataset(f) as ds:
+            t = pd.to_datetime(ds["time"].values)
+            if "bin" in ds.dims:
+                u, v = ds["u"].values, ds["v"].values
+            elif "depth" in ds.dims:
+                d = ds["depth"].values
+                sel = np.ones(d.size, bool)
+                if zmin is not None:
+                    sel &= d >= zmin
+                if zmax is not None:
+                    sel &= d <= zmax
+                u, v = ds["u"].values[sel], ds["v"].values[sel]
+            else:
+                continue
+            u = np.where(np.abs(u) < 2, u, np.nan); v = np.where(np.abs(v) < 2, v, np.nan)
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                U.append(pd.Series(np.nanmean(u, axis=0) * 100, index=t)); V.append(pd.Series(np.nanmean(v, axis=0) * 100, index=t))
+    if not U:
+        return None
+    u = pd.concat(U).sort_index(); v = pd.concat(V).sort_index()
+    df = pd.DataFrame({"u": u[~u.index.duplicated()], "v": v[~v.index.duplicated()]})
+    return df.resample("h").mean()
+
+
+def sandheads_wind():
+    fs = sorted(glob.glob(os.path.join(DATA, "wind_sandheads", "*.csv.gz")))
+    X = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True) for f in fs]).sort_index()
+    X = X[~X.index.duplicated()]
+    spd = X["wspd_kmh"] / 3.6
+    dirf = X["wdir_10deg"] * 10.0
+    dirf = dirf.where((X["wdir_10deg"] > 0) & (X["wdir_10deg"] <= 36))
+    spd = spd.where(spd < 60)
+    return pd.DataFrame({"WSPD": spd, "WDIR": dirf}).resample("h").mean()
