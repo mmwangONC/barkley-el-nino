@@ -69,27 +69,30 @@ def build(out):
     a.plot(surf[per].index, surf[per], color=S.BLUE, lw=1.1, label="surface (HF radar box)")
     for loc, col in LOCS.items():
         s = D[loc]["mean_sub"][per]
-        a.plot(s.index, s, color=col, lw=1.1, label=f"{loc} ≈ {D[loc]['z'].mean():.0f} m (20-bin mean)")
+        a.plot(s.index, s, color=col, lw=1.1, label=f"{loc} ≈ {D[loc]['z'].mean():.0f} m")
     a.axhline(0, color=S.GREY, lw=0.6); a.set_ylabel("Subtidal along-channel\n(cm/s, + seaward)")
-    a.set_ylim(top=a.get_ylim()[1] + 12); a.legend(loc="upper left", ncol=3); a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    a.set_ylim(top=a.get_ylim()[1] + 12); a.legend(loc="upper left", ncol=3, fontsize=7); a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     a.set_title(f"Daily subtidal along-channel flow, {t0:%d %b %Y} – {t1:%d %b %Y}"); S.letter(a, "a", dx=-0.05)
     # b: mean profile
     b = fig.add_subplot(gs[1, 0])
-    b.errorbar(surf[per].mean(), 0.5, xerr=surf[per].std(), fmt="o", color=S.BLUE, ms=5, capsize=2)
+    # one point per level: the three levels are at different sites (AS04 and JF2C are ~60 km apart), so no profile line is drawn
+    b.errorbar(surf[per].mean(), 0.5, xerr=surf[per].std(), fmt="o", color=S.BLUE, ms=5, capsize=3, lw=1.2)
+    b.annotate("surface", (surf[per].mean(), 0.5), xytext=(0, -12), textcoords="offset points", ha="center", fontsize=7, color=S.BLUE)
     prof = {}
     for loc, col in LOCS.items():
+        h = D[loc]["mean_sub"][per]
+        zc = float(np.mean(D[loc]["z"]))
+        b.errorbar(h.mean(), zc, xerr=h.std(), fmt="o", color=col, ms=5, capsize=3, lw=1.2)
+        b.annotate(loc, (h.mean(), zc), xytext=(0, 6), textcoords="offset points", ha="center", fontsize=7, color=col)
         sb = D[loc]["sub"][per]
-        mu, sd = sb.mean(), sb.std()
-        b.plot(mu.values, D[loc]["z"], "-", color=col, lw=2)
-        b.fill_betweenx(D[loc]["z"], (mu - sd).values, (mu + sd).values, color=col, alpha=0.15, lw=0)
-        prof[loc] = (float(mu.mean()), float(sd.mean()), float((D[loc]["mean_sub"][per] < 0).mean()))
-    b.axvline(0, color=S.GREY, lw=0.6); b.invert_yaxis(); b.set_ylabel("Depth (m)"); b.set_xlabel("Mean ± SD (cm/s)")
-    b.set_title("Mean profile"); S.letter(b, "b", dx=-0.25)
+        prof[loc] = (float(sb.mean().mean()), float(sb.std().mean()), float((h < 0).mean()))
+    b.axvline(0, color=S.GREY, lw=0.6); b.set_ylim(200, -20); b.set_ylabel("Depth (m)"); b.set_xlabel("Mean ± SD (cm/s, + seaward)")
+    b.set_title("Mean at each level", fontsize=10); S.letter(b, "b", dx=-0.25)
     # c: fraction of landward days per level
     c = fig.add_subplot(gs[1, 1])
     labs = ["surface"] + list(LOCS); fr = [float((surf[per] < 0).mean())] + [prof[k][2] for k in LOCS]
     c.barh(labs, np.array(fr) * 100, color=[S.BLUE] + list(LOCS.values())); c.invert_yaxis()
-    c.set_xlabel("Days with landward flow (%)"); c.set_xlim(0, 100); c.set_title("Landward days"); S.letter(c, "c", dx=-0.35)
+    c.set_xlabel("Days with landward flow (%)"); c.set_xlim(0, 100); c.set_title("Landward days", fontsize=10); S.letter(c, "c", dx=-0.35)
     # d: shear across the interface layer, AS04 vs JF2C daily
     d = fig.add_subplot(gs[1, 2])
     x = D["JF2C"]["mean_sub"][per]; y = surf[per]
@@ -97,7 +100,7 @@ def build(out):
     rr = ok.corr().iloc[0, 1]
     d.plot(ok.iloc[:, 0], ok.iloc[:, 1], ".", color=S.GREY, ms=3)
     d.axhline(0, color=S.GREY, lw=0.6); d.axvline(0, color=S.GREY, lw=0.6)
-    d.set_xlabel("JF2C (cm/s)"); d.set_ylabel("Surface (cm/s)"); d.set_title(f"Same-day, r = {rr:.2f}"); S.letter(d, "d", dx=-0.3)
+    d.set_xlabel("JF2C (cm/s)"); d.set_ylabel("Surface (cm/s)"); d.set_title(f"Same day, r = {rr:.2f}", fontsize=10); S.letter(d, "d", dx=-0.3)
     S.save(fig, os.path.join(out, "fig_jdf_twolayer.png"))
     M.update(tl_surf_mean=round(float(surf[per].mean()), 1), tl_surf_land=round(fr[0] * 100),
              tl_as04_mean=round(prof["AS04"][0], 1), tl_jf2c_mean=round(prof["JF2C"][0], 1),
