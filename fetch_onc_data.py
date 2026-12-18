@@ -35,7 +35,9 @@ LOG = []
 RADAR = {                       # tag: (device code, first month with totals)
     "JFCS":  ("STRAITOFJUANDEFUCAARRAY", "2020-03"),
     "SOGCS": ("STRAITOFGEORGIAARRAY",    "2012-08"),
+    "PRCS":  ("PRINCERUPERTARRAY",       "2017-04"),
 }
+ALL_STEPS = "fraser,sealevel,ndbc,sandheads,indices,bakun,linep,cproof,scalar,adcp,radar"
 ADCP = {                        # loc: (device category, data product, first month to keep)
     "AS04":  ("ADCP2MHZ",   "NTS",     "2025-11"),
     "JF2C":  ("ADCP2MHZ",   "NTS",     "2025-11"),
@@ -50,6 +52,7 @@ SCALAR = [                      # (loc, device category, resample seconds, first
     # Hourly; earlier deployments are picked up too if ONC holds them. Empty years are simply skipped.
     ("AS04",  "CTD", 3600, 2013), ("AS04", "OXYSENSOR", 3600, 2013),
     ("JF2C",  "CTD", 3600, 2013), ("JF2C", "OXYSENSOR", 3600, 2013),
+    ("IONA",  "WINDMONITOR", 3600, 2013),
     ("FGPPN", "CTD", 86400, 2012), ("FGPD", "CTD", 86400, 2009),
     ("NCBC",  "CTD", 86400, 2009), ("NCBC", "OXYSENSOR", 86400, 2009),
     ("BACND", "CTD", 86400, 2009), ("BACND", "OXYSENSOR", 86400, 2009),
@@ -446,14 +449,322 @@ def do_fraser(D, M):
         log(f"fraser provisional: {len(q)} days {q.index.min():%Y-%m-%d} to {q.index.max():%Y-%m-%d}")
     except Exception as e:
         log(f"fraser provisional: {e}")
+    # (3) user-supplied WSC daily-mean files kept in the main branch (fills periods that
+    #     fall outside both sources above, e.g. 2025), named fraser_08MF005_*_daily.csv
+    import glob as _g
+    for f in sorted(_g.glob("fraser_08MF005_*_daily.csv")):
+        try:
+            s = pd.read_csv(f, index_col=0, parse_dates=True)["Q"].astype(float)
+            parts.append(s.rename("Q").to_frame().assign(status="provisional_supplied"))
+            log(f"fraser supplement {f}: {len(s)} days")
+        except Exception as e:
+            log(f"fraser supplement {f}: {e}")
+    if old is not None:
+        parts.append(old)
     if not parts:
         return
     X = pd.concat(parts)
-    if old is not None:
-        X = pd.concat([old, X])
-    X = X[~X.index.duplicated(keep="first")].sort_index()   # approved wins over provisional
+    rank = {"approved": 0, "provisional_supplied": 1, "provisional": 2}
+    X["_r"] = X["status"].map(rank).fillna(3)
+    X = X.sort_values("_r", kind="stable")
+    X = X[~X.index.duplicated(keep="first")].drop(columns="_r").sort_index()  # approved > supplied > real-time
     X.index.name = "date"; X.to_csv(path)
     M["fraser"] = {"last_day": str(X.index.max().date()), "n_days": int(len(X))}
+
+
+# ================================================================== external datasets
+# Each is small, public and keyless; failures are logged and never stop the run.
+COOPS = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
+TIDE_STATIONS = {   # id: (name, first year)
+    "9443090": ("Neah Bay", 2008), "9444090": ("Port Angeles", 2008), "9449880": ("Friday Harbor", 2008),
+    # coastal-trapped-wave chain, south to north
+    "9410170": ("San Diego", 2014), "9410660": ("Los Angeles", 2014), "9412110": ("Port San Luis", 2014),
+    "9414290": ("San Francisco", 2014), "9418767": ("Humboldt Bay", 2014), "9419750": ("Crescent City", 2014),
+    "9431647": ("Port Orford", 2014), "9435380": ("South Beach", 2014), "9440910": ("Toke Point", 2014),
+}
+
+
+def _coops(st, product, beg, end):
+    p = dict(station=st, product=product, begin_date=beg.strftime("%Y%m%d"), end_date=end.strftime("%Y%m%d"),
+             datum="MSL", units="metric", time_zone="gmt", format="csv", application="ONC_research")
+    if product == "predictions":
+        p["interval"] = "h"
+    r = requests.get(COOPS, params=p, timeout=180)
+    if r.status_code != 200 or r.text.lstrip().lower().startswith("error") or "Error" in r.text[:200]:
+        return None
+    d = pd.read_csv(io.StringIO(r.text)); d.columns = [c.strip() for c in d.columns]
+    if d.empty:
+        return None
+    t = pd.to_datetime(d["Date Time"]); v = d[[c for c in d.columns if c != "Date Time"][0]].astype(float)
+    return pd.Series(v.values, index=t).sort_index()
+
+
+def do_sealevel(D, M):
+    st_all = M.setdefault("sealevel", {})
+    for sid, (name, y0) in TIDE_STATIONS.items():
+        st = st_all.setdefault(sid, {"complete": []})
+        out = os.path.join(D, "sealevel", sid); os.makedirs(out, exist_ok=True)
+        for yr in range(NOW.year, y0 - 1, -1):
+            if str(yr) in st["complete"]:
+                continue
+            a = pd.Timestamp(f"{yr}-01-01"); b = min(pd.Timestamp(f"{yr}-12-31"), NOW)
+            try:
+                wl = _coops(sid, "hourly_height", a, b)          # verified, up to ~1 month ago
+                pr = _coops(sid, "predictions", a, b)
+                if yr >= NOW.year - 1:                            # preliminary 6-min for recent weeks
+                    last = wl.index.max() if wl is not None else a
+                    c = max(last, NOW - pd.Timedelta(days=60))
+                    prelim = []
+                    while c < b:
+                        s = _coops(sid, "water_level", c, min(c + pd.Timedelta(days=30), b))
+                        if s is not None: prelim.append(s.resample("h").mean())
+                        c += pd.Timedelta(days=30)
+                    if prelim:
+                        p_ = pd.concat(prelim); p_ = p_[p_.index > (last if wl is not None else a - pd.Timedelta(hours=1))]
+                        wl = p_ if wl is None else pd.concat([wl, p_])
+                if wl is None and pr is None:
+                    continue
+                dd = lambda z: None if z is None else z[~z.index.duplicated(keep="first")]
+                X = pd.DataFrame({"wl_m": dd(wl), "pred_m": dd(pr)})
+                X = X[(X.index >= a) & (X.index < pd.Timestamp(f"{yr + 1}-01-01"))]
+                X = X[~X.index.duplicated()].sort_index(); X.index.name = "time_utc"
+                X.to_csv(os.path.join(out, f"{yr}.csv.gz"), compression="gzip", float_format="%.4f")
+                if yr < NOW.year - 1:
+                    st["complete"].append(str(yr))
+                log(f"sealevel {name} {yr}: {X['wl_m'].notna().sum()} h, to {X['wl_m'].dropna().index.max()}")
+            except Exception as e:
+                log(f"sealevel {name} {yr}: {type(e).__name__}: {e}")
+
+
+NDBC = "https://www.ndbc.noaa.gov/data"
+
+
+def _ndbc_parse(txt):
+    lines = [l for l in txt.splitlines() if l.strip() and not l.startswith("#")]
+    if not lines:
+        return None
+    df = pd.read_csv(io.StringIO("\n".join(lines)), sep=r"\s+", header=None, na_values=["MM"])
+    t = pd.to_datetime(dict(year=df[0], month=df[1], day=df[2], hour=df[3], minute=df[4]), errors="coerce")
+    cols = ["WDIR", "WSPD", "GST", "WVHT", "DPD", "APD", "MWD", "PRES", "ATMP", "WTMP"]
+    X = pd.DataFrame({c: pd.to_numeric(df[5 + i], errors="coerce").values for i, c in enumerate(cols)}, index=t.values)
+    for c, bad in [("WDIR", 999), ("WSPD", 99), ("GST", 99), ("WVHT", 99), ("DPD", 99), ("APD", 99),
+                   ("MWD", 999), ("PRES", 9999), ("ATMP", 999), ("WTMP", 999)]:
+        X.loc[X[c] >= bad, c] = np.nan
+    return X[X.index.notna()]
+
+
+def do_ndbc(D, M, station="46087", y0=2008):
+    import gzip, calendar
+    st = M.setdefault("ndbc", {}).setdefault(station, {"complete": []})
+    out = os.path.join(D, "ndbc", station); os.makedirs(out, exist_ok=True)
+    for yr in range(y0, NOW.year + 1):
+        if str(yr) in st["complete"]:
+            continue
+        urls = ([f"{NDBC}/historical/stdmet/{station}h{yr}.txt.gz"] if yr < NOW.year else []) + \
+               ([f"{NDBC}/stdmet/{calendar.month_abbr[m]}/{station}{m if m < 10 else 'abc'[m - 10]}{yr}.txt.gz"
+                 for m in range(1, 13)] + [f"{NDBC}/stdmet/{calendar.month_abbr[NOW.month - 1 or 12]}/{station}.txt",
+                                           f"{NDBC}/realtime2/{station}.txt"] if yr >= NOW.year - 1 else [])
+        parts = []
+        for u in urls:
+            try:
+                r = requests.get(u, timeout=120)
+                if r.status_code != 200:
+                    continue
+                txt = __import__("gzip").decompress(r.content).decode() if u.endswith(".gz") else r.text
+                X = _ndbc_parse(txt)
+                if X is not None:
+                    parts.append(X[X.index.year == yr])
+            except Exception as e:
+                log(f"ndbc {station} {u.rsplit('/', 1)[-1]}: {e}")
+        if not parts:
+            if yr < NOW.year - 1: st["complete"].append(str(yr))
+            continue
+        X = pd.concat(parts).sort_index(); X = X[~X.index.duplicated(keep="first")]; X.index.name = "time_utc"
+        X.to_csv(os.path.join(out, f"{yr}.csv.gz"), compression="gzip", float_format="%.2f")
+        if yr < NOW.year - 1:
+            st["complete"].append(str(yr))
+        log(f"ndbc {station} {yr}: {len(X)} rows")
+
+
+def do_sandheads(D, M, clim_id="1107010", y0=2008):
+    """ECCC hourly weather at Sand Heads (MSC GeoMet climate-hourly)."""
+    st = M.setdefault("sandheads", {"complete": []})
+    out = os.path.join(D, "wind_sandheads"); os.makedirs(out, exist_ok=True)
+    for yr in range(y0, NOW.year + 1):
+        if str(yr) in st["complete"]:
+            continue
+        rows, off = [], 0
+        try:
+            while True:
+                r = requests.get("https://api.weather.gc.ca/collections/climate-hourly/items", timeout=180, params=dict(
+                    CLIMATE_IDENTIFIER=clim_id, f="json", limit=10000, offset=off,
+                    datetime=f"{yr}-01-01T00:00:00Z/{yr}-12-31T23:59:59Z"))
+                feats = r.json().get("features", [])
+                for f in feats:
+                    p = f["properties"]
+                    rows.append((p.get("UTC_DATE") or p.get("LOCAL_DATE"), p.get("WIND_DIRECTION"), p.get("WIND_SPEED"),
+                                 p.get("TEMP"), p.get("STATION_PRESSURE")))
+                if len(feats) < 10000:
+                    break
+                off += 10000
+        except Exception as e:
+            log(f"sandheads {yr}: {e}"); continue
+        if not rows:
+            if yr < NOW.year - 1: st["complete"].append(str(yr))
+            continue
+        X = pd.DataFrame(rows, columns=["time", "wdir_10deg", "wspd_kmh", "temp_c", "pres_kpa"])
+        X["time"] = pd.to_datetime(X["time"], utc=True, errors="coerce").dt.tz_convert(None)
+        X = X.dropna(subset=["time"]).set_index("time").sort_index(); X = X[~X.index.duplicated()]
+        X.to_csv(os.path.join(out, f"{yr}.csv.gz"), compression="gzip")
+        if yr < NOW.year:
+            st["complete"].append(str(yr))
+        log(f"sandheads {yr}: {len(X)} h")
+
+
+INDEX_URLS = {   # raw text files, saved as published
+    "oni.ascii.txt": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+    "RONI.ascii.txt": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt",
+    "ersst5.nino.mth.91-20.ascii": "https://www.cpc.ncep.noaa.gov/data/indices/ersst5.nino.mth.91-20.ascii",
+    "pna.monthly.txt": "https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/norm.pna.monthly.b5001.current.ascii.table",
+    "pdo.ersst.v5.dat": "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat",
+    "npgo.txt": ["https://www.o3d.org/npgo/data/NPGO.txt", "http://www.o3d.org/npgo/npgo.php"],
+    "meiv2.data": "https://psl.noaa.gov/enso/mei/data/meiv2.data",
+}
+
+
+def do_indices(D, M):
+    out = os.path.join(D, "indices"); os.makedirs(out, exist_ok=True)
+    got = M.setdefault("indices", {})
+    for name, us in INDEX_URLS.items():
+        for u in ([us] if isinstance(us, str) else us):
+            try:
+                r = requests.get(u, timeout=120)
+                if r.status_code == 200 and len(r.text) > 200 and "<html" not in r.text[:500].lower():
+                    open(os.path.join(out, name), "w").write(r.text)
+                    got[name] = NOW.isoformat(); log(f"index {name}: {len(r.text.splitlines())} lines"); break
+                log(f"index {name}: HTTP {r.status_code} at {u}")
+            except Exception as e:
+                log(f"index {name}: {type(e).__name__} at {u}")
+
+
+def _erddap_vars(base, ds):
+    r = requests.get(f"{base}/info/{ds}/index.json", timeout=120); r.raise_for_status()
+    rows = r.json()["table"]["rows"]
+    return {x[1] for x in rows if x[0] == "variable"}, {x[1] for x in rows if x[0] == "dimension"}
+
+
+def do_bakun(D, M, ds="erdUI486hr"):
+    """PFEL upwelling index at 48N 125W, 6-hourly (coastwatch ERDDAP)."""
+    base = "https://coastwatch.pfeg.noaa.gov/erddap"
+    out = os.path.join(D, "bakun"); os.makedirs(out, exist_ok=True)
+    try:
+        vars_, dims = _erddap_vars(base, ds)
+        v = [x for x in vars_ if "upwell" in x.lower()] or sorted(vars_ - dims)
+        if dims:   # griddap
+            d = sorted(dims)
+            url = f"{base}/griddap/{ds}.csv?{v[0]}[(2008-01-01):1:(last)]" + "".join("[(0):1:(last)]" for _ in d if _ != "time")
+        else:
+            url = f"{base}/tabledap/{ds}.csv?time,{v[0]}&time>=2008-01-01"
+        r = requests.get(url, timeout=300); r.raise_for_status()
+        open(os.path.join(out, f"{ds}.csv"), "w").write(r.text)
+        log(f"bakun {ds}: {len(r.text.splitlines()) - 2} rows")
+    except Exception as e:
+        log(f"bakun {ds}: {type(e).__name__}: {e}")
+
+
+def do_linep(D, M):
+    """IOS CTD casts at Line P station P4 (CIOOS Pacific ERDDAP)."""
+    base = "https://data.cioospacific.ca/erddap"; ds = "IOS_CTD_Profiles"
+    out = os.path.join(D, "linep"); os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, "P4_IOS_CTD.csv.gz")
+    last = M.get("linep_fetched")
+    if os.path.exists(path) and last and NOW - pd.Timestamp(last) < pd.Timedelta(days=30):
+        log("linep: fetched within 30 days, skipped"); return
+    try:
+        vars_, _ = _erddap_vars(base, ds)
+        want = ["time", "latitude", "longitude", "depth", "PRESPR01", "sea_water_pressure", "sea_water_temperature",
+                "sea_water_practical_salinity", "DOXYZZ01", "DOXMZZ01", "event_number", "filename"]
+        cols = [c for c in want if c in vars_]
+        url = (f"{base}/tabledap/{ds}.csv?{','.join(cols)}"
+               "&latitude>=48.62&latitude<=48.70&longitude>=-126.72&longitude<=-126.62")
+        r = requests.get(url, timeout=600); r.raise_for_status()
+        with gzip.open(path, "wt") as fh:
+            fh.write(r.text)
+        M["linep_fetched"] = NOW.isoformat()
+        log(f"linep P4: {len(r.text.splitlines()) - 2} rows, columns {cols}")
+    except Exception as e:
+        log(f"linep: {type(e).__name__}: {e}")
+
+
+def do_cproof(D, M, lists=("LineP",), since=2023, max_mb=90):
+    """C-PROOF glider gridded NetCDF (cproof.uvic.ca): new deployments since `since`.
+    Takes the small real-time grid (<name>_grid.nc) where present, else the listed
+    delayed/adjusted grid if it is under max_mb (GitHub's file limit is 100 MB)."""
+    base = "https://cproof.uvic.ca/gliderdata/deployments"
+    out = os.path.join(D, "cproof"); os.makedirs(out, exist_ok=True)
+    st = M.setdefault("cproof", {"have": []})
+    for lst in lists:
+        try:
+            r = requests.get(f"{base}/{lst}.txt", timeout=120); r.raise_for_status()
+            urls = [l.strip() for l in r.text.splitlines() if l.strip().endswith(".nc")]
+        except Exception as e:
+            log(f"cproof {lst}: {e}"); continue
+        for u in urls:
+            u = u.replace("/./", "/")
+            nm = u.split("/")[-3]
+            m = re.search(r"-(20\d\d)\d{4}$", nm)
+            if not m or int(m.group(1)) < since or nm in st["have"]:
+                continue
+            folder = u.rsplit("/", 1)[0]
+            for cand in (f"{folder}/{nm}_grid.nc", u):
+                try:
+                    h = requests.head(cand, timeout=60, allow_redirects=True)
+                    size = int(h.headers.get("Content-Length", 0)) / 1e6
+                    if h.status_code != 200 or size == 0 or size > max_mb:
+                        continue
+                    fn = cand.rsplit("/", 1)[-1]
+                    open(os.path.join(out, fn), "wb").write(requests.get(cand, timeout=900).content)
+                    st["have"].append(nm); log(f"cproof {fn}: {size:.0f} MB"); break
+                except Exception as e:
+                    log(f"cproof {nm}: {type(e).__name__}: {e}")
+            else:
+                log(f"cproof {nm}: no file under {max_mb} MB")
+
+
+# ================================================================== catalog
+CATALOG = [
+    ("radar/<TAG>/YYYY-MM.npz", "ONC HF radar hourly total vectors (.tuv): JFCS Juan de Fuca, SOGCS Strait of Georgia, PRCS Prince Rupert",
+     "np.load: times (str yyyymmddTHHMMSS, UTC), lon, lat, u, v (cm/s, east/north). Grid differs month to month: key cells by rounded (lon,lat)."),
+    ("adcp/<LOC>/YYYY-MM.nc", "ONC ADCP hourly averages: AS04, JF2C (Nortek 2 MHz, NTS), SCVIP, SEVIP (RDI 150 kHz, RADCPTS, 3600 s ensembles)",
+     "xarray.open_dataset; u, v (m/s), depth bins, temperature, pressure as delivered by ONC"),
+    ("scalar/<LOC>_<CAT>/YYYY.csv.gz", "ONC scalar sensors, all properties: CTD, OXYSENSOR at SCVIP, SEVIP, AS04, JF2C (hourly); FGPPN, FGPD, NCBC, BACND, BACAX (daily); Iona WINDMONITOR (hourly); ADCP2MHZ temperature (daily)",
+     "pd.read_csv(index_col=0, parse_dates=True); columns 'sensor[unit]'; QC 'clean' (ONC flags applied), UTC"),
+    ("fraser/08MF005_daily.csv", "Fraser River at Hope daily discharge 1912-present (status: approved / provisional_supplied / provisional)",
+     "pd.read_csv(index_col=0, parse_dates=True); Q m3/s"),
+    ("sealevel/<STATION>/YYYY.csv.gz", "NOAA CO-OPS hourly water level and tide prediction (MSL, m, UTC): Neah Bay, Port Angeles, Friday Harbor + coastal-trapped-wave chain San Diego to Toke Point",
+     "wl_m (verified hourly_height, recent weeks preliminary), pred_m; surge = wl_m - pred_m"),
+    ("ndbc/46087/YYYY.csv.gz", "NDBC buoy 46087 Neah Bay: wind dir/speed/gust, waves, pressure, air/water temperature (UTC)", "pd.read_csv(index_col=0, parse_dates=True)"),
+    ("wind_sandheads/YYYY.csv.gz", "ECCC Sand Heads (1107010) hourly wind: direction in tens of degrees (from), speed km/h; temp, pressure", "pd.read_csv(index_col=0, parse_dates=True)"),
+    ("indices/*", "Climate indices as published: ONI, RONI, Nino regions (CPC), PNA, PDO (NCEI ERSSTv5), NPGO, MEI.v2", "raw text; see each provider's format"),
+    ("bakun/erdUI486hr.csv", "PFEL Bakun upwelling index 48N 125W, 6-hourly", "ERDDAP csv (2nd line = units)"),
+    ("linep/P4_IOS_CTD.csv.gz", "IOS CTD casts at Line P station P4 (48.65N 126.67W), 1972-present", "ERDDAP csv (2nd line = units); oxygen DOXYZZ01/DOXMZZ01 mL/L"),
+    ("cproof/*.nc", "C-PROOF Line P glider gridded profiles, 2023-present deployments", "xarray.open_dataset; depth x time; T, S, oxygen_concentration (umol/L), potential_density"),
+]
+
+
+def write_catalog(D, M):
+    L = ["# Data catalog", "", f"Last harvest: {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC by fetch_onc_data.py. "
+         "ONC data © Ocean Networks Canada (CC-BY 4.0); other sources as credited.", "",
+         "| Path | What | How to read | Files | Latest |", "|---|---|---|---|---|"]
+    import glob as _g
+    for pat, what, how in CATALOG:
+        g = pat.replace("<TAG>", "*").replace("<LOC>", "*").replace("<CAT>", "*").replace("<STATION>", "*")
+        g = re.sub(r"YYYY(-MM)?", "*", g)
+        fs = sorted(_g.glob(os.path.join(D, g)))
+        latest = os.path.basename(fs[-1]) if fs else "-"
+        L.append(f"| `{pat}` | {what} | {how} | {len(fs)} | {latest} |")
+    L += ["", "Progress, pending ONC data-product requests and the last run's log are in `manifest.json`."]
+    open(os.path.join(D, "DATA_CATALOG.md"), "w").write("\n".join(L) + "\n")
 
 
 # ================================================================== main
@@ -462,14 +773,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
     ap.add_argument("--budget-min", type=float, default=300)
-    ap.add_argument("--only", default="fraser,scalar,adcp,radar")
+    ap.add_argument("--only", default=ALL_STEPS)
     a = ap.parse_args()
-    if not TOK:
+    if a.only.strip().lower() == "all":
+        a.only = ALL_STEPS
+    if not TOK and any(s in a.only for s in ("scalar", "adcp", "radar")):
         sys.exit("ONC_TOKEN is not set")
     BUDGET_S = a.budget_min * 60
     os.makedirs(a.data, exist_ok=True)
     M = load_manifest(a.data)
-    steps = dict(fraser=do_fraser, scalar=do_scalar, adcp=do_adcp, radar=do_radar)
+    steps = dict(fraser=do_fraser, sealevel=do_sealevel, ndbc=do_ndbc, sandheads=do_sandheads,
+                 indices=do_indices, bakun=do_bakun, linep=do_linep, cproof=do_cproof,
+                 scalar=do_scalar, adcp=do_adcp, radar=do_radar)
     try:
         for k in [s.strip() for s in a.only.split(",") if s.strip()]:
             log(f"=== {k} ===")
@@ -479,6 +794,10 @@ def main():
                 log(f"{k} stopped: {type(e).__name__}: {e}")
             save_manifest(a.data, M); M["runs"].pop()   # checkpoint
     finally:
+        try:
+            write_catalog(a.data, M)
+        except Exception as e:
+            log(f"catalog: {e}")
         save_manifest(a.data, M)
         log(f"finished in {(time.time() - T0) / 60:.1f} min")
 
