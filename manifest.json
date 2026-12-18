@@ -1,0 +1,423 @@
+{
+ "radar": {
+  "JFCS": {
+   "complete": [
+    "2026-11",
+    "2026-07",
+    "2026-06",
+    "2026-04",
+    "2026-03",
+    "2026-02",
+    "2026-01",
+    "2025-12",
+    "2025-09",
+    "2025-05",
+    "2025-04",
+    "2024-12",
+    "2024-11",
+    "2024-10",
+    "2024-08",
+    "2024-06"
+   ]
+  }
+ },
+ "adcp": {
+  "AS04": {
+   "complete": [],
+   "pending": {
+    "2026-10": {
+     "dpRequestId": 61522099,
+     "dpRunId": 92006309,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-11-01T00:00:00"
+    },
+    "2026-09": {
+     "dpRequestId": 61522101,
+     "dpRunId": 92006311,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "15 MB",
+     "dateTo": "2026-10-01T00:00:00"
+    },
+    "2026-08": {
+     "dpRequestId": 61522102,
+     "dpRunId": 92006312,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-09-01T00:00:00"
+    },
+    "2026-07": {
+     "dpRequestId": 61522103,
+     "dpRunId": 92006313,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-08-01T00:00:00"
+    },
+    "2026-06": {
+     "dpRequestId": 61522104,
+     "dpRunId": 92006314,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "15 MB",
+     "dateTo": "2026-07-01T00:00:00"
+    },
+    "2026-05": {
+     "dpRequestId": 61522105,
+     "dpRunId": 92006315,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-06-01T00:00:00"
+    },
+    "2026-04": {
+     "dpRequestId": 61522106,
+     "dpRunId": 92006316,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "15 MB",
+     "dateTo": "2026-05-01T00:00:00"
+    },
+    "2026-03": {
+     "dpRequestId": 61522107,
+     "dpRunId": 92006317,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-04-01T00:00:00"
+    }
+   }
+  },
+  "JF2C": {
+   "complete": [],
+   "pending": {
+    "2026-10": {
+     "dpRequestId": 61522108,
+     "dpRunId": 92006318,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-11-01T00:00:00"
+    },
+    "2026-09": {
+     "dpRequestId": 61522109,
+     "dpRunId": 92006319,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "15 MB",
+     "dateTo": "2026-10-01T00:00:00"
+    },
+    "2026-08": {
+     "dpRequestId": 61522110,
+     "dpRunId": 92006320,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-09-01T00:00:00"
+    },
+    "2026-07": {
+     "dpRequestId": 61522111,
+     "dpRunId": 92006321,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-08-01T00:00:00"
+    },
+    "2026-06": {
+     "dpRequestId": 61522112,
+     "dpRunId": 92006322,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "15 MB",
+     "dateTo": "2026-07-01T00:00:00"
+    },
+    "2026-05": {
+     "dpRequestId": 61522113,
+     "dpRunId": 92006323,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-06-01T00:00:00"
+    },
+    "2026-04": {
+     "dpRequestId": 61522114,
+     "dpRunId": 92006324,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "15 MB",
+     "dateTo": "2026-05-01T00:00:00"
+    },
+    "2026-03": {
+     "dpRequestId": 61522115,
+     "dpRunId": 92006325,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "2 GB",
+     "dateTo": "2026-04-01T00:00:00"
+    }
+   }
+  },
+  "SCVIP": {
+   "complete": [],
+   "pending": {
+    "2026-12": {
+     "dpRequestId": 61522116,
+     "dpRunId": 92006326,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-12-18T02:00:00"
+    },
+    "2026-11": {
+     "dpRequestId": 61522117,
+     "dpRunId": 92006327,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-12-01T00:00:00"
+    },
+    "2026-10": {
+     "dpRequestId": 61522118,
+     "dpRunId": 92006328,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-11-01T00:00:00"
+    },
+    "2026-09": {
+     "dpRequestId": 61522119,
+     "dpRunId": 92006329,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-10-01T00:00:00"
+    },
+    "2026-08": {
+     "dpRequestId": 61522120,
+     "dpRunId": 92006330,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-09-01T00:00:00"
+    },
+    "2026-07": {
+     "dpRequestId": 61522121,
+     "dpRunId": 92006331,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-08-01T00:00:00"
+    },
+    "2026-06": {
+     "dpRequestId": 61522122,
+     "dpRunId": 92006332,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-07-01T00:00:00"
+    },
+    "2026-05": {
+     "dpRequestId": 61522123,
+     "dpRunId": 92006333,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-06-01T00:00:00"
+    }
+   }
+  },
+  "SEVIP": {
+   "complete": [],
+   "pending": {
+    "2026-12": {
+     "dpRequestId": 61522124,
+     "dpRunId": 92006334,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-12-18T02:00:00"
+    },
+    "2026-11": {
+     "dpRequestId": 61522125,
+     "dpRunId": 92006335,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-12-01T00:00:00"
+    },
+    "2026-10": {
+     "dpRequestId": 61522126,
+     "dpRunId": 92006336,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-11-01T00:00:00"
+    },
+    "2026-09": {
+     "dpRequestId": 61522127,
+     "dpRunId": 92006337,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-10-01T00:00:00"
+    },
+    "2026-08": {
+     "dpRequestId": 61522128,
+     "dpRunId": 92006338,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-09-01T00:00:00"
+    },
+    "2026-07": {
+     "dpRequestId": 61522129,
+     "dpRunId": 92006339,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-08-01T00:00:00"
+    },
+    "2026-06": {
+     "dpRequestId": 61522130,
+     "dpRunId": 92006340,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "3 MB",
+     "dateTo": "2026-07-01T00:00:00"
+    },
+    "2026-05": {
+     "dpRequestId": 61522131,
+     "dpRunId": 92006341,
+     "submitted": "2026-12-18T02:00:00",
+     "est": "9 MB",
+     "dateTo": "2026-06-01T00:00:00"
+    }
+   }
+  }
+ },
+ "scalar": {
+  "SCVIP_CTD": {
+   "complete": [
+    "2025",
+    "2024",
+    "2023",
+    "2022",
+    "2021",
+    "2020",
+    "2019",
+    "2018",
+    "2017",
+    "2016",
+    "2015",
+    "2014",
+    "2013",
+    "2012",
+    "2011",
+    "2010",
+    "2009",
+    "2008"
+   ]
+  },
+  "SCVIP_OXYSENSOR": {
+   "complete": [
+    "2025",
+    "2024",
+    "2023",
+    "2022",
+    "2021",
+    "2020",
+    "2019",
+    "2018",
+    "2017",
+    "2016",
+    "2015",
+    "2014",
+    "2013",
+    "2012",
+    "2011",
+    "2010",
+    "2009",
+    "2008"
+   ]
+  },
+  "SEVIP_CTD": {
+   "complete": [
+    "2025",
+    "2024",
+    "2023",
+    "2022",
+    "2021",
+    "2020",
+    "2019",
+    "2018",
+    "2017",
+    "2016",
+    "2015",
+    "2014",
+    "2013",
+    "2012",
+    "2011",
+    "2010",
+    "2009",
+    "2008"
+   ]
+  },
+  "SEVIP_OXYSENSOR": {
+   "complete": [
+    "2025",
+    "2024",
+    "2023",
+    "2022",
+    "2021",
+    "2020",
+    "2019",
+    "2018",
+    "2017"
+   ]
+  }
+ },
+ "fraser": {
+  "last_day": "2026-12-17",
+  "n_days": 41810
+ },
+ "runs": [
+  {
+   "finished_utc": "2026-12-18T02:59:44.106113+00:00",
+   "minutes": 15.0,
+   "log_tail": [
+    "[02:54:52] adcp JF2C 2026-09: requested 2026-09-01 00:00 to 2026-10-01 00:00 (est. 15 MB)",
+    "[02:54:52] adcp JF2C 2026-08: requested 2026-08-01 00:00 to 2026-09-01 00:00 (est. 2 GB)",
+    "[02:54:53] adcp JF2C 2026-07: requested 2026-07-01 00:00 to 2026-08-01 00:00 (est. 2 GB)",
+    "[02:54:53] adcp JF2C 2026-06: requested 2026-06-01 00:00 to 2026-07-01 00:00 (est. 15 MB)",
+    "[02:54:54] adcp JF2C 2026-05: requested 2026-05-01 00:00 to 2026-06-01 00:00 (est. 2 GB)",
+    "[02:54:54] adcp JF2C 2026-04: requested 2026-04-01 00:00 to 2026-05-01 00:00 (est. 15 MB)",
+    "[02:54:55] adcp JF2C 2026-03: requested 2026-03-01 00:00 to 2026-04-01 00:00 (est. 2 GB)",
+    "[02:54:55] adcp SCVIP 2026-12: requested 2026-12-01 00:00 to 2026-12-18 02:00 (est. 3 MB)",
+    "[02:54:56] adcp SCVIP 2026-11: requested 2026-11-01 00:00 to 2026-12-01 00:00 (est. 3 MB)",
+    "[02:54:56] adcp SCVIP 2026-10: requested 2026-10-01 00:00 to 2026-11-01 00:00 (est. 9 MB)",
+    "[02:54:57] adcp SCVIP 2026-09: requested 2026-09-01 00:00 to 2026-10-01 00:00 (est. 3 MB)",
+    "[02:54:57] adcp SCVIP 2026-08: requested 2026-08-01 00:00 to 2026-09-01 00:00 (est. 9 MB)",
+    "[02:54:58] adcp SCVIP 2026-07: requested 2026-07-01 00:00 to 2026-08-01 00:00 (est. 9 MB)",
+    "[02:54:59] adcp SCVIP 2026-06: requested 2026-06-01 00:00 to 2026-07-01 00:00 (est. 3 MB)",
+    "[02:54:59] adcp SCVIP 2026-05: requested 2026-05-01 00:00 to 2026-06-01 00:00 (est. 9 MB)",
+    "[02:55:00] adcp SEVIP 2026-12: requested 2026-12-01 00:00 to 2026-12-18 02:00 (est. 3 MB)",
+    "[02:55:00] adcp SEVIP 2026-11: requested 2026-11-01 00:00 to 2026-12-01 00:00 (est. 3 MB)",
+    "[02:55:01] adcp SEVIP 2026-10: requested 2026-10-01 00:00 to 2026-11-01 00:00 (est. 9 MB)",
+    "[02:55:01] adcp SEVIP 2026-09: requested 2026-09-01 00:00 to 2026-10-01 00:00 (est. 3 MB)",
+    "[02:55:02] adcp SEVIP 2026-08: requested 2026-08-01 00:00 to 2026-09-01 00:00 (est. 9 MB)",
+    "[02:55:03] adcp SEVIP 2026-07: requested 2026-07-01 00:00 to 2026-08-01 00:00 (est. 9 MB)",
+    "[02:55:03] adcp SEVIP 2026-06: requested 2026-06-01 00:00 to 2026-07-01 00:00 (est. 3 MB)",
+    "[02:55:04] adcp SEVIP 2026-05: requested 2026-05-01 00:00 to 2026-06-01 00:00 (est. 9 MB)",
+    "[02:55:04] === radar ===",
+    "[02:55:09] radar JFCS 2026-12: listed 408, new 408, failed 0, total hours 408",
+    "[02:55:17] radar JFCS 2026-11: listed 717, new 717, failed 0, total hours 717 (complete)",
+    "[02:55:25] radar JFCS 2026-10: listed 744, new 733, failed 11, total hours 733",
+    "[02:55:33] radar JFCS 2026-09: listed 709, new 701, failed 8, total hours 701",
+    "[02:55:41] radar JFCS 2026-08: listed 741, new 740, failed 1, total hours 740",
+    "[02:55:50] radar JFCS 2026-07: listed 744, new 744, failed 0, total hours 744 (complete)",
+    "[02:55:58] radar JFCS 2026-06: listed 714, new 714, failed 0, total hours 714 (complete)",
+    "[02:56:06] radar JFCS 2026-05: listed 743, new 742, failed 1, total hours 742",
+    "[02:56:15] radar JFCS 2026-04: listed 720, new 720, failed 0, total hours 720 (complete)",
+    "[02:56:23] radar JFCS 2026-03: listed 744, new 744, failed 0, total hours 744 (complete)",
+    "[02:56:29] radar JFCS 2026-02: listed 527, new 527, failed 0, total hours 527 (complete)",
+    "[02:56:35] radar JFCS 2026-01: listed 505, new 505, failed 0, total hours 505 (complete)",
+    "[02:56:42] radar JFCS 2025-12: listed 603, new 603, failed 0, total hours 603 (complete)",
+    "[02:56:50] radar JFCS 2025-11: listed 706, new 704, failed 2, total hours 704",
+    "[02:56:59] radar JFCS 2025-10: listed 730, new 729, failed 1, total hours 729",
+    "[02:57:07] radar JFCS 2025-09: listed 715, new 715, failed 0, total hours 715 (complete)",
+    "[02:57:15] radar JFCS 2025-08: listed 730, new 729, failed 1, total hours 729",
+    "[02:57:24] radar JFCS 2025-07: listed 732, new 731, failed 1, total hours 731",
+    "[02:57:32] radar JFCS 2025-06: listed 712, new 702, failed 10, total hours 702",
+    "[02:57:40] radar JFCS 2025-05: listed 737, new 737, failed 0, total hours 737 (complete)",
+    "[02:57:48] radar JFCS 2025-04: listed 708, new 708, failed 0, total hours 708 (complete)",
+    "[02:57:56] radar JFCS 2025-03: listed 720, new 719, failed 1, total hours 719",
+    "[02:58:04] radar JFCS 2025-02: listed 658, new 571, failed 87, total hours 571",
+    "[02:58:12] radar JFCS 2025-01: listed 702, new 700, failed 2, total hours 700",
+    "[02:58:21] radar JFCS 2024-12: listed 744, new 744, failed 0, total hours 744 (complete)",
+    "[02:58:29] radar JFCS 2024-11: listed 693, new 693, failed 0, total hours 693 (complete)",
+    "[02:58:37] radar JFCS 2024-10: listed 740, new 740, failed 0, total hours 740 (complete)",
+    "[02:58:44] radar JFCS 2024-09: listed 720, new 718, failed 2, total hours 718",
+    "[02:58:52] radar JFCS 2024-08: listed 744, new 744, failed 0, total hours 744 (complete)",
+    "[02:59:00] radar JFCS 2024-07: listed 743, new 741, failed 2, total hours 741",
+    "[02:59:07] radar JFCS 2024-06: listed 720, new 720, failed 0, total hours 720 (complete)",
+    "[02:59:17] radar JFCS 2024-05: listed 744, new 741, failed 3, total hours 741",
+    "[02:59:26] radar JFCS 2024-04: listed 718, new 717, failed 1, total hours 717",
+    "[02:59:35] radar JFCS 2024-03: listed 744, new 743, failed 1, total hours 743",
+    "[02:59:44] radar JFCS 2024-02: listed 696, new 694, failed 2, total hours 694",
+    "[02:59:44] radar JFCS: time budget reached, will continue next run"
+   ]
+  }
+ ]
+}
