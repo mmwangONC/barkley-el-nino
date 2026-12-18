@@ -184,17 +184,20 @@
  "bk_cui_2026": -13.5,
  "bk_cui_base": "-20.9 to -2.7",
  "bk_cui_rank": 7,
- "bk_nov_2026": -267.0,
+ "bk_nov_2026": -267,
  "bk_nov_base": "-184 to -19",
  "rw_sig_anom": 0.0,
+ "rw_sig_anom_abs": 0.0,
  "rw_sig_below10": 40,
  "rw_sig_above90": 11,
  "rw_sig_n": 294,
  "rw_T_anom": 0.3,
+ "rw_T_anom_abs": 0.3,
  "rw_T_below10": 1,
  "rw_T_above90": 68,
  "rw_T_n": 294,
  "rw_O2_anom": -0.9,
+ "rw_O2_anom_abs": 0.9,
  "rw_O2_below10": 270,
  "rw_O2_above90": 0,
  "rw_O2_n": 294,
@@ -305,5 +308,5 @@
  "bud_scvip_bot_R2": 0.14,
  "bud_scvip_bot_period": "Jan 2020\u2013Dec 2026",
  "cov_nseries": 31,
- "built": "2026-12-18 10:39 UTC"
+ "built": "2026-12-18 15:29 UTC"
 }
