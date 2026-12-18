@@ -33,17 +33,22 @@ def fig_map(out, year=2025):
         p = footprint(tag, year)
         if len(p):
             ax.plot(p[:, 0], p[:, 1], "s", color=col, ms=1.3, alpha=0.6, label=lab, zorder=2)
-    off = {"SCVIP": (-30, 4), "SEVIP": (5, 5), "JF2C": (-8, 7), "AS04": (5, 3)}
+    off = {"SCVIP": (-34, -3), "SEVIP": (4, -11), "JF2C": (-10, -12), "AS04": (5, 3)}
     for k, (x, y, nm) in ONC.items():
         ax.plot(x, y, "o", color=S.RED, mec="k", mew=0.5, ms=6, zorder=6)
         ax.annotate(k, (x, y), xytext=off.get(k, (4, 3)), textcoords="offset points", fontsize=6.5, zorder=7,
                     bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.7))
     for k, (x, y, nm) in EXT.items():
         ax.plot(x, y, "D", color="#ffd92f", mec="k", mew=0.5, ms=5, zorder=6)
-        ax.annotate(nm, (x, y), xytext=(6, -10) if k != "SANDH" else (8, -2), textcoords="offset points", fontsize=6.3, color="#555", zorder=7)
+        eoff = {"SANDH": (-52, 3), "46087": (-20, 6), "NEAH": (-48, -9), "FHAR": (5, -9), "PANG": (4, -10)}
+        ax.annotate(nm, (x, y), xytext=eoff.get(k, (6, -10)), textcoords="offset points", fontsize=6.3, color="#444", zorder=7,
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.7))
+    roff = {"VJOR": (-8, 6), "VROC": (-12, -11), "VATK": (5, 2), "VSPT": (5, 0), "VCOL": (5, -2), "VGPT": (5, -6)}
     for k in ("VJOR", "VROC", "VATK", "VSPT", "VCOL", "VGPT"):
         x, y = lib.site_xy(k)
         ax.plot(x, y, "^", color="k", ms=5, zorder=6)
+        ax.annotate(k, (x, y), xytext=roff[k], textcoords="offset points", fontsize=6, fontweight="bold", zorder=7,
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.7))
     ax.plot([], [], "o", color=S.RED, mec="k", label="ONC cabled / moored sites"); ax.plot([], [], "^", color="k", label="ONC radar sites")
     ax.plot([], [], "D", color="#ffd92f", mec="k", label="public stations (NOAA, ECCC, DFO)")
     ax.legend(loc="lower left", fontsize=6.5, markerscale=1.5)

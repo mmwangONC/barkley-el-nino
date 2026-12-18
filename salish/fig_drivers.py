@@ -69,16 +69,14 @@ def fig_eof(out, year=2024):
             ax = axs[r, k]
             lib.draw_coast(ax, EXT[tag])
             q = ax.quiver(lon, lat, a / np.hypot(a, b), b / np.hypot(a, b), amp, cmap="viridis", clim=(0, 1),
-                          scale=60 if tag == "SOGCS" else 55, width=0.0032, headwidth=3.5, zorder=2)
-            for s in SITES[tag]:
-                x, y = lib.site_xy(s)
-                ax.plot(x, y, "^", color=S.RED, mec="k", mew=0.5, ms=6, zorder=5)
-                ax.annotate(s, (x, y), xytext=(3, 3), textcoords="offset points", fontsize=6.5, color=S.RED, zorder=5)
+                          scale=34 if tag == "SOGCS" else 40, width=0.0028, headwidth=3.5, headlength=4, zorder=2)
+            label_sites(ax, SITES[tag])
             ax.set_xticks([]); ax.set_yticks([])
-            ax.set_title(f"{'Juan de Fuca' if tag == 'JFCS' else 'Strait of Georgia'} EOF{k + 1}: {frac[k] * 100:.0f} % of variance")
+            ax.set_title(f"{'Juan de Fuca' if tag == 'JFCS' else 'Strait of Georgia'} EOF{k + 1}\n{frac[k] * 100:.0f} % of variance", fontsize=9)
             M[f"eof_{tag}_{k + 1}"] = round(frac[k] * 100)
         M[f"eof_{tag}_cells"] = int(U.shape[1]); M[f"eof_{tag}_days"] = int(len(t))
-    cax = fig.add_axes([0.25, 0.06, 0.5, 0.015])
+    fig.subplots_adjust(bottom=0.14)
+    cax = fig.add_axes([0.25, 0.075, 0.5, 0.015])
     cb = fig.colorbar(q, cax=cax, orientation="horizontal"); cb.set_label("Relative amplitude of the mode (arrows show direction only)")
     S.save(fig, os.path.join(out, "fig_eof.png"))
     M["eof_year"] = year
@@ -257,6 +255,11 @@ def build(out):
     except Exception as e:
         print(f"drivers fig_eof: {type(e).__name__}: {e}")
     try:
+        M.update(fig_driver_maps(out))
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        print(f"drivers fig_driver_maps: {type(e).__name__}: {e}")
+    try:
         M.update(fig_som(out))
     except Exception as e:
         print(f"drivers fig_som: {type(e).__name__}: {e}")
@@ -400,3 +403,94 @@ def fig_som(out, year=2024, recent=None):
                 som_son_n_recent=int(cls_r[cls_r.index.month.isin([9, 10, 11])].notna().sum()),
                 som_freq=", ".join(f"{f * 100:.0f}" for f in freq),
                 som_recent_days=int(cls_r.notna().sum()), som_recent_last=f"{last:%d %b %Y}" if pd.notna(last) else "n/a")
+
+
+# ------------------------------------------------------------------ per-cell driver maps
+def label_sites(ax, codes, fs=7):
+    for st in codes:
+        x, y = lib.site_xy(st)
+        ax.plot(x, y, "^", color=S.RED, mec="k", mew=0.5, ms=5.5, zorder=5)
+        ax.annotate(st, (x, y), xytext=(3, 2), textcoords="offset points", fontsize=fs, color="k", zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
+
+
+def cell_budget(tag, year, maxlag=10, cov=0.8):
+    U, V, lon, lat = radar_daily(tag, [year], year, cov=cov)
+    axis = AXIS[tag]; th = np.radians(axis)
+    Y = U * np.sin(th) + V * np.cos(th)                                  # daily subtidal along-channel, cm/s
+    D = drivers(axis, "46087" if tag == "JFCS" else "sandheads")
+    box = lib.jdf_outflow_hourly("box") if tag == "JFCS" else lib.sog_outflow_hourly()
+    a = lib.along(box["u"], box["v"], axis)[str(year)].dropna()
+    D["spring–neap"] = lib.daily(np.sqrt((tidefit(a) ** 2).rolling(25, center=True).mean()))
+    names = list(D)
+    Y = Y.loc[str(year)]
+    Ym = Y.values; n = Ym.shape[1]
+    lagged, best = {}, {}
+    for k, s in D.items():
+        rs = []
+        for L in range(maxlag + 1):
+            x = s.shift(L).reindex(Y.index).values
+            ok = np.isfinite(x)[:, None] & np.isfinite(Ym)
+            xm = np.where(ok, x[:, None], np.nan); ym = np.where(ok, Ym, np.nan)
+            xa = xm - np.nanmean(xm, 0); ya = ym - np.nanmean(ym, 0)
+            rs.append(np.nansum(xa * ya, 0) / np.sqrt(np.nansum(xa ** 2, 0) * np.nansum(ya ** 2, 0)))
+        rs = np.array(rs)
+        best[k] = np.nanargmax(np.abs(np.nan_to_num(rs)), axis=0)
+        lagged[k] = np.column_stack([s.shift(L).reindex(Y.index).values for L in range(maxlag + 1)])
+    R2 = np.full(n, np.nan); part = np.full((n, len(names)), np.nan)
+    for j in range(n):
+        X = np.column_stack([lagged[k][:, best[k][j]] for k in names]); y = Ym[:, j]
+        ok = np.isfinite(X).all(1) & np.isfinite(y)
+        if ok.sum() < 60:
+            continue
+        X, y = X[ok], y[ok]; X = (X - X.mean(0)) / X.std(0)
+        def r2(cols):
+            Z = np.column_stack([np.ones(len(y))] + [X[:, c] for c in cols])
+            b, *_ = np.linalg.lstsq(Z, y, rcond=None)
+            return 1 - (y - Z @ b).var() / y.var()
+        R2[j] = r2(range(len(names)))
+        for i in range(len(names)):
+            part[j, i] = max(R2[j] - r2([c for c in range(len(names)) if c != i]), 0)
+    return lon, lat, names, R2, part, best["local wind"]
+
+
+def fig_driver_maps(out, year=2024):
+    from matplotlib.colors import ListedColormap, BoundaryNorm
+    ext = (-124.45, -122.85, 48.12, 49.42)
+    fig, axs = plt.subplots(1, 3, figsize=(10, 3.9), gridspec_kw=dict(wspace=0.05))
+    dcol = {"local wind": S.ORANGE, "remote wind (46087)": S.PURPLE, "Fraser": S.GREEN, "spring–neap": "#d4b106"}
+    for ax in axs:
+        lib.draw_coast(ax, ext); ax.set_xticks([]); ax.set_yticks([])
+    M = {}
+    for tag in ("JFCS", "SOGCS"):
+        lon, lat, names, R2, part, lag = cell_budget(tag, year)
+        ok = np.isfinite(R2)
+        dom = np.argmax(np.nan_to_num(part), 1); mx = np.nanmax(np.nan_to_num(part), 1)
+        col = np.array([dcol[names[d]] if m >= 0.05 else "#bbbbbb" for d, m in zip(dom, mx)])
+        kw = dict(s=3.2, marker="s", linewidths=0, zorder=2)
+        axs[0].scatter(lon[ok], lat[ok], c=col[ok], **kw)
+        sc1 = axs[1].scatter(lon[ok], lat[ok], c=R2[ok], cmap="viridis", vmin=0, vmax=0.6, **kw)
+        sc2 = axs[2].scatter(lon[ok], lat[ok], c=lag[ok], cmap=ListedColormap(plt.get_cmap("plasma")(np.linspace(0, 0.9, 11))),
+                             norm=BoundaryNorm(np.arange(-0.5, 11), 11), **kw)
+        lw = names.index("local wind"); rw = names.index("remote wind (46087)")
+        M[f"dm_{tag}_cells"] = int(ok.sum())
+        M[f"dm_{tag}_R2med"] = round(float(np.nanmedian(R2)), 2)
+        M[f"dm_{tag}_local_pct"] = round(float(np.mean((dom[ok] == lw) & (mx[ok] >= 0.05)) * 100))
+        M[f"dm_{tag}_remote_pct"] = round(float(np.mean((dom[ok] == rw) & (mx[ok] >= 0.05)) * 100))
+        M[f"dm_{tag}_lagmed"] = int(np.median(lag[ok]))
+    for ax in axs:
+        label_sites(ax, ["VJOR", "VROC", "VATK", "VSPT", "VCOL", "VGPT"], fs=6.5)
+    axs[0].set_title(f"(a) Dominant subtidal driver, {year}", fontsize=9)
+    axs[1].set_title("(b) Variance explained (R²)", fontsize=9)
+    axs[2].set_title("(c) Best lag of the local wind (days)", fontsize=9)
+    from matplotlib.patches import Patch
+    axs[0].legend(handles=[Patch(color=c, label=k) for k, c in dcol.items()] + [Patch(color="#bbbbbb", label="none above 5 %")],
+                  loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=6.5, frameon=False)
+    fig.subplots_adjust(bottom=0.2)
+    for ax, sc, lab, tk in [(axs[1], sc1, "R² of daily subtidal along-channel current", None), (axs[2], sc2, "Lag (days)", range(0, 11, 2))]:
+        p = ax.get_position()
+        cax = fig.add_axes([p.x0 + 0.1 * p.width, p.y0 - 0.06, 0.8 * p.width, 0.025])
+        fig.colorbar(sc, cax=cax, orientation="horizontal", label=lab, ticks=tk)
+    S.save(fig, os.path.join(out, "fig_driver_maps.png"))
+    M["dm_year"] = year
+    return M
