@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Data for users: what is available and how it was used — Salish Sea observations</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Data for users: what ONC measures here, and how to use it — Salish Sea observations</title>
 <style>
 table.bull{border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;width:100%}table.bull td,table.bull th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}tr.hi td{background:#fde4e1}tr.lo td{background:#dfe9f7}tr.mid td{background:#fbf3dc}.status{background:#f4f4f4;border-left:4px solid #b2182b;padding:8px 12px;font-family:Helvetica,Arial,sans-serif;font-size:14px}.small{font-size:13px;color:#555}
 body{font-family:Georgia,'Times New Roman',serif;max-width:980px;margin:0 auto;padding:0 18px 60px;color:#222;line-height:1.55;font-size:16px}
@@ -19,15 +19,71 @@ figcaption{font-size:14px;color:#333;margin-top:6px}
 .card.hot{border-color:#b2182b}.card.hot b{color:#b2182b}
 table{border-collapse:collapse;font-size:14px;margin:10px 0}td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}
 .refs li{font-size:14px;margin-bottom:4px}
-</style></head><body><nav><a href="index.html" class="">Home</a><a href="bulletin.html" class="">Ocean report</a><a href="background.html" class="">Background</a><a href="drivers.html" class="">Drivers</a><a href="surface-deep.html" class="">Surface ↔ deep</a><a href="elnino.html" class="">El Niño 2026–27</a><a href="renewal.html" class="">Renewal & oxygen</a><a href="fraser.html" class="">Fraser & SoG surface</a><a href="open.html" class="">Open questions</a><a href="news.html" class="">HF radar news</a><a href="data.html" class="on">Data for users</a><a href="changes.html" class="">Change log</a></nav>
+</style></head><body><nav><a href="index.html" class="">Home</a><a href="science.html" class="">Science highlights</a><a href="bulletin.html" class="">Ocean report</a><a href="background.html" class="">Background</a><a href="drivers.html" class="">Drivers</a><a href="surface-deep.html" class="">Surface ↔ deep</a><a href="elnino.html" class="">El Niño 2026–27</a><a href="renewal.html" class="">Renewal & oxygen</a><a href="fraser.html" class="">Fraser & SoG surface</a><a href="open.html" class="">Open questions</a><a href="news.html" class="">HF radar news</a><a href="learning.html" class="">From the literature</a><a href="data.html" class="on">Data for users</a><a href="changes.html" class="">Change log</a></nav>
 <h1>Data for users</h1>
-<p>Everything on this site comes from open data. This page shows what is measured, where and since when, and how to get it.</p>
+<p>Everything on this site comes from open data, and every figure is rebuilt from it automatically. This page is for anyone who wants to use the
+records: what Ocean Networks Canada (ONC) measures in the Salish Sea and off the west coast of Vancouver Island, for how long, where the gaps are,
+and how to get the data in a few lines of code.</p>
+
+<div class="key"><b>In one line.</b> 24 ONC records in this region hold about 266 instrument-years of delivered data, most of them
+hourly, several longer than 15 years, and they span two very strong El Niños (2015–16 and 2026–27). Everything listed here is free to use under CC-BY 4.0.</div>
+
+<h2>1. Who these records are for</h2>
+<div class="cards">
+<div class="card"><b>Climate &amp; ENSO</b>Continuous deep records since 2008 that capture both the 2015–16 Blob/El Niño and the 2026–27 El Niño at the same
+instruments: a rare matched pair for comparing how two very strong events reach a coastal sea.</div>
+<div class="card"><b>Hypoxia &amp; ocean change</b>Hourly oxygen at 100–1000 m from the inland sea to the continental slope: the Strait of Georgia deep basin,
+Juan de Fuca Strait and Barkley Canyon. Trends, renewal events and low-oxygen episodes can be resolved event by event.</div>
+<div class="card"><b>Ocean modellers</b>Independent hourly validation for SalishSeaCast, LiveOcean and regional NEMO/ROMS set-ups: surface current maps,
+bottom-water properties and current profiles in the main exchange channel.</div>
+<div class="card"><b>HF-radar community</b>Three networks (16 and 25 MHz) with up to 14 years of hourly totals, next to moored profilers, for testing
+gap-filling, wave-current, plume and wind-driven-flow methods.</div>
+<div class="card"><b>Machine learning</b>Long, multi-variable, quality-controlled time series with known events (renewals, reversals, storms): benchmark
+material for forecasting, anomaly detection and gap filling.</div>
+<div class="card"><b>Ecology &amp; fisheries</b>The physical context (temperature, oxygen, outflow, Fraser plume) for salmon, herring, plankton and
+harmful-algae work in the Salish Sea and on the outer coast.</div>
+</div>
+
+<h2>2. Catalogue of records</h2>
+<p>One row per site and instrument, rebuilt from ONC's deployment records at every update. <i>Data years</i> counts days with delivered data;
+<i>share</i> is the fraction of deployed days that have data; <i>longest gap</i> is the longest deployed stretch with none (gaps under 30 days are not listed).
+A gap here means no data were delivered by ONC for that period, even though an instrument was deployed.</p>
+<table class="bull"><tr><th>Site</th><th>Instrument</th><th>Depth</th><th>Record</th><th>Data years</th><th>Share</th><th>Longest gap</th><th>Good for</th></tr>
+<tr><td><b>SCVIP</b><br><span class='small'>Strait of Georgia, Central node</span></td><td>Current profiler, 150 kHz</td><td>300 m</td><td>2008–now<br><span class='small'>ongoing, 17 deployments; days before Jan 2020 not on this site's data branch</span></td><td>6.5</td><td>93 %</td><td>181 d (Sep 2021–Feb 2022)</td><td class='small'>Deep-water renewal, hypoxia and warming of the deep Strait of Georgia; one of the longest cabled deep records on this coast.</td></tr><tr><td><b>SCVIP</b><br><span class='small'>Strait of Georgia, Central node</span></td><td>CTD (temperature, salinity, pressure)</td><td>300 m</td><td>2008–now<br><span class='small'>ongoing, 30 deployments</span></td><td>17.2</td><td>97 %</td><td>43 d (Feb 2010–Apr 2010)</td><td class='small'>Deep-water renewal, hypoxia and warming of the deep Strait of Georgia; one of the longest cabled deep records on this coast.</td></tr><tr><td><b>SCVIP</b><br><span class='small'>Strait of Georgia, Central node</span></td><td>Dissolved oxygen</td><td>300 m</td><td>2008–now<br><span class='small'>ongoing, 30 deployments</span></td><td>15.6</td><td>88 %</td><td>187 d (Aug 2012–Mar 2013)</td><td class='small'>Deep-water renewal, hypoxia and warming of the deep Strait of Georgia; one of the longest cabled deep records on this coast.</td></tr><tr><td><b>SEVIP</b><br><span class='small'>Strait of Georgia, East node</span></td><td>Current profiler, 150 kHz</td><td>169 m</td><td>2007–now<br><span class='small'>ongoing, 22 deployments; days before Jan 2020 not on this site's data branch</span></td><td>6.1</td><td>88 %</td><td>305 d (May 2023–Feb 2024)</td><td class='small'>Fraser-delta slope: renewal pulses arriving from Haro Strait, intermediate-depth oxygen.</td></tr><tr><td><b>SEVIP</b><br><span class='small'>Strait of Georgia, East node</span></td><td>CTD (temperature, salinity, pressure)</td><td>166 m</td><td>2007–now<br><span class='small'>ongoing, 31 deployments; days before Jan 2008 not on this site's data branch</span></td><td>18.0</td><td>95 %</td><td>96 d (Dec 2024–Mar 2025)</td><td class='small'>Fraser-delta slope: renewal pulses arriving from Haro Strait, intermediate-depth oxygen.</td></tr><tr><td><b>SEVIP</b><br><span class='small'>Strait of Georgia, East node</span></td><td>Dissolved oxygen</td><td>166 m</td><td>2007–now<br><span class='small'>ongoing, 31 deployments; days before Jan 2008 not on this site's data branch</span></td><td>17.2</td><td>91 %</td><td>187 d (Aug 2012–Mar 2013)</td><td class='small'>Fraser-delta slope: renewal pulses arriving from Haro Strait, intermediate-depth oxygen.</td></tr><tr><td><b>AS04</b><br><span class='small'>Juan de Fuca Strait, east (off Victoria)</span></td><td>Current profiler, 2 MHz</td><td>113 m</td><td>2013–2026<br><span class='small'>ended Oct 2026, 12 deployments</span></td><td>6.9</td><td>83 %</td><td>194 d (Oct 2019–Apr 2020)</td><td class='small'>Estuarine exchange through the eastern strait; inflow of ocean water toward the Salish Sea.</td></tr><tr><td><b>AS04</b><br><span class='small'>Juan de Fuca Strait, east (off Victoria)</span></td><td>CTD (temperature, salinity, pressure)</td><td>112 m</td><td>2013–2026<br><span class='small'>ended Oct 2026, 21 deployments</span></td><td>11.0</td><td>82 %</td><td>277 d (Sep 2021–Jun 2022)</td><td class='small'>Estuarine exchange through the eastern strait; inflow of ocean water toward the Salish Sea.</td></tr><tr><td><b>AS04</b><br><span class='small'>Juan de Fuca Strait, east (off Victoria)</span></td><td>Dissolved oxygen</td><td>112 m</td><td>2013–2026<br><span class='small'>ended Oct 2026, 21 deployments</span></td><td>11.0</td><td>82 %</td><td>277 d (Sep 2021–Jun 2022)</td><td class='small'>Estuarine exchange through the eastern strait; inflow of ocean water toward the Salish Sea.</td></tr><tr><td><b>JF2C</b><br><span class='small'>Juan de Fuca Strait, central</span></td><td>Current profiler, 2 MHz</td><td>185 m</td><td>2015–2026<br><span class='small'>ended Oct 2026, 7 deployments</span></td><td>7.0</td><td>100 %</td><td>none</td><td class='small'>Deep inflow of shelf water into the Salish Sea, the source of renewal water.</td></tr><tr><td><b>JF2C</b><br><span class='small'>Juan de Fuca Strait, central</span></td><td>CTD (temperature, salinity, pressure)</td><td>182 m</td><td>2012–2022<br><span class='small'>ended Oct 2022, 12 deployments; days before Jan 2013 not on this site's data branch</span></td><td>7.5</td><td>77 %</td><td>355 d (Sep 2014–Sep 2015)</td><td class='small'>Deep inflow of shelf water into the Salish Sea, the source of renewal water.</td></tr><tr><td><b>JF2C</b><br><span class='small'>Juan de Fuca Strait, central</span></td><td>Dissolved oxygen</td><td>182 m</td><td>2012–2022<br><span class='small'>ended Oct 2022, 12 deployments; days before Jan 2013 not on this site's data branch</span></td><td>7.5</td><td>77 %</td><td>355 d (Sep 2014–Sep 2015)</td><td class='small'>Deep inflow of shelf water into the Salish Sea, the source of renewal water.</td></tr><tr><td><b>NCBC</b><br><span class='small'>Barkley Canyon, upper slope</span></td><td>CTD (temperature, salinity, pressure)</td><td>396 m</td><td>2009–now<br><span class='small'>ongoing, 13 deployments</span></td><td>13.5</td><td>82 %</td><td>374 d (Feb 2020–Feb 2021)</td><td class='small'>Upwelling, the California Undercurrent and El Niño heave on the continental slope.</td></tr><tr><td><b>NCBC</b><br><span class='small'>Barkley Canyon, upper slope</span></td><td>Dissolved oxygen</td><td>396 m</td><td>2013–now<br><span class='small'>ongoing, 10 deployments</span></td><td>11.3</td><td>83 %</td><td>374 d (Feb 2020–Feb 2021)</td><td class='small'>Upwelling, the California Undercurrent and El Niño heave on the continental slope.</td></tr><tr><td><b>BACND</b><br><span class='small'>Barkley Canyon, node</span></td><td>CTD (temperature, salinity, pressure)</td><td>642 m</td><td>2018–now<br><span class='small'>ongoing, 4 deployments</span></td><td>8.1</td><td>95 %</td><td>133 d (Feb 2020–Jun 2020)</td><td class='small'>Oxygen-minimum-zone waters on the slope; canyon exchange.</td></tr><tr><td><b>BACND</b><br><span class='small'>Barkley Canyon, node</span></td><td>Dissolved oxygen</td><td>642 m</td><td>2018–now<br><span class='small'>ongoing, 4 deployments</span></td><td>7.9</td><td>93 %</td><td>133 d (Feb 2020–Jun 2020)</td><td class='small'>Oxygen-minimum-zone waters on the slope; canyon exchange.</td></tr><tr><td><b>BACAX</b><br><span class='small'>Barkley Canyon, axis</span></td><td>CTD (temperature, salinity, pressure)</td><td>983 m</td><td>2013–now<br><span class='small'>ongoing, 10 deployments</span></td><td>12.1</td><td>92 %</td><td>248 d (Jan 2015–Sep 2015)</td><td class='small'>Near-bottom canyon water at about 1 km depth; slow deep-ocean change.</td></tr><tr><td><b>BACAX</b><br><span class='small'>Barkley Canyon, axis</span></td><td>Dissolved oxygen</td><td>983 m</td><td>2013–now<br><span class='small'>ongoing, 10 deployments</span></td><td>11.4</td><td>86 %</td><td>407 d (Feb 2020–Mar 2021)</td><td class='small'>Near-bottom canyon water at about 1 km depth; slow deep-ocean change.</td></tr><tr><td><b>FGPD</b><br><span class='small'>Folger Passage, deep</span></td><td>CTD (temperature, salinity, pressure)</td><td>95 m</td><td>2009–now<br><span class='small'>ongoing, 15 deployments</span></td><td>15.2</td><td>88 %</td><td>168 d (Sep 2019–Mar 2020)</td><td class='small'>Inner-shelf water off Barkley Sound; shelf response to upwelling and storms.</td></tr><tr><td><b>FGPPN</b><br><span class='small'>Folger Pinnacle</span></td><td>CTD (temperature, salinity, pressure)</td><td>25 m</td><td>2012–now<br><span class='small'>ongoing, 12 deployments</span></td><td>11.0</td><td>89 %</td><td>122 d (Dec 2023–Apr 2024)</td><td class='small'>Near-surface shelf temperature; marine heatwaves on the outer coast.</td></tr><tr><td><b>IONA</b><br><span class='small'>Iona (Fraser delta)</span></td><td>Wind</td><td>mast</td><td>2013–now<br><span class='small'>ongoing, 2 deployments</span></td><td>13.8</td><td>99 %</td><td>none</td><td class='small'>Local wind over the southern Strait of Georgia.</td></tr><tr><td><b>SOGCS</b><br><span class='small'>HF radar, Strait of Georgia (25 MHz)</span></td><td>Surface current maps</td><td>surface (≈1 m)</td><td>2012–now</td><td>14.4</td><td>100 % of months</td><td>see coverage figure</td><td class='small'>Hourly surface currents over the Fraser plume and central strait.</td></tr><tr><td><b>JFCS</b><br><span class='small'>HF radar, Juan de Fuca Strait (16 MHz)</span></td><td>Surface current maps</td><td>surface (≈1 m)</td><td>2020–now</td><td>6.8</td><td>100 % of months</td><td>see coverage figure</td><td class='small'>Hourly surface outflow of the Salish Sea estuary.</td></tr><tr><td><b>PRCS</b><br><span class='small'>HF radar, Prince Rupert (25 MHz)</span></td><td>Surface current maps</td><td>surface (≈1 m)</td><td>2017–now</td><td>9.3</td><td>96 % of months</td><td>see coverage figure</td><td class='small'>Hourly surface currents in Chatham Sound and the Skeena plume.</td></tr></table>
+<p class="small">Not yet included here: ONC hydrophones, cameras, BC Ferries FerryBox, community observatories and other instruments at these nodes
+(for example turbidity and fluorometers). They are available from ONC Oceans 3.0.</p>
+
+<h2>3. Get the data in three lines</h2>
+<p><b>Ready-made files (no account needed).</b> The files used on this site sit on the <code>data</code> branch of this repository and can be read
+straight from the web, for example the 2026 Strait of Georgia deep CTD record:</p>
+<pre style="background:#f6f8fb;padding:10px;font-size:13px;overflow-x:auto">import pandas as pd
+url = "https://raw.githubusercontent.com/mmwangONC/barkley-el-nino/data/scalar/SCVIP_CTD/2026.csv.gz"
+ctd = pd.read_csv(url, index_col=0, parse_dates=True)   # hourly, UTC, columns 'sensor[unit]'</pre>
+<p>The full list of files, variables and formats is in <code>DATA_CATALOG.md</code> on the <code>data</code> branch.</p>
+<p><b>Full archive.</b> Every ONC record, at full resolution and with ONC's quality flags, is available through
+<a href="https://data.oceannetworks.ca">Oceans 3.0</a> (free account and API token), either interactively or through the
+Oceans 3.0 API (documented on the Oceans 3.0 site):</p>
+<pre style="background:#f6f8fb;padding:10px;font-size:13px;overflow-x:auto">import requests
+r = requests.get("https://data.oceannetworks.ca/api/scalardata/location", params=dict(
+    locationCode="SCVIP", deviceCategoryCode="CTD", dateFrom="2026-12-01T00:00:00.000Z",
+    dateTo="2026-12-02T00:00:00.000Z", token="YOUR_TOKEN"))</pre>
+
+<h2>4. How to cite and whom to ask</h2>
+<ul>
+<li>ONC data: © Ocean Networks Canada, licensed CC-BY 4.0. Cite the dataset DOI shown for each instrument in Oceans 3.0 Data Search, and
+acknowledge Ocean Networks Canada.</li>
+<li>Other sources on this site (NOAA, ECCC, DFO, C-PROOF) keep their own terms; see the table in section 5.</li>
+<li>Questions, ideas or a planned study using these records: open an issue on this repository on GitHub, or contact the ONC HF-radar and
+physical-oceanography team through <a href="https://www.oceannetworks.ca">oceannetworks.ca</a>. We are glad to help new users get started.</li>
+</ul>
+
+<h2>5. Maps and coverage</h2>
 <figure><img src="fig/fig_inventory_map.png" alt="Inventory map"><figcaption><b>Figure 7.1.</b> Ocean Networks Canada HF-radar coverage (cells with more than
 30 % hourly data return in 2025), ONC cabled and moored sites (red), and the public stations used here (gold). Coastline: GSHHS full resolution.</figcaption></figure>
 <figure><img src="fig/fig_coverage.png" alt="Coverage"><figcaption><b>Figure 7.2.</b> Months with data in the archive harvested for this site, rebuilt each week.
 Gaps are real gaps in the delivered data, not in the instruments' deployment records.</figcaption></figure>
 
-<h2>Where the data come from</h2>
+<h2>6. Where the data on this site come from</h2>
 <p>Every series on this site is harvested by a GitHub Actions workflow (<code>fetch_onc_data.py</code>, weekly) into the <code>data</code> branch of this
 repository. The full list of files and variables is in <code>DATA_CATALOG.md</code> on that branch.</p>
 <table>
@@ -43,10 +99,10 @@ AS04, JF2C, Barkley, Folger, NCBC; ADCP profiles AS04/JF2C (Nortek 2 MHz) and SC
 <tr><td>C-PROOF</td><td>Line P glider sections (gridded)</td><td>since 2023</td></tr>
 </table>
 
-<h2>Latest data used in this build</h2>
+<h2>7. Latest data used in this build</h2>
 <table><tr><th>Series</th><th>Latest</th></tr><tr><td>HF radar, Juan de Fuca (JFCS)</td><td>2026-12-17</td></tr><tr><td>HF radar, Strait of Georgia (SOGCS)</td><td>2026-12-17</td></tr><tr><td>SCVIP ctd (temperature)</td><td>2026-12-18</td></tr><tr><td>SEVIP ctd (temperature)</td><td>2026-12-18</td></tr><tr><td>SCVIP oxysensor (oxygen_corrected)</td><td>2026-12-18</td></tr><tr><td>SEVIP oxysensor (oxygen_corrected)</td><td>2026-09-19</td></tr><tr><td>AS04 ctd (temperature)</td><td>2026-10-21</td></tr><tr><td>JF2C ctd (temperature)</td><td>2022-10-20</td></tr><tr><td>AS04 adcp2mhz (temperature)</td><td>2026-10-21</td></tr><tr><td>JF2C adcp2mhz (temperature)</td><td>2026-10-21</td></tr><tr><td>AS04 ADCP profiles (monthly files)</td><td>2013-02 … 2026-10 (87 months)</td></tr><tr><td>JF2C ADCP profiles (monthly files)</td><td>2015-09 … 2026-10 (86 months)</td></tr><tr><td>SCVIP ADCP profiles (monthly files)</td><td>2020-01 … 2026-12 (78 months)</td></tr><tr><td>SEVIP ADCP profiles (monthly files)</td><td>2020-01 … 2026-12 (74 months)</td></tr><tr><td>Fraser River at Hope</td><td>2026-12-18</td></tr><tr><td>Neah Bay sea level</td><td>2026-12-18</td></tr><tr><td>NDBC 46087 wind</td><td>2026-12-18</td></tr></table>
 
-<h2>Common methods</h2>
+<h2>8. Common methods</h2>
 <ul>
 <li><b>Subtidal filter:</b> Godin 24-24-25 h running means on hourly data (gaps ≤ 6 h interpolated), then daily means (≥ 75 % of hours).</li>
 <li><b>Radar indices:</b> hourly box means of u, v over valid cells (Juan de Fuca box ≥ 10 cells; plume box ≥ 20 cells), rotated to 288.4°T (Juan de Fuca,
@@ -61,10 +117,10 @@ smoothed with 7- or 15-day running means.</li>
 fortnightly cycle.</li>
 </ul>
 
-<h2>Code</h2>
+<h2>9. Code</h2>
 <p>Figures and numbers: <code>salish/</code> in this repository (<code>lib.py</code> loaders and methods; one module per page; <code>build_site.py</code>). Workflow:
 <code>.github/workflows/salish_site.yml</code>, which runs after each data harvest.</p>
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data each week; the interpretation was written by hand on the date shown on each page.
-Built 2026-12-18 20:26 UTC.</p></body></html>
+Built 2026-12-18 21:22 UTC.</p></body></html>
