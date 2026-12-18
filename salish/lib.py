@@ -242,3 +242,30 @@ def sandheads_wind():
     dirf = dirf.where((X["wdir_10deg"] > 0) & (X["wdir_10deg"] <= 36))
     spd = spd.where(spd < 60)
     return pd.DataFrame({"WSPD": spd, "WDIR": dirf}).resample("h").mean()
+
+
+_SITE_XY = {}
+
+
+def site_xy(code, snap_km=1.5):
+    """Plotting position of a radar site. GSHHS predates some port works (the Roberts Bank terminal
+    expansion beside VCOL), so a site that falls in GSHHS water within `snap_km` of the shoreline is
+    drawn on the nearest shoreline vertex. The true coordinates stay in SITES."""
+    if code in _SITE_XY:
+        return _SITE_XY[code]
+    from matplotlib.path import Path
+    x, y, _ = SITES[code]
+    z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "coast_salish.npz"))
+    i, best, inside = 0, (np.inf, x, y), False
+    kx = 111.32 * np.cos(np.radians(y))
+    for t, n in zip(z["types"], z["lens"]):
+        lo, la = z["lon"][i:i + n], z["lat"][i:i + n]; i += n
+        if abs(lo.mean() - x) > 1 or abs(la.mean() - y) > 1:
+            continue
+        if t % 2 == 1 and Path(np.c_[lo, la]).contains_point((x, y)):
+            inside = True
+        d = np.hypot((lo - x) * kx, (la - y) * 111.32); j = int(np.argmin(d))
+        if d[j] < best[0]:
+            best = (d[j], lo[j], la[j])
+    _SITE_XY[code] = (x, y) if inside or best[0] > snap_km else (best[1], best[2])
+    return _SITE_XY[code]

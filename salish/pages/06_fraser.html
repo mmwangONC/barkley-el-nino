@@ -43,12 +43,23 @@ consistent with the weak and unstable freshet–current relation found here.</p>
 
 <h2>3. Recurring surface states</h2>
 <p>The spatial modes of the surface current (EOFs) are on the <a href="drivers.html">Drivers</a> page, recomputed with a full-resolution coastline.</p>
-<figure><img src="static/v4_fig09_som.png" alt="SOM"><figcaption><b>Figure 6.3</b> <span class="static">STATIC — V4 report Fig. 9 (2024).</span>
-Six recurring daily surface-current states from a 2×3 self-organizing map, ordered by mean speed (5.4 to 18.3 cm/s).</figcaption></figure>
-<figure><img src="static/v4_fig10_som_2026.png" alt="SOM 2026"><figcaption><b>Figure 6.4</b> <span class="static">STATIC — V4 report Fig. 10.</span>
-Daily state sequence for 2026 (to early November). The autumn-2026 state mix was close to 2024 (mean rank 2.97 vs 3.18). The SOM does not indicate an unusually
-strong autumn 2026, and neither does the direct record in Fig. 6.2. The statements in V4 Figs 11 and 19 that the SOM put autumn 2026 in stronger states should be
-disregarded.</figcaption></figure>
+<figure><img src="fig/fig_som.png" alt="Six recurring daily surface-current states of the Strait of Georgia">
+<figcaption><b>Figure 6.3.</b> Six recurring daily surface-current states of the central Strait of Georgia from a 2×3 self-organizing map (SOM), trained on
+{{som_days}} days of {{som_year}} (daily Godin-filtered HF-radar currents at the {{som_cells}} grid cells observed on more than 70 % of hours; days with at least
+85 % of cells; remaining gaps filled with the cell mean). States are numbered from the weakest to the strongest mean speed ({{som_spd_min}} to
+{{som_spd_max}} cm/s); their shares of {{som_year}} days are {{som_freq}} %. Arrows show direction on a 2 km lattice; colour is speed. Triangles mark the four ONC
+radar sites (VATK Point Atkinson, VSPT Iona Spit, VCOL Westshore Terminal, VGPT Georgina Point). Shoreline: GSHHS full resolution (Wessel &amp; Smith 1996). GSHHS
+predates the Roberts Bank terminal expansion, so VCOL is drawn on the nearest GSHHS shoreline, 0.8 km east of its true position.</figcaption></figure>
+<figure><img src="fig/fig_som_recent.png" alt="Daily SOM state in 2026">
+<figcaption><b>Figure 6.4.</b> (a) Daily state in {{som_recent}}, classified on the {{som_year}} map using the cells observed each day (days with at least 80 % of
+cells; {{som_recent_days}} days, last {{som_recent_last}}). (b) Monthly mean state rank, {{som_recent}} against {{som_year}}; months with fewer than 10 classified
+days are left out.</figcaption></figure>
+<h3>Results</h3>
+<p>In September–November the mean speed of the assigned states was {{som_son_spd_recent}} cm/s in {{som_recent}} ({{som_son_n_recent}} days) and
+{{som_son_spd_train}} cm/s in {{som_year}} ({{som_son_n_train}} days); the mean state rank was {{som_son_recent}} and {{som_son_train}}. Autumn {{som_recent}} therefore
+spent slightly more time in the stronger states, but the difference is less than 1 cm/s and of the same size as the year-to-year spread of the box-mean current in
+Fig. 6.2. The SOM is recomputed here and replaces V4 Figs 9–10; its state shares and speeds differ from V4 because the training days and the gap treatment differ.
+The V4 statement that the SOM put autumn 2026 in clearly stronger states is not supported.</p>
 
 <h2>References</h2>
 <ul class="refs">

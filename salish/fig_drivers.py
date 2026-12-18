@@ -71,7 +71,7 @@ def fig_eof(out, year=2024):
             q = ax.quiver(lon, lat, a / np.hypot(a, b), b / np.hypot(a, b), amp, cmap="viridis", clim=(0, 1),
                           scale=60 if tag == "SOGCS" else 55, width=0.0032, headwidth=3.5, zorder=2)
             for s in SITES[tag]:
-                x, y, nm = lib.SITES[s]
+                x, y = lib.site_xy(s)
                 ax.plot(x, y, "^", color=S.RED, mec="k", mew=0.5, ms=6, zorder=5)
                 ax.annotate(s, (x, y), xytext=(3, 3), textcoords="offset points", fontsize=6.5, color=S.RED, zorder=5)
             ax.set_xticks([]); ax.set_yticks([])
@@ -257,6 +257,10 @@ def build(out):
     except Exception as e:
         print(f"drivers fig_eof: {type(e).__name__}: {e}")
     try:
+        M.update(fig_som(out))
+    except Exception as e:
+        print(f"drivers fig_som: {type(e).__name__}: {e}")
+    try:
         S_uv = series_uv()
         moor = [S_uv[k].dropna().index.min() for k in S_uv if "AS04" in k or "JF2C" in k]
         t0 = max(moor + [pd.Timestamp("2025-11-01")]) if moor else pd.Timestamp(f"{YEAR}-01-01")
@@ -267,3 +271,132 @@ def build(out):
         import traceback; traceback.print_exc()
         print(f"drivers spectra/budget: {type(e).__name__}: {e}")
     return M
+
+
+# ------------------------------------------------------------------ self-organizing map of SoG surface states
+SOM_SITES = ["VATK", "VSPT", "VCOL", "VGPT"]
+
+
+def radar_daily(tag, years, cov_year, cov=0.7):
+    """Daily subtidal u, v for `years` on the cells with > cov hourly coverage in `cov_year`."""
+    fs = sorted(f for y in years for f in glob.glob(os.path.join(lib.DATA, "radar", tag, f"{y}-*.npz")))
+    keys = {}
+    for f in fs:
+        z = np.load(f)
+        for k in zip(np.round(z["lon"], 4), np.round(z["lat"], 4)):
+            keys.setdefault(k, len(keys))
+    n = len(keys); U, V, T = [], [], []
+    for f in fs:
+        z = np.load(f)
+        idx = np.array([keys[k] for k in zip(np.round(z["lon"], 4), np.round(z["lat"], 4))])
+        u = np.full((len(z["times"]), n), np.nan, dtype=np.float32); v = u.copy()
+        u[:, idx] = z["u"]; v[:, idx] = z["v"]
+        U.append(u); V.append(v); T.append(pd.to_datetime(z["times"]))
+    t = pd.DatetimeIndex(np.concatenate(T))
+    U = pd.DataFrame(np.vstack(U), index=t).sort_index(); V = pd.DataFrame(np.vstack(V), index=t).sort_index()
+    U = U[~U.index.duplicated()].resample("h").mean(); V = V[~V.index.duplicated()].resample("h").mean()
+    keep = (U.loc[str(cov_year)].notna().mean() > cov).values
+    U, V = U.loc[:, keep], V.loc[:, keep]
+    lon = np.array([k[0] for k in keys])[keep]; lat = np.array([k[1] for k in keys])[keep]
+    def sub(X):
+        X = X.interpolate(limit=6, limit_area="inside")
+        return X.rolling(24, center=True).mean().rolling(24, center=True).mean().rolling(25, center=True).mean().resample("D").mean()
+    return sub(U), sub(V), lon, lat
+
+
+def train_som(X, rows=2, cols=3, iters=60, seed=0):
+    """Batch SOM on complete daily fields X (days x 2n), linear initialisation on the first two PCs."""
+    g = np.array([(r, c) for r in range(rows) for c in range(cols)], float)
+    mu = X.mean(0); u_, s, vt = np.linalg.svd(X - mu, full_matrices=False)
+    sc = s[:2] / np.sqrt(len(X))
+    W = mu + ((g[:, 0:1] - (rows - 1) / 2) / max(rows - 1, 1) * 2 * sc[1] * vt[1]
+              + (g[:, 1:2] - (cols - 1) / 2) / max(cols - 1, 1) * 2 * sc[0] * vt[0])
+    d2g = ((g[:, None, :] - g[None, :, :]) ** 2).sum(-1)
+    for i in range(iters):
+        sig = 1.5 * (0.4 / 1.5) ** (i / (iters - 1))
+        bmu = np.argmin(((X[:, None, :] - W[None]) ** 2).sum(-1), axis=1)
+        h = np.exp(-d2g[bmu] / (2 * sig ** 2))                    # days x nodes
+        W = (h.T @ X) / h.sum(0)[:, None]
+    return W
+
+
+def som_classify(W, U, V, min_frac=0.8):
+    """Best-matching node for each day, using the cells observed that day (needs >= min_frac of them)."""
+    X = np.hstack([U.values, V.values]); ok = np.isfinite(X)
+    good = ok.mean(1) >= min_frac
+    out = pd.Series(np.nan, index=U.index)
+    for i in np.where(good)[0]:
+        m = ok[i]
+        out.iloc[i] = np.argmin(((X[i, m] - W[:, m]) ** 2).mean(1))
+    return out
+
+
+def fig_som(out, year=2024, recent=None):
+    recent = recent or pd.Timestamp.now().year
+    U, V, lon, lat = radar_daily("SOGCS", sorted({year, recent}), year)
+    Uy, Vy = U.loc[str(year)], V.loc[str(year)]
+    X = np.hstack([Uy.values, Vy.values]); good = np.isfinite(X).mean(1) >= 0.85
+    Xg = X[good]; Xg = np.where(np.isfinite(Xg), Xg, np.nanmean(Xg, axis=0))   # few gaps: fill with the cell mean
+    W = train_som(Xg)
+    n = U.shape[1]
+    spd = np.hypot(W[:, :n], W[:, n:]).mean(1)
+    order = np.argsort(spd)                                     # state 1 = weakest
+    W, spd = W[order], spd[order]
+    cls_y = som_classify(W, Uy, Vy)
+    cls_r = som_classify(W, U.loc[str(recent)], V.loc[str(recent)])
+    freq = cls_y.value_counts(normalize=True).reindex(range(6), fill_value=0)
+
+    fig, axs = plt.subplots(2, 3, figsize=(7.2, 6.6), gridspec_kw=dict(hspace=0.22, wspace=0.05))
+    ext = EXT["SOGCS"]
+    # draw every second grid cell in each direction so that the arrows can be read
+    # (radar cells are 1 km apart): keep one cell per 2 km x 2 km square
+    bx = np.floor((lon - lon.min()) * 111.32 * np.cos(np.radians(lat.mean())) / 2.0).astype(int)
+    by = np.floor((lat - lat.min()) * 111.32 / 2.0).astype(int)
+    _, first = np.unique(bx * 10000 + by, return_index=True)
+    thin = np.zeros(len(lon), bool); thin[first] = True
+    for k, ax in enumerate(axs.flat):
+        a, b = W[k, :n], W[k, n:]; s = np.hypot(a, b)
+        lib.draw_coast(ax, ext)
+        q = ax.quiver(lon[thin], lat[thin], (a / s)[thin], (b / s)[thin], s[thin], cmap="viridis", clim=(0, 30),
+                      scale=38, width=0.005, headwidth=3.5, zorder=2)
+        for st in SOM_SITES:
+            x, y = lib.site_xy(st)
+            ax.plot(x, y, "^", color=S.RED, mec="k", mew=0.5, ms=5.5, zorder=5)
+            ax.annotate(st, (x, y), xytext=(3, 2), textcoords="offset points", fontsize=7, color="k", zorder=6,
+                        bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(f"State {k + 1}: {freq[k] * 100:.0f} % of days\nmean speed {spd[k]:.1f} cm/s", fontsize=8)
+    fig.subplots_adjust(bottom=0.13)
+    cax = fig.add_axes([0.25, 0.07, 0.5, 0.015])
+    cb = fig.colorbar(q, cax=cax, orientation="horizontal"); cb.set_label("Current speed (cm/s); arrows show direction")
+    S.save(fig, os.path.join(out, "fig_som.png"))
+
+    # 2026 sequence and state mix compared with the training year
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.2, 4.6), gridspec_kw=dict(hspace=0.45, height_ratios=[1, 1]))
+    c = cls_r.dropna() + 1
+    a1.scatter(c.index, c.values, s=6, c=c.values, cmap="viridis", vmin=1, vmax=6)
+    a1.set_yticks(range(1, 7)); a1.set_ylabel("State (1 weak … 6 strong)")
+    a1.set_title(f"Daily surface state, {recent} (classified on the {year} map)")
+    import matplotlib.dates as mdates
+    a1.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    my = (cls_y + 1).groupby(cls_y.index.month).mean(); mr = (cls_r + 1).groupby(cls_r.index.month).mean()
+    nr = cls_r.groupby(cls_r.index.month).count()
+    mr = mr.where(nr >= 10).reindex(range(1, 13))
+    a2.plot(my.index, my.values, "o-", color=S.GREY, label=f"{year} (training year)")
+    a2.plot(mr.index, mr.values, "o-", color=S.BLUE, label=f"{recent}")
+    a2.set_xticks(range(1, 13)); a2.set_xticklabels(list("JFMAMJJASOND")); a2.set_ylim(1, 6)
+    a2.set_ylabel("Mean state rank"); a2.set_title("Monthly mean state rank (months with ≥ 10 classified days)")
+    a2.legend(loc="upper left", ncol=2)
+    S.save(fig, os.path.join(out, "fig_som_recent.png"))
+
+    son = lambda s: (s[s.index.month.isin([9, 10, 11])] + 1).mean()
+    sspd = lambda s: float(np.nanmean(spd[s[s.index.month.isin([9, 10, 11])].dropna().astype(int).values]))
+    last = cls_r.dropna().index.max()
+    return dict(som_year=year, som_recent=recent, som_cells=int(n), som_days=int(good.sum()),
+                som_spd_min=round(float(spd[0]), 1), som_spd_max=round(float(spd[-1]), 1),
+                som_son_train=round(float(son(cls_y)), 2), som_son_recent=round(float(son(cls_r)), 2),
+                som_son_spd_train=round(sspd(cls_y), 1), som_son_spd_recent=round(sspd(cls_r), 1),
+                som_son_n_train=int(cls_y[cls_y.index.month.isin([9, 10, 11])].notna().sum()),
+                som_son_n_recent=int(cls_r[cls_r.index.month.isin([9, 10, 11])].notna().sum()),
+                som_freq=", ".join(f"{f * 100:.0f}" for f in freq),
+                som_recent_days=int(cls_r.notna().sum()), som_recent_last=f"{last:%d %b %Y}" if pd.notna(last) else "n/a")

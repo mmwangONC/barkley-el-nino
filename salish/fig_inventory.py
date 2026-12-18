@@ -42,7 +42,7 @@ def fig_map(out, year=2025):
         ax.plot(x, y, "D", color="#ffd92f", mec="k", mew=0.5, ms=5, zorder=6)
         ax.annotate(nm, (x, y), xytext=(6, -10) if k != "SANDH" else (8, -2), textcoords="offset points", fontsize=6.3, color="#555", zorder=7)
     for k in ("VJOR", "VROC", "VATK", "VSPT", "VCOL", "VGPT"):
-        x, y, nm = lib.SITES[k]
+        x, y = lib.site_xy(k)
         ax.plot(x, y, "^", color="k", ms=5, zorder=6)
     ax.plot([], [], "o", color=S.RED, mec="k", label="ONC cabled / moored sites"); ax.plot([], [], "^", color="k", label="ONC radar sites")
     ax.plot([], [], "D", color="#ffd92f", mec="k", label="public stations (NOAA, ECCC, DFO)")
