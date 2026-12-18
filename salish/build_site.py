@@ -15,12 +15,13 @@ ROOT = os.path.dirname(HERE)
 OUT = os.environ.get("SALISH_OUT", os.path.join(ROOT, "docs", "salish"))
 FIG = os.path.join(OUT, "fig")
 
-NAV = [("index.html", "Home"), ("background.html", "Background"), ("drivers.html", "Drivers"),
+NAV = [("index.html", "Home"), ("bulletin.html", "Bulletin"), ("background.html", "Background"), ("drivers.html", "Drivers"),
        ("surface-deep.html", "Surface ↔ deep"), ("elnino.html", "El Niño 2026–27"),
        ("renewal.html", "Renewal & oxygen"), ("fraser.html", "Fraser & SoG surface"),
        ("open.html", "Open questions"), ("data.html", "Data for users"), ("changes.html", "Change log")]
 
 CSS = """
+table.bull{border-collapse:collapse;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;width:100%}table.bull td,table.bull th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}tr.hi td{background:#fde4e1}tr.lo td{background:#dfe9f7}tr.mid td{background:#fbf3dc}.status{background:#f4f4f4;border-left:4px solid #b2182b;padding:8px 12px;font-family:Helvetica,Arial,sans-serif;font-size:14px}.small{font-size:13px;color:#555}
 body{font-family:Georgia,'Times New Roman',serif;max-width:980px;margin:0 auto;padding:0 18px 60px;color:#222;line-height:1.55;font-size:16px}
 nav{font-family:Helvetica,Arial,sans-serif;font-size:13px;border-bottom:1px solid #ccc;padding:10px 0;margin-bottom:18px;position:sticky;top:0;background:#fff;z-index:2}
 nav a{margin-right:14px;color:#2166ac;text-decoration:none}nav a.on{color:#000;font-weight:bold}
@@ -61,9 +62,9 @@ def fill(text, M):
 def run_figures():
     style.apply()
     os.makedirs(FIG, exist_ok=True)
-    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory
+    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_bulletin
     M = {}
-    for mod in (fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory):
+    for mod in (fig_bulletin, fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory):
         try:
             M.update(mod.build(FIG))
         except Exception as e:
