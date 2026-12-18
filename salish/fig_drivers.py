@@ -358,7 +358,7 @@ def fig_som(out, year=2024, recent=None):
         a, b = W[k, :n], W[k, n:]; s = np.hypot(a, b)
         lib.draw_coast(ax, ext)
         q = ax.quiver(lon[thin], lat[thin], (a / s)[thin], (b / s)[thin], s[thin], cmap="viridis", clim=(0, 30),
-                      scale=38, width=0.005, headwidth=3.5, zorder=2)
+                      scale=24, width=0.0045, headwidth=3.5, headlength=4, zorder=2)
         for st in SOM_SITES:
             x, y = lib.site_xy(st)
             ax.plot(x, y, "^", color=S.RED, mec="k", mew=0.5, ms=5.5, zorder=5)
