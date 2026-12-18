@@ -245,6 +245,21 @@
  "eof_SOGCS_cells": 951,
  "eof_SOGCS_days": 300,
  "eof_year": 2024,
+ "som_year": 2024,
+ "som_recent": 2026,
+ "som_cells": 951,
+ "som_days": 281,
+ "som_spd_min": 12.2,
+ "som_spd_max": 21.8,
+ "som_son_train": 3.48,
+ "som_son_recent": 3.91,
+ "som_son_spd_train": 14.8,
+ "som_son_spd_recent": 15.7,
+ "som_son_n_train": 86,
+ "som_son_n_recent": 89,
+ "som_freq": "15, 16, 14, 18, 20, 18",
+ "som_recent_days": 234,
+ "som_recent_last": "16 Dec 2026",
  "spec_start": "01 Nov 2025",
  "nh_JdF_surface": 9374,
  "nh_JdF_~98": 8486,
@@ -308,5 +323,5 @@
  "bud_scvip_bot_R2": 0.13,
  "bud_scvip_bot_period": "Jan 2020\u2013Dec 2026",
  "cov_nseries": 31,
- "built": "2026-12-18 16:27 UTC"
+ "built": "2026-12-18 16:41 UTC"
 }
