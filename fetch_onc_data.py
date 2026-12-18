@@ -46,6 +46,10 @@ SCALAR = [                      # (loc, device category, resample seconds, first
     ("SCVIP", "CTD", 3600, 2008), ("SCVIP", "OXYSENSOR", 3600, 2008),
     ("SEVIP", "CTD", 3600, 2008), ("SEVIP", "OXYSENSOR", 3600, 2008),
     ("AS04",  "ADCP2MHZ", 86400, 2013), ("JF2C", "ADCP2MHZ", 86400, 2013),   # instrument temperature history
+    # Juan de Fuca mooring CTD + O2 (AS04 2025-26 deployment ingested Dec 2026; JF2C pending ingestion).
+    # Hourly; earlier deployments are picked up too if ONC holds them. Empty years are simply skipped.
+    ("AS04",  "CTD", 3600, 2013), ("AS04", "OXYSENSOR", 3600, 2013),
+    ("JF2C",  "CTD", 3600, 2013), ("JF2C", "OXYSENSOR", 3600, 2013),
     ("FGPPN", "CTD", 86400, 2012), ("FGPD", "CTD", 86400, 2009),
     ("NCBC",  "CTD", 86400, 2009), ("NCBC", "OXYSENSOR", 86400, 2009),
     ("BACND", "CTD", 86400, 2009), ("BACND", "OXYSENSOR", 86400, 2009),
@@ -214,8 +218,9 @@ def do_radar(D, M):
             else:
                 n = 0
             closed = month_bounds(m)[1] <= NOW - pd.Timedelta(days=3)   # allow late-arriving files
-            if closed and bad == 0:
-                st["complete"].append(m)
+            tries = st.setdefault("tries", {}); tries[m] = tries.get(m, 0) + 1
+            if closed and (bad == 0 or tries[m] >= 3):   # stop retrying files that never parse
+                st["complete"].append(m); tries.pop(m, None)
             log(f"radar {tag} {m}: listed {len(files)}, new {len(recs)}, failed {bad}, total hours {n}"
                 + (" (complete)" if m in st["complete"] else ""))
 
@@ -393,7 +398,9 @@ def do_scalar(D, M):
                 if old is not None:
                     X = pd.concat([old[old.index < X.index.min()], X]).sort_index()
                 X.to_csv(path, compression="gzip", float_format="%.5g")
-            if yr < NOW.year:
+            # a past year is final once it has data; recent empty years are retried
+            # (ONC ingests recovered moorings months later, e.g. AS04/JF2C)
+            if yr < NOW.year and (X is not None or yr < NOW.year - 2):
                 st["complete"].append(str(yr))
             log(f"scalar {key} {yr}: {0 if X is None else len(X)} rows")
 
