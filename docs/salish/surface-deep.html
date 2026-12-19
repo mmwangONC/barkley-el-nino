@@ -24,8 +24,8 @@ table{border-collapse:collapse;font-size:14px;margin:10px 0}td,th{border:1px sol
 <p class="meta">Interpretation reviewed 18 Dec 2026. Profiler record used here: 01 Nov 2025 – 19 Oct 2026 (353 days, the full 2025–26 deployment).</p>
 
 <div class="key"><b>Summary.</b> In 2025–26, for the first time, the HF radar (surface) and two near-bottom profilers measured the Juan de Fuca exchange
-through a full year. AS04 sits in the eastern strait off Victoria (bins 105–115 m, water depth ~113 m). JF2C sits in the western strait near the mouth
-(bins 175–185 m, water depth ~182 m). The radar box lies between them. The surface flows seaward (9.2 cm/s on average). The near-bottom
+through a full year. AS04 sits in the eastern strait off Victoria (bins at 94–103 m in this deployment). JF2C sits in the western strait near the mouth
+(bins at 170–179 m). The radar box lies between them. The surface flows seaward (9.2 cm/s on average). The near-bottom
 flow at JF2C is landward (mean -4.2 cm/s; landward on 82 % of days): this is the deep inflow. At the shallower eastern site, AS04, the near-bottom flow
 is seaward on average (3.6 cm/s). Outer-coast downwelling winds weaken the surface outflow and the deep inflow together, 2–3 days later.
 At ~175 m the deep inflow may vary weakly with the spring–neap cycle (r = 0.28, p = 0.06: marginal, one year of data); at the surface it does not.</div>
@@ -38,8 +38,8 @@ mean depth of its bins. The three levels are at different places (the radar box,
 not joined into a profile. (c) Percentage of days with landward flow. (d) Same-day
 surface against JF2C velocity.</figcaption></figure>
 <h3>Methods</h3>
-<p>Both profilers are upward-looking Nortek Aquadopp 2 MHz units with 20 cells of 0.5 m (median pressure 115.7 dbar at AS04, about 9 m above the bottom;
-187.3 dbar at JF2C, close to the bottom). Bin depths are the pressure-sensor depth minus each cell's range. ONC's <i>binmap_depth</i> in these files is the nominal
+<p>Both profilers are upward-looking Nortek Aquadopp 2 MHz units with 20 cells of 0.5 m (median pressure in the 2025–26 deployment 104.7 dbar at AS04 and
+181.4 dbar at JF2C). Bin depths are the pressure-sensor depth minus each cell's range. ONC's <i>binmap_depth</i> in these files is the nominal
 site depth minus range and would place the bins 7–12 m too deep. Velocities (ONC NTS product, 30-min ensembles) are rotated to 288.4°T, averaged to hours,
 Godin low-passed and averaged to days. In the files first downloaded, the slightly different depth axis of each month had been merged into one exploded axis. The
 harvester now stores the cells on a fixed bin index and has repaired the old files.</p>
@@ -52,9 +52,23 @@ the surface and JF2C flows are anti-correlated (r = -0.35).</p>
 <p>The surface and JF2C results show the classical two-layer estuarine exchange: brackish outflow over saline inflow
 (<a href="https://doi.org/10.1029/2006jc003925">Thomson et al. 2007</a>†; <a href="https://doi.org/10.3137/ao.440101">Masson 2006</a>†). Thomson et al. (2007)
 place the estuarine-state outflow above about 60 ± 15 m in the central strait. The seaward near-bottom flow at AS04 is therefore unlikely to be the outflow
-layer reaching the bottom. At the eastern end of the strait, near the Victoria sill and Race Rocks, the topography steers the deep inflow. AS04, in ~113 m of water,
-may lie outside the main inflow channel, and tidal flow around headlands can produce local residual currents. This is a hypothesis to test, not a result. We do not
+layer reaching the bottom. At the eastern end of the strait, near the Victoria sill and Race Rocks, the topography steers the deep inflow. AS04
+may lie outside the main inflow channel, and tidal flow around headlands can produce local residual currents. In 2025–26 the instrument also sat about 10 m shallower than in earlier years (see below). These are hypotheses to test, not results. We do not
 interpolate an "interface depth" between the two sites; that needs mid-water measurements at one location.</p>
+
+<h3>Is 2025–26 typical? Earlier deployments</h3>
+<p>Both moorings have been occupied for years: AS04 since 2012 and JF2C since 2015, with gaps. Figure 3.1b compares each deployment
+year (November–October, at least 150 days) with 2025–26.</p>
+<figure><img src="fig/fig_twolayer_years.png" alt="Deployment-year means"><figcaption><b>Figure 3.1b.</b> Mean daily subtidal along-channel flow (288.4°T,
+positive seaward) for each deployment year at the surface (HF-radar box, from 2019) and in the 20 bins of the near-bottom profilers at AS04 and JF2C;
+red: 2025–26. Grey numbers: median pressure of the instrument in that year (dbar), a measure of how deep it sat.</figcaption></figure>
+<p><b>JF2C.</b> The near-bottom flow at the western site was landward in every one of the 7 earlier years (means -7.5 to -2.3 cm/s; landward on
+71 to 86 % of days in the recent years). 2025–26 (-4.2 cm/s) is typical: the deep inflow is a permanent feature here, not a feature of one
+year. <b>Surface.</b> The radar-box outflow ranged from 8.2 to 19.6 cm/s over 6 earlier years; 2025–26 (9.4 cm/s) is on the weak
+side, like 2022–25. <b>AS04.</b> The eastern site is different. Its earlier deployment-year means range from -11.0 to 1.8 cm/s, landward in
+4 of 8 years, and 2025–26 (3.6 cm/s) is the most seaward of all. The 2025–26 instrument also sat about 10 m shallower
+than every earlier one (105 dbar, against 111 to 118 dbar), so its bins are further from the bottom and closer to the outflow layer. The seaward
+near-bottom flow at AS04 in 2025–26 should therefore not be read as a change in the exchange: it is at least partly a change in where the instrument was.</p>
 
 <h2>2. How the layers respond together</h2>
 <figure><img src="fig/fig_jdf_coupling.png" alt="Lagged correlation">
@@ -74,7 +88,7 @@ that drives the whole exchange. Here a full year of observations shows both laye
 
 <h2>3. Spring–neap tides and the exchange</h2>
 <figure><img src="fig/fig_springneap_2026.png" alt="Spring-neap">
-<figcaption><b>Figure 3.3.</b> (a) Subtidal flow at each level and the spring–neap envelope, band-passed to 9–22 days (3rd-order Butterworth, zero phase) and
+<figcaption><b>Figure 3.3.</b> (a) Subtidal flow at each level (one panel each: surface, AS04, JF2C; coloured) and that level's own spring–neap envelope (grey), band-passed to 9–22 days (3rd-order Butterworth, zero phase) and
 normalised. The envelope is the 25-h RMS of the tidal-band current (current minus its Godin low-pass). (b) Correlation of each level with its own spring–neap envelope
 (dark; p from an effective sample size of two per fortnightly cycle) and the share of each level's subtidal variance in the 9–22 d band (light). This replaces
 V4 Fig. 7, which used 2019–22 single-depth current meters.</figcaption></figure>
@@ -110,4 +124,4 @@ modulation of the deep inflow is suggested (marginal, p = 0.06, one year) but no
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data twice a week (Mondays and Thursdays); the interpretation was written by hand on the date shown on each page.
-Built 2026-12-19 05:14 UTC.</p></body></html>
+Built 2026-12-19 06:23 UTC.</p></body></html>

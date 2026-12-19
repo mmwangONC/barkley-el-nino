@@ -88,18 +88,24 @@ Triangles: radar sites; land: GSHHS full resolution.</figcaption></figure>
 explain a median R² of 0.51. In Juan de Fuca the remote wind leads in 48 % of cells and the local wind in 16 %;
 the median R² is only 0.26, and the best local-wind lag (median 4 days) splits the strait into a near-zero-lag northern band and a
 multi-day-lag central and southern part. Only HF radar can show this partition as a map.</p>
-<figure><img src="static/v4_fig06_wavelet.png" alt="Wavelet coherence"><figcaption><b>Figure 2.5</b> <span class="static">STATIC</span>. Wavelet coherence (Morlet; 95 % level against AR1 red
-noise, 100-member Monte Carlo) between the daily subtidal plume-box current and (a) local wind, (b) remote wind, (c) Fraser discharge, 2020–2026. The local wind
-is coherent continuously across 2–30 day periods; the remote wind only in episodes; the Fraser mainly near the annual period.
-Note: panel (c) ended in Feb 2025 when made; the Fraser record now runs to the present.</figcaption></figure>
+<figure><img src="fig/fig_wavelet.png" alt="Wavelet coherence"><figcaption><b>Figure 2.5.</b> Wavelet coherence (Morlet; pycwt, after
+<a href="https://doi.org/10.5194/npg-11-561-2004">Grinsted et al. 2004</a>) between the daily subtidal along-strait (305°T) plume-box current and (a) local wind
+stress at Sand Heads along 305°T, (b) outer-coast wind stress at NDBC buoy 46087 along 340°T, (c) Fraser discharge at Hope, Jan 2020 – 15 Dec 2026. White
+contours: 95 % level against AR1 red noise (Monte Carlo). Pale areas: cone of influence. Grey bands: gaps longer than 10 days, not interpolated (the 46087 buoy
+returned no data from late 2020 to September 2022). Rebuilt twice a week.</figcaption></figure>
+<p>In the 2–10 day weather band, outside gaps and the cone of influence, the mean coherence with the local wind is 0.77
+(83 % of that area above the 95 % level), with the outer-coast wind 0.37 (18 %) and with the Fraser
+0.26 (6 %). The local wind controls the plume-box current on weather time scales almost continuously; the outer-coast wind
+does so only in episodes, and the Fraser mainly near the annual period. The earlier static version of this figure ended in February 2025 for the Fraser panel
+and is replaced.</p>
 <figure><img src="static/v4_fig17_rotary_depth.png" alt="Rotary vs depth"><figcaption><b>Figure 2.6</b> <span class="static">STATIC</span>. Rotary spectra against depth from the SCVIP 150 kHz ADCP
 (2026, 54 clean bins ≈10–275 m). Tides are barotropic (same at all depths); the subtidal, broadband and clockwise near-inertial energy is concentrated in the upper
 ~60 m.</figcaption></figure>
 
 <h2>Planned updates</h2>
-<ul><li>Extend Fig. 2.4 to 2020–2026 and recompute Fig. 2.5, adding the cross-strait sea-level difference as a Juan de Fuca driver.</li>
+<ul><li>Extend Fig. 2.4 to 2020–2026 and add the cross-strait sea-level difference as a Juan de Fuca driver in Fig. 2.5.</li>
 <li>Add SEVIP ADCP layers and the 2020–26 SCVIP record by depth to Fig. 2.6.</li>
-<li>Extend the wavelet coherence with the Fraser record through 2026.</li></ul>
+</ul>
 
 <h2>References</h2>
 <ul class="refs">
@@ -111,4 +117,4 @@ Note: panel (c) ended in Feb 2025 when made; the Fraser record now runs to the p
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data twice a week (Mondays and Thursdays); the interpretation was written by hand on the date shown on each page.
-Built 2026-12-19 05:14 UTC.</p></body></html>
+Built 2026-12-19 06:23 UTC.</p></body></html>
