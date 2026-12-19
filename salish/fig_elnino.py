@@ -315,9 +315,71 @@ def fig_crossstrait(out):
             "cs_pred_nb": round(f1.intercept + f1.slope * seas[YEAR][1], 1), "cs_pred_dx": round(f2.intercept + f2.slope * seas[YEAR][2], 1)}
 
 
+def _pca_fit(x, y):
+    """Principal-axis (total least squares) slope of y on x and Pearson r; both series carry error."""
+    c = np.cov(x, y)
+    w, v = np.linalg.eigh(c)
+    vv = v[:, np.argmax(w)]
+    return vv[1] / vv[0], float(np.corrcoef(x, y)[0, 1])
+
+
+def fig_crossstrait_monthly(out, min_days=20):
+    """Fig. 4.5b - monthly geostrophic test after Ebuchi et al. (2024, J. Oceanogr., Soya Strait HF radar).
+    Outflow: JFCS box (Fig. 4.3). Sea-level difference: Friday Harbor - Port Angeles OBSERVED water level, Godin-filtered
+    (not observed - predicted: NOAA predictions contain the annual and semi-annual tides Sa/Ssa, which would remove the seasonal
+    cycle from sea level but not from the current). Months with >= min_days valid days in both series."""
+    J = jdf_daily("box")
+    F, P = lib.sealevel(FRIDAY), lib.sealevel(PORTANG)
+    dx = lib.daily(lib.godin((F["wl_m"] - P["wl_m"]) * 100))
+    df = pd.concat([J.rename("u"), dx.rename("dx")], axis=1, sort=True)["2020-03":]
+    n = df.resample("MS").count()
+    m = df.resample("MS").mean()[(n["u"] >= min_days) & (n["dx"] >= min_days)]
+    m["dx"] -= m["dx"].mean()                      # datum offset between the gauges is arbitrary
+    a = m - m.groupby(m.index.month).transform("mean")
+    win = m.index.month.isin([11, 12, 1, 2, 3, 4])
+    # geostrophic expectation: U = g * d(eta) / (f * L), L = gauge separation across the strait axis
+    lat = np.radians(48.33)
+    dn = (48.545 - 48.125) * 111.2; de = (-123.010 + 123.440) * 111.2 * np.cos(lat)   # Friday Harbor - Port Angeles, km
+    L = dn * np.cos(np.radians(lib.JDF_AXIS - 270)) + de * np.sin(np.radians(lib.JDF_AXIS - 270))
+    geo = 9.81 / (2 * 7.292e-5 * np.sin(lat) * L * 1e3)                               # (m/s per m) = (cm/s per cm)
+    R = {}
+    for lab, d in (("t", m), ("a", a)):
+        for s, k in (("all", np.ones(len(d), bool)), ("win", win), ("sum", ~win)):
+            R[lab + s] = _pca_fit(d["dx"].values[k], d["u"].values[k]) + (int(k.sum()),)
+    fig, axs = plt.subplots(1, 3, figsize=(7.4, 3.6), gridspec_kw=dict(wspace=0.42, width_ratios=[1, 1, 1.05]))
+    fig.subplots_adjust(bottom=0.25)
+    for ax, d, lab, ttl in ((axs[0], m, "t", "(a) Monthly means"), (axs[1], a, "a", "(b) Monthly anomalies")):
+        for k, c, nm in ((win, S.BLUE, "Nov–Apr"), (~win, S.ORANGE, "May–Oct")):
+            ax.plot(d["dx"][k], d["u"][k], "o", ms=3.2, color=c, alpha=0.8, label=nm)
+        y26 = d.index.year == YEAR
+        ax.plot(d["dx"][y26], d["u"][y26], "D", ms=4.5, mfc="none", mec=S.RED, label=str(YEAR))
+        xr_ = np.linspace(d["dx"].min(), d["dx"].max(), 10)
+        sl, r, nn = R[lab + "all"]
+        ax.plot(xr_, d["u"].mean() + sl * (xr_ - d["dx"].mean()), color=S.GREY, lw=1.1, label="principal axis")
+        ax.plot(xr_, d["u"].mean() + geo * (xr_ - d["dx"].mean()), color=S.GREY, lw=1, ls=":", label="geostrophic")
+        ax.set_title(f"{ttl}\nr = {r:.2f}, slope {sl:.1f}, n = {nn}", fontsize=8)
+        ax.set_xlabel("FH − PA sea level (cm)"); ax.set_ylabel("Outflow (cm/s)" if lab == "t" else "")
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h[:3] + [h[3], h[4]], l[:3] + ["principal-axis fit", f"geostrophic, {geo:.1f} cm/s per cm"], fontsize=6.5, frameon=False,
+               loc="lower center", ncol=5, bbox_to_anchor=(0.5, 0.0))
+    c = m.groupby(m.index.month).mean()
+    ax = axs[2]
+    ax.plot(c.index, c["u"], "-o", ms=3, color=S.BLUE, label="outflow (cm/s)")
+    ar = ax.twinx(); ar.plot(c.index, c["dx"], "-s", ms=3, color=S.PURPLE)
+    ar.spines["right"].set_visible(True); ar.set_ylabel("Sea-level difference (cm)", color=S.PURPLE); ar.tick_params(axis="y", colors=S.PURPLE)
+    ax.set_ylabel("Outflow (cm/s)", color=S.BLUE); ax.tick_params(axis="y", colors=S.BLUE)
+    ax.set_xticks(range(1, 13)); ax.set_xticklabels("JFMAMJJASOND"); ax.set_title("(c) Mean seasonal cycle", fontsize=8)
+    S.save(fig, os.path.join(out, "fig_crossstrait_monthly.png"))
+    f2 = lambda v: f"{v:.2f}"
+    return {"csm_n": len(m), "csm_first": m.index.min().strftime("%b %Y"), "csm_last": m.index.max().strftime("%b %Y"),
+            "csm_n2026": int((m.index.year == YEAR).sum()), "csm_geo": f"{geo:.1f}", "csm_L": f"{L:.0f}",
+            **{f"csm_{k}_r": f2(v[1]) for k, v in R.items()}, **{f"csm_{k}_s": f"{v[0]:.1f}" for k, v in R.items()},
+            **{f"csm_{k}_n": v[2] for k, v in R.items()}}
+
+
 def build(out):
     M = {}
-    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait, fig_crossstrait_long):
+    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait, fig_crossstrait_monthly, fig_crossstrait_long):
         try:
             M.update(f(out))
         except Exception as e:
