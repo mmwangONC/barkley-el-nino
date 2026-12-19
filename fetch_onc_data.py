@@ -791,6 +791,13 @@ def do_ndbc(D, M, station="46087", y0=2008):
         log(f"ndbc {station} {yr}: {len(X)} rows")
 
 
+def do_ndbc_all(D, M):
+    """46087 (Neah Bay entrance) and 46041 (Cape Elizabeth, WA outer coast), the second used to fill the 46087 gaps
+    (no data 24 Nov 2020 - 22 Sep 2022, Aug-Sep 2025); 46029 (Columbia River bar) fills what 46041 also lacks (Mar-Sep 2022)."""
+    for st in ("46087", "46041", "46029"):
+        do_ndbc(D, M, st, y0=2008 if st == "46087" else 2015)
+
+
 def do_sandheads(D, M, clim_id="1107010", y0=2008):
     """ECCC hourly weather at Sand Heads (MSC GeoMet climate-hourly)."""
     st = M.setdefault("sandheads", {"complete": []})
@@ -958,6 +965,8 @@ CATALOG = [
     ("sealevel_monthly/<STATION>.csv", "NOAA CO-OPS monthly mean sea level since 1980 (MSL datum, m): Neah Bay, Port Angeles, Friday Harbor",
      "columns month, msl_m"),
     ("ndbc/46087/YYYY.csv.gz", "NDBC buoy 46087 Neah Bay: wind dir/speed/gust, waves, pressure, air/water temperature (UTC)", "pd.read_csv(index_col=0, parse_dates=True)"),
+    ("ndbc/46041/YYYY.csv.gz", "NDBC buoy 46041 Cape Elizabeth (WA outer coast), from 2015: same columns; used to fill 46087 gaps", "pd.read_csv(index_col=0, parse_dates=True)"),
+    ("ndbc/46029/YYYY.csv.gz", "NDBC buoy 46029 Columbia River bar, from 2015: same columns; second fill source for 46087 gaps", "pd.read_csv(index_col=0, parse_dates=True)"),
     ("wind_sandheads/YYYY.csv.gz", "ECCC Sand Heads (1107010) hourly wind: direction in tens of degrees (from), speed km/h; temp, pressure", "pd.read_csv(index_col=0, parse_dates=True)"),
     ("indices/*", "Climate indices as published: ONI, RONI, Nino regions (CPC), PNA, PDO (NCEI ERSSTv5), NPGO, MEI.v2", "raw text; see each provider's format"),
     ("bakun/erdUI486hr.csv", "PFEL Bakun upwelling index 48N 125W, 6-hourly", "ERDDAP csv (2nd line = units)"),
@@ -996,7 +1005,7 @@ def main():
     BUDGET_S = a.budget_min * 60
     os.makedirs(a.data, exist_ok=True)
     M = load_manifest(a.data)
-    steps = dict(audit=do_audit, refill=do_refill, fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, tideforecast=do_tideforecast, ndbc=do_ndbc, sandheads=do_sandheads,
+    steps = dict(audit=do_audit, refill=do_refill, fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, tideforecast=do_tideforecast, ndbc=do_ndbc_all, sandheads=do_sandheads,
                  indices=do_indices, bakun=do_bakun, linep=do_linep, cproof=do_cproof,
                  scalar=do_scalar, adcp=do_adcp, radar=do_radar)
     todo = [s.strip() for s in a.only.split(",") if s.strip()]

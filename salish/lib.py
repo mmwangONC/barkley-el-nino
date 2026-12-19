@@ -292,3 +292,31 @@ def neap_days():
     nd = env.index[(env == mn) & env.notna()]
     keep = [t for i, t in enumerate(nd) if i == 0 or (t - nd[i - 1]).days > 7]
     return pd.DatetimeIndex(keep)
+
+
+def remote_wind_filled(axis_deg=340.0, fill_stations=("46041", "46029")):
+    """Daily subtidal outer-coast wind stress (N/m2) along axis_deg at NDBC 46087, with days missing at 46087 filled
+    from other NDBC outer-coast buoys in turn (46041 Cape Elizabeth WA, then 46029 Columbia River bar), each by a
+    linear regression on the 46087 days that both have. Returns (series, source, fits): source is a daily Series
+    naming the buoy each value came from ("46087" or the fill buoy); fits = {station: dict(slope, intercept, r, n)}."""
+    def stress(st):
+        W = ndbc(st)
+        return daily(godin(wind_stress(W["WSPD"], W["WDIR"], axis_deg).resample("h").mean()))
+    a = stress("46087")
+    out, src, fits = a.copy(), pd.Series(np.where(a.notna(), "46087", ""), index=a.index), {}
+    for st in fill_stations:
+        try:
+            b = stress(st)
+        except Exception:
+            continue
+        both = pd.concat([a.rename("a"), b.rename("b")], axis=1).dropna()
+        if len(both) < 365:
+            continue
+        sl, ic = np.polyfit(both["b"], both["a"], 1)
+        fits[st] = dict(slope=float(sl), intercept=float(ic), r=float(both.corr().iloc[0, 1]), n=len(both))
+        idx = out.index.union(b.index)
+        out, src, bb = out.reindex(idx), src.reindex(idx).fillna(""), b.reindex(idx)
+        fill = out.isna() & bb.notna()
+        out[fill] = ic + sl * bb[fill]
+        src[fill] = st
+    return out, src, fits
