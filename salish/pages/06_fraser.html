@@ -2,7 +2,7 @@
 <h1>The Fraser River and the Strait of Georgia surface layer</h1>
 <p class="meta">Interpretation reviewed 18 Dec 2026. Fraser discharge through {{fr_end}}; SoG radar through {{sog_end}}.</p>
 
-<div class="key"><b>Summary.</b> 2025 and 2026 brought two weak, early Fraser freshets in a row. The 2026 peak was {{fr_pk_2026}} m³/s on {{fr_pk_2026_date}};
+<div class="key"><b>Summary.</b> 2025 and 2026 brought two weak Fraser freshets in a row. The 2026 peak was {{fr_pk_2026}} m³/s on {{fr_pk_2026_date}};
 only {{fr_pk_2026_pct}} % of the years since 1912 had a lower peak. In the Strait of Georgia surface layer the autumn 2026 current over the plume box was ordinary
 ({{sog_son_2026}} cm/s against a 2020–25 range of {{sog_son_base}} cm/s). The earlier statement that it ran ~5 cm/s stronger than normal does not hold on the full
 autumn record.</div>
@@ -79,7 +79,7 @@ storms reached state 6. Recovery is fast. Of the storms that reached state 5 or 
 {{rc_q75}} days; {{rc_frac2}} % within 2 days). After 2–3 days the surface briefly undershoots into weaker states before returning to normal.</p>
 <h3>Interpretation</h3>
 <p>The strait's surface layer forgets a storm in about two days, much faster than the 10-day along-shelf memory found on the Gulf shelf. This fits the local
-wind control shown on the Drivers page (local wind explains most of the subtidal variance, at zero lag): when the wind stops, there is no large-scale pressure
+wind control shown on the Drivers page (the local wind is the leading driver of the subtidal surface current in 95 % of radar cells, at zero lag): when the wind stops, there is no large-scale pressure
 gradient to keep the anomaly going. The undershoot after day 2 is consistent with a relaxation or a return flow after the wind-driven set-up, and needs a
 closer look with the hourly fields.</p>
 
@@ -89,18 +89,19 @@ response despite weaker wind, attributing this to momentum left by the earlier f
 storm threshold occurred 3–8 days before it. Second, it estimated how storms shorten the flushing time of Mobile Bay. Here the surface flushing time of a box
 off the Fraser mouth ({{fl_box}}, 49.0–49.2°N, 123.30–123.55°W) is the box area divided by the outward daily subtidal flow across its four sides (cells within
 0.75 km of each side, Voronoi-weighted, days with at least 70 % of each side covered). This assumes a well-mixed surface layer of uniform thickness and counts
-only the outward flow, so it is a lower bound on how long surface water stays, useful for comparisons between conditions rather than as an absolute age.</p>
+only the outward flow, so it is an index for comparing conditions, not a true water age: tidal exchange, which daily means remove, would shorten it, and water that leaves
+and comes back would lengthen it.</p>
 <figure><img src="fig/fig_sog_sequence_flush.png" alt="Preceded storms and flushing time"><figcaption><b>Figure 6.6.</b> (a) SOM state on the storm day for
 isolated storms and storms within 3–8 days of another, 2024–26; bars: medians. (b) Surface flushing time of the box off the Fraser mouth by Fraser discharge
 tercile and on storm days (storm day and the day after).</figcaption></figure>
 <p><b>Preceded storms.</b> {{sq_n_prior}} of the storms followed another within 3–8 days. They pushed the surface to state {{sq_on_prior}} on average, against
-{{sq_on_iso}} for isolated storms (Mann–Whitney p = {{sq_p_on}}), and recovered in a median {{sq_rec_prior}} day(s) against {{sq_rec_iso}} (p = {{sq_p_rec}}).
+{{sq_on_iso}} for isolated storms (Mann–Whitney p = {{sq_p_on}}), and recovered to an ordinary state after a median {{sq_rec_prior}} against {{sq_rec_iso}} days (p = {{sq_p_rec}}).
 They were also slightly windier (median stress {{sq_st_prior}} against {{sq_st_iso}} N/m², p = {{sq_p_st}}). There is no sign of the compounding seen on the
 Gulf shelf: in the Strait of Georgia the surface forgets a storm within a day or two, so little momentum is left for the next one.</p>
 <p><b>Flushing time.</b> The surface of the box is renewed by the residual flow in a median {{fl_med}} days (quartiles {{fl_q25}}–{{fl_q75}}). It is shorter
 when the Fraser is high ({{fl_high}} days in the top third of discharge, {{fl_low}} in the bottom third) and slightly shorter on storm days ({{fl_storm}}
-against {{fl_other}} days, p = {{fl_p}}). The river, not the wind, sets most of the variation; storms shorten the flushing time by only about a tenth here,
-compared with a threefold reduction reported for Mobile Bay.</p>
+against {{fl_other}} days, p = {{fl_p}}). Fraser discharge changes the flushing time more than storms do here, and storms shorten it only slightly,
+whereas the preprint reported a threefold reduction for Mobile Bay during one cold front.</p>
 
 <h2>References</h2>
 <ul class="refs">

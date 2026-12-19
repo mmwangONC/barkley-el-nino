@@ -48,7 +48,7 @@ def page(fname, title, body, built):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} — Salish Sea observations</title>
 <style>{CSS}</style></head><body><nav>{nav}</nav>{body}
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
-rebuilt automatically from the data each week; the interpretation was written by hand on the date shown on each page.
+rebuilt automatically from the data twice a week (Mondays and Thursdays); the interpretation was written by hand on the date shown on each page.
 Built {built}.</p></body></html>"""
 
 

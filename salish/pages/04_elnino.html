@@ -1,12 +1,13 @@
 <!-- elnino.html | The 2026–27 El Niño in the Salish Sea -->
 <h1>The 2026–27 El Niño in the Salish Sea</h1>
-<p class="meta">Interpretation reviewed 18 Dec 2026. Numbers below are recomputed weekly; HF-radar data through {{out_end}}.</p>
+<p class="meta">Interpretation reviewed 18 Dec 2026. Numbers below are recomputed with every data update (Mondays and Thursdays); HF-radar data through {{out_end}}.</p>
 
 <div class="key"><b>Summary.</b> The 2026 El Niño reached the British Columbia coast as a sea-level signal that travelled poleward along the coast and raised
 non-tidal sea level at the mouth of Juan de Fuca Strait to {{ctw_neah_max_cm}} cm above its same-day 2014–25 mean ({{ctw_neah_max_date}}). It did not shut down the
-estuarine circulation. The Juan de Fuca surface outflow was weak in November ({{out_nov_2026}} cm/s, rank {{out_nov_rank}} from the weakest of {{out_nov_n}} Novembers on record)
+estuarine circulation. The Juan de Fuca surface outflow was weak in November ({{out_nov_2026}} cm/s, rank {{out_nov_rank}} from the weakest of {{out_nov_n}} Novembers by the box mean; {{sec_nov_rank}} by whole-section transport)
 and reversed on {{out_rev_2026}} days between September and mid-December, which is within the 2020–25 range ({{out_rev_base}} days). The outflow stayed far stronger
-than the coastal sea level alone predicts: the cross-strait sea-level slope, which sets the geostrophic outflow, stayed within its normal range.
+than the coastal sea level alone predicts: the cross-strait sea-level slope, which sets the geostrophic outflow, was {{cs_dx_where}} its 2020–25 autumn range
+({{cs_dx_2026}} cm against {{cs_dx_base}} cm), far closer to normal than the mouth sea level.
 The mouth sea level rose regionally, raising both shores of the strait together.</div>
 
 <h2>1. Large-scale setting</h2>
@@ -82,7 +83,7 @@ weakening, not a permanent collapse. Earlier HF-radar work in the strait documen
 outflow reached its minimum, {{ev_out_min}} cm/s, on {{ev_out_min_date}}. It reversed on {{ev_rev_days}} of the {{ev_ndays}} days shown, mostly during the two
 wind events. Across 2020–25 the November outflow falls as the November mouth sea level rises (r = {{ev_r}}, n = {{ev_n}}). In November 2026, mean non-tidal
 sea level was {{ev_nov_surge_2026}} cm, far above the highest previous November ({{ev_nov_surge_maxbase}} cm). Extrapolating the 2020–25 line predicts a mean
-outflow of {{ev_pred_2026}} cm/s, a sustained reversal. The observed mean was {{ev_nov_out_2026}} cm/s, {{ev_resid_2026}} cm/s above the line.</p>
+outflow of {{ev_pred_2026}} cm/s, a sustained reversal. The observed mean of this index (A; the box mean of Section 3 gives {{out_nov_2026}} cm/s) was {{ev_nov_out_2026}} cm/s, {{ev_resid_2026}} cm/s above the line.</p>
 <h3>Interpretation</h3>
 <p>In ordinary years a high mouth sea level marks the downwelling storms that weaken the outflow, so mouth sea level works as a proxy. In 2026 most of the sea-level
 rise was the regional, remotely forced El Niño signal of Fig. 4.2. That rise does not by itself create a pressure gradient along or across the strait, which is
@@ -120,8 +121,8 @@ weaker still, so the 2026 November outflow was low but not exceptional.</p>
 <h3>Results</h3>
 <p>Across the six autumns of 2020–25, the outflow is tied as closely to the cross-strait difference (r = {{cs_r_dx}}) as, inversely, to mouth sea level (r = {{cs_r_nb}}). With n = 6 these correlations are indicative only.
 2026 separates the two predictors. Mouth sea level in autumn 2026 was {{cs_nb_2026}} cm, outside the 2020–25 range ({{cs_nb_base}} cm), and predicts an
-outflow of {{cs_pred_nb}} cm/s. The cross-strait difference was {{cs_dx_2026}} cm, inside its normal range ({{cs_dx_base}} cm), and predicts
-{{cs_pred_dx}} cm/s. The observed autumn mean was {{cs_out_2026}} cm/s, matching the cross-strait predictor. On daily, 15-day and monthly time scales the
+outflow of {{cs_pred_nb}} cm/s. The cross-strait difference was {{cs_dx_2026}} cm, {{cs_dx_where}} its 2020–25 range ({{cs_dx_base}} cm), and predicts
+{{cs_pred_dx}} cm/s. The observed autumn mean was {{cs_out_2026}} cm/s, close to the cross-strait predictor and far from the mouth-sea-level one. On daily, 15-day and monthly time scales the
 correlation between the outflow and the cross-strait difference is weaker: r = {{cs_r_daily}}, {{cs_r15}} and {{cs_rm}}.</p>
 <h3>Comparison with published work and caveats</h3>
 <p><a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a> shows that the surface transport in Juan de Fuca Strait is close to geostrophic

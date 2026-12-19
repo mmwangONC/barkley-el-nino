@@ -305,6 +305,10 @@ def fig_crossstrait(out):
     return {"cs_r15": round(r15, 2), "cs_rm": round(rm, 2), "cs_r_daily": round(r, 2), "cs_ndays": len(ok), "cs_r_nb": round(f1.rvalue, 2), "cs_r_dx": round(f2.rvalue, 2),
             "cs_nb_2026": round(seas[YEAR][1], 1), "cs_nb_base": f"{min(base_nb):.1f} to {max(base_nb):.1f}",
             "cs_dx_2026": round(seas[YEAR][2], 1), "cs_dx_base": f"{min(base_dx):.1f} to {max(base_dx):.1f}",
+            "cs_dx_where": ("inside" if min(base_dx) <= seas[YEAR][2] <= max(base_dx) else
+                            ("just below" if min(base_dx) - seas[YEAR][2] < 0.25 * (max(base_dx) - min(base_dx)) else "well below")
+                            if seas[YEAR][2] < min(base_dx) else
+                            ("just above" if seas[YEAR][2] - max(base_dx) < 0.25 * (max(base_dx) - min(base_dx)) else "well above")),
             "cs_out_2026": round(seas[YEAR][0], 1),
             "cs_pred_nb": round(f1.intercept + f1.slope * seas[YEAR][1], 1), "cs_pred_dx": round(f2.intercept + f2.slope * seas[YEAR][2], 1)}
 
