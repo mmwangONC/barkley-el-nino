@@ -142,6 +142,7 @@
  "cs_nb_base": "-2.6 to 6.9",
  "cs_dx_2026": 1.8,
  "cs_dx_base": "1.9 to 3.5",
+ "cs_dx_where": "just below",
  "cs_out_2026": 12.1,
  "cs_pred_nb": 2.0,
  "cs_pred_dx": 10.3,
@@ -439,5 +440,5 @@
  "ev_next_neaps": "02 Jan, 17 Jan, 01 Feb, 15 Feb, 02 Mar, 16 Mar, 31 Mar, 14 Apr",
  "ev_missing_years": "2009, 2021, 2023",
  "ev_cov_2010": "64",
- "built": "2026-12-19 05:04 UTC"
+ "built": "2026-12-19 05:14 UTC"
 }
