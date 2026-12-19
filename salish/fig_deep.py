@@ -171,7 +171,7 @@ def fig_bakun(out):
 
 
 def fig_renewal_watch(out):
-    """Source-water watch: near-bottom water at AS04 (eastern Juan de Fuca, ~104 m), upstream of the sills,
+    """Source-water watch: near-bottom water at AS04 (eastern Juan de Fuca, CTD at ~113 dbar), upstream of the sills,
     against its own 2013-25 climatology. Denser, colder, lower-oxygen water there in spring-summer is the
     supply for deep renewal of the Strait of Georgia."""
     C = lib.scalar("AS04", "CTD"); O = lib.scalar("AS04", "OXYSENSOR")
@@ -200,7 +200,7 @@ def fig_renewal_watch(out):
     sg = d["sig"].dropna()
     M["rw_lastdate"] = sg.index.max().strftime("%d %b %Y"); M["rw_start"] = sg.index.min().strftime("%Y")
     M["rw_html"] = ('<figure><img src="fig/fig_renewal_watch.png" alt="Source water watch"><figcaption><b>Figure 5.4.</b> Near-bottom water at AS04 '
-                    '(eastern Juan de Fuca Strait, ~104 m, upstream of the sills): daily σθ, temperature and oxygen, 2026 (red) against the '
+                    '(eastern Juan de Fuca Strait, CTD at ~112 m, upstream of the sills): daily σθ, temperature and oxygen, 2026 (red) against the '
                     f'2013–{YEAR - 1} day-of-year mean and 10–90 % range. ONC CTD and optode, data through {M["rw_lastdate"]}.</figcaption></figure>')
     return M
 

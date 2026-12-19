@@ -60,6 +60,10 @@ def build(out):
     DEPLOY = pd.Timestamp("2025-11-01")   # the 2025-26 deployment; earlier deployments are analysed separately
     t0 = max([DEPLOY] + [D[k]["mean_sub"].dropna().index.min() for k in D]); t1 = min(D[k]["mean_sub"].dropna().index.max() for k in D)
     per = slice(t0, t1)
+    for loc in D:                       # bin depths from THIS deployment's pressure (deployments differ by up to ~12 m)
+        Pp = D[loc]["P"][per]; nb = D[loc]["A"].shape[1]
+        D[loc]["z"] = float(Pp.median()) * 0.99 - (0.206 + 0.5 * (np.arange(nb) + 0.5))[::-1]
+        D[loc]["P_all"] = D[loc]["P"]; D[loc]["P"] = Pp
     M.update(tl_start=t0.strftime("%d %b %Y"), tl_end=t1.strftime("%d %b %Y"), tl_ndays=int((t1 - t0).days) + 1)
 
     # ---------------- figure 1: the two-layer exchange
@@ -155,11 +159,12 @@ def build(out):
         return pd.Series(signal.sosfiltfilt(sos, s.values - s.mean()), index=s.index)
     lev = {"surface (radar)": (S_h, surf, S.BLUE), "AS04": (D["AS04"]["h"], D["AS04"]["mean_sub"], S.GREEN),
            "JF2C": (D["JF2C"]["h"], D["JF2C"]["mean_sub"], S.PURPLE)}
-    fig, axs = plt.subplots(2, 1, figsize=(7.2, 4.4), gridspec_kw=dict(height_ratios=[1.6, 1], hspace=0.5))
-    ref = bp(env(S_h)[per])
-    axs[0].plot(ref.index, ref / ref.std(), color="k", lw=1.6, alpha=0.35, label="spring–neap envelope (radar tide RMS)")
+    fig = plt.figure(figsize=(7.2, 6.4))
+    gs = fig.add_gridspec(4, 1, height_ratios=[1, 1, 1, 1.25], hspace=0.65)
+    axa = [fig.add_subplot(gs[i, 0]) for i in range(3)]
+    ax_b = fig.add_subplot(gs[3, 0])
     res = []
-    for k, (h, sub, col) in lev.items():
+    for ax, (k, (h, sub, col)) in zip(axa, lev.items()):
         e = bp(env(h)[per]); x = bp(sub[per])
         j = pd.concat([x, e], axis=1).dropna()
         r = j.corr().iloc[0, 1]
@@ -169,21 +174,79 @@ def build(out):
         neff_f = len(j) / 15.0 * 2          # ~2 independent samples per 15-day cycle
         p = 2 * stats.t.sf(abs(r) * np.sqrt((neff_f - 2) / (1 - r ** 2)), neff_f - 2)
         res.append((k, r, frac, p, col, rl, Ll))
-        axs[0].plot(x.index, x / x.std(), color=col, lw=1, label=k)
-    axs[0].axhline(0, color=S.GREY, lw=0.6); axs[0].set_ylabel("9–22 day band\n(normalised)")
-    axs[0].legend(loc="upper left", ncol=4); axs[0].xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-    axs[0].set_title("Fortnightly band of the subtidal flow at three levels against the spring–neap envelope"); S.letter(axs[0], "a", dx=-0.05)
+        ax.fill_between(e.index, e / e.std(), color=S.BAND, lw=0, label="own spring–neap envelope")
+        ax.plot(x.index, x / x.std(), color=col, lw=1.1, label=f"{k} flow, 9–22 d band")
+        ax.axhline(0, color=S.GREY, lw=0.5); ax.set_ylim(-3.2, 3.2); ax.set_yticks([-2, 0, 2])
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y")); ax.tick_params(labelsize=7)
+        ax.set_title(f"{k}: r = {r:.2f}, p = {p:.2f}", fontsize=8.5, loc="left")
+        ax.legend(loc="upper right", ncol=2, fontsize=6.5, framealpha=0.9)
+        if ax is not axa[-1]:
+            ax.set_xticklabels([])
+    axa[1].set_ylabel("Normalised (standard deviations)", fontsize=8)
+    S.letter(axa[0], "a", dx=-0.05)
     xb = np.arange(len(res))
-    axs[1].bar(xb - 0.18, [r[1] for r in res], 0.36, color=[r[4] for r in res], label="r with own envelope")
-    axs[1].bar(xb + 0.18, [r[2] for r in res], 0.36, color=[r[4] for r in res], alpha=0.4, label="fortnightly variance fraction")
+    ax_b.bar(xb - 0.18, [r[1] for r in res], 0.36, color=[r[4] for r in res], label="r with own envelope")
+    ax_b.bar(xb + 0.18, [r[2] for r in res], 0.36, color=[r[4] for r in res], alpha=0.4, label="fortnightly share of subtidal variance")
     for i, r in enumerate(res):
-        axs[1].text(i - 0.18, r[1] + (0.04 if r[1] >= 0 else -0.1), f"p={r[3]:.2f}", ha="center", fontsize=6.5)
-    axs[1].axhline(0, color=S.GREY, lw=0.6); axs[1].set_xticks(xb); axs[1].set_xticklabels([r[0] for r in res])
-    axs[1].set_ylim(-1, 1); axs[1].legend(loc="lower right", ncol=2); S.letter(axs[1], "b", dx=-0.05)
-    axs[1].set_title("Correlation with the spring–neap envelope (dark) and share of subtidal variance in 9–22 d (light)")
+        ax_b.text(i - 0.18, r[1] + (0.06 if r[1] >= 0 else -0.06), f"p = {r[3]:.2f}", ha="center", va="bottom" if r[1] >= 0 else "top", fontsize=6.5)
+    ax_b.axhline(0, color=S.GREY, lw=0.6); ax_b.set_xticks(xb); ax_b.set_xticklabels([r[0] for r in res])
+    ax_b.set_ylim(-0.8, 0.9); ax_b.legend(loc="upper left", ncol=2, fontsize=6.5); S.letter(ax_b, "b", dx=-0.05)
+    ax_b.set_title("Correlation with the own envelope (dark) and fortnightly share of variance (light)", fontsize=8.5)
     S.save(fig, os.path.join(out, "fig_springneap_2026.png"))
     for k, r, frac, p, _, rl, Ll in res:
         kk = k.split()[0]
         M[f"sn_{kk}_rlag"] = round(rl, 2); M[f"sn_{kk}_lag"] = Ll
         M[f"sn_{kk}_r"] = round(r, 2); M[f"sn_{kk}_frac"] = round(frac * 100); M[f"sn_{kk}_p"] = round(p, 3)
+    try:
+        M.update(_years(out, D, surf))
+    except Exception as e:
+        import traceback; traceback.print_exc(); print("twolayer years:", e)
     return M
+
+
+def _years(out, D, surf, min_days=150):
+    """Deployment-year (Nov-Oct) mean subtidal along-channel flow at each level, with the median pressure of
+    each deployment: is 2025-26 typical, and do deployment depths differ?"""
+    def dyear(ix):
+        return np.where(ix.month >= 11, ix.year, ix.year - 1)
+    rows = {}
+    for loc in LOCS:
+        if loc not in D:
+            continue
+        ms = D[loc]["mean_sub"].dropna(); P = D[loc]["P_all"].dropna()
+        g = ms.groupby(dyear(ms.index)).agg(["mean", "count"]); g["land"] = ms.lt(0).groupby(dyear(ms.index)).mean() * 100
+        g["p"] = P.groupby(dyear(P.index)).median().reindex(g.index)
+        rows[loc] = g[g["count"] >= min_days]
+    sv = surf.dropna(); gs_ = sv.groupby(dyear(sv.index)).agg(["mean", "count"]); gs_["land"] = sv.lt(0).groupby(dyear(sv.index)).mean() * 100
+    rows["surface"] = gs_[gs_["count"] >= min_days]
+    cur = 2025
+    fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), gridspec_kw=dict(wspace=0.45))
+    cols = {"surface": S.BLUE, **LOCS}
+    for ax, k in zip(axs, ["surface", "AS04", "JF2C"]):
+        g = rows.get(k)
+        if g is None or g.empty:
+            ax.set_visible(False); continue
+        ax.bar(g.index, g["mean"], color=[S.RED if y == cur else cols[k] for y in g.index], width=0.7)
+        ax.axhline(0, color=S.GREY, lw=0.6)
+        ax.set_title(k + ("" if k == "surface" else " near-bottom"), fontsize=8.5, loc="left")
+        ax.set_xticks(list(g.index)); ax.set_xticklabels([f"{y % 100:02d}–{(y + 1) % 100:02d}" for y in g.index], rotation=90, fontsize=6.5)
+        ax.tick_params(axis="y", labelsize=7)
+        if k != "surface":
+            lo, hi = ax.get_ylim(); pad = 0.06 * (hi - lo)
+            for y, v, pz in zip(g.index, g["mean"], g["p"]):
+                ax.text(y, v + (pad if v >= 0 else -pad), f"{pz:.0f}", ha="center", va="bottom" if v >= 0 else "top", fontsize=5.5, color=S.GREY)
+            ax.set_ylim(lo - 2 * pad, hi + 2 * pad)
+    axs[0].set_ylabel("Mean subtidal flow (cm/s, + seaward)", fontsize=7.5)
+    fig.suptitle("By deployment year (Nov–Oct); red: 2025–26; grey numbers: median instrument pressure (dbar)", fontsize=8, y=1.0)
+    S.save(fig, os.path.join(out, "fig_twolayer_years.png"))
+    a, j, s_ = rows["AS04"], rows["JF2C"], rows["surface"]
+    pa, pj, ps = a[a.index < cur], j[j.index < cur], s_[s_.index < cur]
+    def rg(g, c="mean", f="{:.1f}"):
+        return f"{f.format(g[c].min())} to {f.format(g[c].max())}"
+    def at(g, c, f="{:.1f}"):
+        return f.format(g.loc[cur, c]) if cur in g.index else "—"
+    return dict(yr_as04_n=len(pa), yr_as04_first=int(a.index.min()), yr_as04_rng=rg(pa), yr_as04_cur=at(a, "mean"),
+                yr_as04_p=at(a, "p", "{:.0f}"), yr_as04_prng=rg(pa, "p", "{:.0f}"), yr_as04_nland=int((pa["mean"] < 0).sum()),
+                yr_jf2c_n=len(pj), yr_jf2c_first=int(j.index.min()), yr_jf2c_rng=rg(pj), yr_jf2c_cur=at(j, "mean"),
+                yr_jf2c_land=rg(pj, "land", "{:.0f}"), yr_jf2c_p=at(j, "p", "{:.0f}"), yr_jf2c_prng=rg(pj, "p", "{:.0f}"),
+                yr_surf_n=len(ps), yr_surf_first=int(s_.index.min()), yr_surf_rng=rg(ps), yr_surf_cur=at(s_, "mean"))

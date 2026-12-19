@@ -47,6 +47,73 @@ daily, 7-day-smoothed anomaly. It is not the phase speed of individual free wave
 to the peaks, so the timing mixes remote propagation and local forcing. The fit uses ten points and should be read as order-of-magnitude.
 The earlier figure gave 52 km/day from raw 2026 anomalies that still contained the seasonal cycle; that value is superseded.</p>
 
+<div class="card">
+<b>How do we decide that El Niño has "arrived" here, and by which route?</b> The literature gives two routes. The <i>oceanic</i> route is a
+coastal-trapped signal that travels poleward along the continental margin from the equator, raising sea level and pushing isopycnals down
+(<a href="https://doi.org/10.1175/1520-0485(1980)010%3C0557:otsado%3E2.0.co;2">Enfield &amp; Allen 1980</a>†;
+<a href="https://doi.org/10.1029/2012JC008151">Masson &amp; Fine 2012</a>†, whose model traces the strong 1997–98 subsurface anomalies off British Columbia to the open boundaries,
+that is, to the ocean route). The <i>atmospheric</i> route is the teleconnection: a deeper Aleutian Low brings stronger downwelling-favourable winds, low air pressure and
+warm air to the coast (<a href="https://doi.org/10.1175/1520-0442(2002)015%3C2205:tabtio%3E2.0.co;2">Alexander et al. 2002</a>†). North of the Columbia River a regional
+model attributes most El Niño coastal sea level to local winds and runoff rather than to the remote wave
+(<a href="https://doi.org/10.1016/j.dsr2.2009.02.005">Hermann et al. 2009</a>†), and the 2015–16 event showed that the two routes are hard to separate
+(<a href="https://doi.org/10.1002/2016GL069716">Jacox et al. 2016</a>†). On this site we use four tests together: (1) poleward propagation along the gauges
+(Fig. 4.2); (2) what is left of local sea level after air pressure and regional wind are removed (Fig. 4.2b); (3) whether isopycnals offshore are pushed
+down, and whether the water on them is warmer, that is, of different origin (Fig. 4.2c); (4) the response inside the strait (Sections 3–5).</div>
+
+<h2>2b. Ocean or atmosphere? Neah Bay sea level split by cause</h2>
+<figure><img src="fig/fig_pathway.png" alt="Neah Bay decomposition">
+<figcaption><b>Figure 4.2b.</b> (a) Daily non-tidal sea level at Neah Bay (NOAA 9443090) as the anomaly from its 2008–25 same-day mean, 15-day running means,
+split into the inverse-barometer response to air pressure at NDBC buoy 46087 (−0.995 cm per hPa, not fitted), the response to the regional wind (daily Bakun
+index anomaly at 48°N 125°W passed through a {{pw_tau}}-day exponential memory and regressed on the pressure-corrected sea level, 2008–25), and the residual.
+(b) 15 October – 15 December means of the total anomaly and of the residual, 2008–2026 (2010 and 2021 have no buoy pressure). (c) Correlation of the
+30-day-mean residual with the 30-day-mean anomaly at Crescent City (NOAA 9419750), 2008–25, as a function of the lag of Neah Bay behind Crescent City. Data to {{pw_last}}.</figcaption></figure>
+<h3>Methods</h3>
+<p>This is the classical split of coastal sea level into an inverse barometer, a wind-forced part and a remainder
+(<a href="https://doi.org/10.1175/1520-0485(1982)012%3C0757:mmslva%3E2.0.co;2">Chelton &amp; Davis 1982</a>†). The wind part uses the Bakun index because it
+measures the alongshore wind over the shelf rather than at one buoy. Its memory was chosen as the e-folding time that best explains the pressure-corrected
+anomaly over 2008–25: {{pw_tau}} days (r = {{pw_r}}, n = {{pw_n}} days; negative because downwelling, a negative Bakun index, raises coastal sea level).
+Air pressure and wind together explain {{pw_r2}} % of the daily variance of the anomaly in 2008–25. The residual contains what arrives from elsewhere along the
+coast or from offshore, plus local steric and runoff effects that the model does not include.</p>
+<h3>Results</h3>
+<p>In 2026 the residual rose slowly from September and stood near 10 cm through October, when the regional wind was still slightly upwelling-favourable.
+The large November rise was mostly wind: for 8–22 November the total anomaly was {{pw_nov_total}} cm, of which {{pw_nov_ib}} cm was air pressure,
+{{pw_nov_wind}} cm regional wind and {{pw_nov_resid}} cm residual. Over 15 October – 15 December the residual averaged {{pw_au_resid}} cm
+(total {{pw_au_total}} cm, wind {{pw_au_wind}} cm, air pressure {{pw_au_ib}} cm), ranked {{pw_au_rank}} of {{pw_au_nyears}} autumns with buoy pressure; the highest of the earlier autumns was
+{{pw_top_year}} (2008–25 range {{pw_base_resid}} cm). Over 2008–25 the 30-day residual at Neah Bay follows that at Crescent City, about 700 km to the south,
+with r = {{pw_cc_r}} at a lag of {{pw_cc_lag}} days, as expected if much of it is a signal travelling along the coast.</p>
+<h3>Interpretation and comparison</h3>
+<p>Both routes are visible, and on different time scales. The slow rise from September, which the local weather does not explain and which is coherent with
+gauges to the south, is the oceanic route. The November peak, the part that produced the largest anomalies and the outflow reversals (Section 4), was
+driven by the winds of the November storms, the atmospheric route, as <a href="https://doi.org/10.1016/j.dsr2.2009.02.005">Hermann et al. (2009)</a>† found for
+this coast in their model. ONC's 17 November 2026 news release attributed about 15 cm of a 25 cm anomaly at Bamfield and Tofino to coastal-trapped waves after
+correcting for local wind and air pressure; its method was not given. Our residual at Neah Bay is smaller (about 10 cm). The two are not directly comparable
+(different gauges, windows and wind corrections), and the regression can assign to the wind some remote signal that happens to arrive with the storms,
+so our residual is better read as a lower bound on the remote part.</p>
+
+<h2>2c. Offshore: isopycnals pushed down along Line P</h2>
+<figure><img src="fig/fig_offshore.png" alt="Line P gliders and P4">
+<figcaption><b>Figure 4.2c.</b> (a) Depth of the σθ = 26.6 kg/m³ surface and (b) potential temperature on it, medians in 1° longitude bins, from C-PROOF Line P
+glider profiles that reach at least 400 m, September–December of each year with glider data (2026: {{gl_2026_dates}}). (c) Depth of the same surface at Line P
+station P4 from {{p4_n}} DFO/IOS ship CTD casts ({{p4_first}} – {{p4_last}}; CIOOS Pacific ERDDAP), with glider profiles within 0.6° of P4 (2026 in red).
+Density from EOS-80 with an approximate potential temperature; error &lt; 1 m in depth at this level.</figcaption></figure>
+<h3>Results</h3>
+<p>In late October – November 2026 the 26.6 surface lay a median {{gl_dz_med}} m deeper ({{gl_dz_rng}} m across {{gl_nlon}} longitude bins from
+{{gl_lon_w}}°W to {{gl_lon_e}}°W) than in the autumns of {{gl_years}}. The temperature on the surface was not higher: the median difference was
+{{gl_dth_med}} °C (range {{gl_dth_rng}} °C). Offshore, therefore, the change is a heave of the density field, not the arrival of warmer water.
+Near P4 the gliders found the surface at {{gl_p4_oct}} m on {{gl_p4_oct_dates}} 2026, deeper than {{gl_p4_oct_pct}} % of the {{gl_p4_oct_n}} ship casts
+from September–November since {{p4_first}} (their median {{gl_p4_oct_ref}} m). The surface was already deep in February 2026 ({{gl_p4_feb}} m, {{gl_p4_feb_pct}}th
+percentile of January–March casts, median {{gl_p4_feb_ref}} m), months before the El Niño signal reached the coast, so not all of the 2026 depression is El Niño.
+In 1997–98 the same surface at P4 was {{gl_p4_dec1997}} m in December 1997 and {{gl_p4_1998}} m in January–February 1998, the deepest of the record.</p>
+<h3>Interpretation and caveats</h3>
+<p>Near the slope off southern Vancouver Island, C-PROOF's Southern Line gliders found the 26.6 surface more than 100 m deeper and more than 1 °C warmer than normal
+in November 2026, and saltier, which they read as water carried north from farther south (C-PROOF, 16 November 2026). That is consistent with El Niño strengthening the
+poleward California Undercurrent (<a href="https://doi.org/10.1029/2024JC021995">Han 2025</a>†) and with the warm deep water recorded at Barkley Canyon (see the
+Barkley page). Offshore along Line P we see the depression without the warming. A depression that reaches 900 km offshore cannot be a coastal-trapped wave that
+arrived this autumn (westward Rossby-wave spreading from the coast at these latitudes takes years over that distance), so wind-driven (Ekman) pumping or a basin-scale
+anomaly must contribute there; we have not yet tested which. The glider baseline is short (two autumns, and autumn 2023 was itself an El Niño onset), so panel (c)
+and its 50-year ship record carry the comparison. <b>Testable expectation:</b> if 2026–27 follows 1997–98, the 26.6 surface at P4 should deepen further, towards
+340–360 m, in January–February 2027; the February Line P cruise and the gliders will test this.</p>
+
 <h2>3. The Juan de Fuca surface outflow in 2026</h2>
 <figure><img src="fig/fig_jdf_outflow_2026.png" alt="JdF outflow 2026">
 <figcaption><b>Figure 4.3.</b> (a) Daily subtidal surface current along 288.4°T (positive seaward) averaged over the central Juan de Fuca HF-radar box
@@ -150,14 +217,21 @@ in November 2026 (Section 3), so the table's "surface kept flushing" entry appli
 
 <h2>References</h2>
 <ul class="refs">
+<li>Alexander, M. A. et al. (2002) <a href="https://doi.org/10.1175/1520-0442(2002)015%3C2205:tabtio%3E2.0.co;2">J. Climate 15, 2205</a> †</li>
 <li>Bond, N. A. et al. (2015) <a href="https://doi.org/10.1002/2015gl063306">doi:10.1002/2015gl063306</a> †</li>
+<li>C-PROOF (2026) <a href="https://cproof.uvic.ca/news/ElNino-CPROOF.html">news note on the 2026 El Niño in its glider lines</a>, 16 Nov 2026 (web page; data preliminary)</li>
 <li>Chelton, D. B. &amp; Davis, R. E. (1982) <a href="https://doi.org/10.1175/1520-0485(1982)012%3C0757:mmslva%3E2.0.co;2">J. Phys. Oceanogr. 12, 757</a> †</li>
 <li>Cummins, P. F. (2025) <a href="https://doi.org/10.1080/07055900.2025.2552478">Atmosphere-Ocean, doi:10.1080/07055900.2025.2552478</a></li>
 <li>Di Lorenzo, E. &amp; Mantua, N. (2016) <a href="https://doi.org/10.1038/nclimate3082">doi:10.1038/nclimate3082</a> †</li>
 <li>Enfield, D. B. &amp; Allen, J. S. (1980) <a href="https://doi.org/10.1175/1520-0485(1980)010%3C0557:otsado%3E2.0.co;2">J. Phys. Oceanogr. 10, 557</a> †</li>
 <li>Fiedler, P. C. &amp; Mantua, N. J. (2017) <a href="https://doi.org/10.1002/2017jc013094">doi:10.1002/2017jc013094</a> †</li>
 <li>Frisch, A. S., Holbrook, J. &amp; Ages, A. B. (1981) <a href="https://doi.org/10.1029/jc086ic03p02044">doi:10.1029/jc086ic03p02044</a> †</li>
+<li>Han, G. (2025) <a href="https://doi.org/10.1029/2024JC021995">J. Geophys. Res. Oceans 130, e2024JC021995</a> †</li>
+<li>Hermann, A. J. et al. (2009) <a href="https://doi.org/10.1016/j.dsr2.2009.02.005">Deep-Sea Res. II, doi:10.1016/j.dsr2.2009.02.005</a> †</li>
 <li>Holbrook, J. R. &amp; Halpern, D. (1982) <a href="https://doi.org/10.1080/07055900.1982.9649149">doi:10.1080/07055900.1982.9649149</a> †</li>
+<li>Jacox, M. G. et al. (2016) <a href="https://doi.org/10.1002/2016GL069716">Geophys. Res. Lett., doi:10.1002/2016GL069716</a> †</li>
+<li>Masson, D. &amp; Fine, I. (2012) <a href="https://doi.org/10.1029/2012JC008151">J. Geophys. Res. 117, doi:10.1029/2012JC008151</a> †</li>
+<li>Ocean Networks Canada (2026) <a href="https://www.oceannetworks.ca/news-and-stories/stories/record-high-ocean-temperatures-off-bc-coast/">Record-high ocean temperatures off the BC coast</a>, news release, 17 Nov 2026</li>
 <li>Thomson, R. E., Mihály, S. F. &amp; Kulikov, E. A. (2007) <a href="https://doi.org/10.1029/2006jc003925">doi:10.1029/2006jc003925</a> †</li>
 </ul>
 <p class="meta">† checked from the abstract or a summary only; not read in full.</p>
