@@ -37,7 +37,7 @@ RADAR = {                       # tag: (device code, first month with totals)
     "SOGCS": ("STRAITOFGEORGIAARRAY",    "2012-08"),
     "PRCS":  ("PRINCERUPERTARRAY",       "2017-04"),
 }
-ALL_STEPS = "audit,fraser,sealevel,sealevel_monthly,ndbc,sandheads,indices,bakun,linep,cproof,scalar,refill,adcp,radar"
+ALL_STEPS = "audit,fraser,sealevel,sealevel_monthly,tideforecast,ndbc,sandheads,indices,bakun,linep,cproof,scalar,refill,adcp,radar"
 ADCP = {                        # loc: (device category, data product, first month to keep)
     "AS04":  ("ADCP2MHZ",   "NTS",     "2013-01"),   # earlier deployments too; months without one are skipped
     "JF2C":  ("ADCP2MHZ",   "NTS",     "2013-01"),
@@ -687,6 +687,23 @@ def do_sealevel_monthly(D, M, stations=(9443090, 9444090, 9449880), y0=1980):
             log(f"sealevel monthly {sid}: {len(df)} months")
 
 
+def do_tideforecast(D, M, sid="9449880"):
+    """NOAA tide prediction at Friday Harbor (Haro Strait) from 1 Jan of this year to 13 months ahead: spring-neap watch windows."""
+    out = os.path.join(D, "sealevel", sid); os.makedirs(out, exist_ok=True)
+    a = pd.Timestamp(f"{NOW.year}-01-01"); end = (NOW + pd.DateOffset(months=13)).normalize()
+    parts = []
+    while a < end:
+        b = min(a + pd.Timedelta(days=30), end)
+        s = _coops(sid, "predictions", a, b)
+        if s is not None:
+            parts.append(s)
+        a = b + pd.Timedelta(days=1)
+    if parts:
+        s = pd.concat(parts); s = s[~s.index.duplicated()]
+        s.rename("pred_m").to_frame().to_csv(os.path.join(out, "forecast.csv.gz"))
+        log(f"tide forecast {sid}: {s.index.min():%Y-%m-%d} to {s.index.max():%Y-%m-%d}")
+
+
 def do_sealevel(D, M):
     st_all = M.setdefault("sealevel", {})
     for sid, (name, y0) in TIDE_STATIONS.items():
@@ -936,6 +953,8 @@ CATALOG = [
      "pd.read_csv(index_col=0, parse_dates=True); Q m3/s"),
     ("sealevel/<STATION>/YYYY.csv.gz", "NOAA CO-OPS hourly water level and tide prediction (MSL, m, UTC): Neah Bay, Port Angeles, Friday Harbor + coastal-trapped-wave chain San Diego to Toke Point",
      "wl_m (verified hourly_height, recent weeks preliminary), pred_m; surge = wl_m - pred_m"),
+    ("sealevel/9449880/forecast.csv.gz", "NOAA CO-OPS hourly tide prediction at Friday Harbor (MSL datum, m), 1 Jan this year to 13 months ahead: spring-neap watch windows",
+     "pd.read_csv(index_col=0, parse_dates=True); pred_m"),
     ("sealevel_monthly/<STATION>.csv", "NOAA CO-OPS monthly mean sea level since 1980 (MSL datum, m): Neah Bay, Port Angeles, Friday Harbor",
      "columns month, msl_m"),
     ("ndbc/46087/YYYY.csv.gz", "NDBC buoy 46087 Neah Bay: wind dir/speed/gust, waves, pressure, air/water temperature (UTC)", "pd.read_csv(index_col=0, parse_dates=True)"),
@@ -977,7 +996,7 @@ def main():
     BUDGET_S = a.budget_min * 60
     os.makedirs(a.data, exist_ok=True)
     M = load_manifest(a.data)
-    steps = dict(audit=do_audit, refill=do_refill, fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, ndbc=do_ndbc, sandheads=do_sandheads,
+    steps = dict(audit=do_audit, refill=do_refill, fraser=do_fraser, sealevel=do_sealevel, sealevel_monthly=do_sealevel_monthly, tideforecast=do_tideforecast, ndbc=do_ndbc, sandheads=do_sandheads,
                  indices=do_indices, bakun=do_bakun, linep=do_linep, cproof=do_cproof,
                  scalar=do_scalar, adcp=do_adcp, radar=do_radar)
     todo = [s.strip() for s in a.only.split(",") if s.strip()]

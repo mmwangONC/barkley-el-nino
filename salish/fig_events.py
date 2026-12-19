@@ -173,9 +173,142 @@ def fig_jdf_reversals(out):
                 rv_frac_long=round(float(np.mean(np.array(dur) >= 3)) * 100) if dur else None)
 
 
+# ---------------------------------------------------------------- 3. Ideas from the cold-front preprint, tested on ONC radar
+def _section_weights(pos, lo=None, hi=None):
+    """Voronoi widths (km) of points `pos` (km) along a line; ends extended by half a spacing or to lo/hi."""
+    o = np.argsort(pos); p = pos[o]
+    mid = (p[1:] + p[:-1]) / 2
+    a = p[0] - (mid[0] - p[0]) if lo is None else lo
+    b = p[-1] + (p[-1] - mid[-1]) if hi is None else hi
+    return o, np.diff(np.r_[a, mid, b])
+
+
+def fig_sog_sequence_flush(out):
+    """(a) Do storms that follow another storm within 3-8 days push the surface further or recover differently?
+    (b) Surface flushing time of a box off the Fraser mouth from the outward residual flow across its four sides."""
+    from scipy import stats
+    import fig_drivers as D
+    year0 = 2024
+    U, V, lon, lat = D.radar_daily("SOGCS", [2024, 2025, 2026], year0)
+    Uy, Vy = U.loc[str(year0)], V.loc[str(year0)]
+    X = np.hstack([Uy.values, Vy.values]); good = np.isfinite(X).mean(1) >= 0.85
+    Xg = np.where(np.isfinite(X[good]), X[good], np.nanmean(X[good], axis=0))
+    W = D.train_som(Xg); n = U.shape[1]
+    W = W[np.argsort(np.hypot(W[:, :n], W[:, n:]).mean(1))]
+    cls = D.som_classify(W, U, V) + 1
+    w = lib.sandheads_wind()
+    tau = lib.wind_stress(w["WSPD"], w["WDIR"], 0.0) ** 2 + lib.wind_stress(w["WSPD"], w["WDIR"], 90.0) ** 2
+    mag = np.sqrt(tau).resample("D").mean()["2024":"2026"]
+    ev, thr = storms(mag)
+    ev = [t for t in ev if cls.get(t, np.nan) == cls.get(t, np.nan)]
+    base = float(cls.median()); strong = mag > thr
+    rows = []
+    for t in ev:
+        r = np.nan
+        for l in range(1, 13):
+            v = cls.get(t + pd.Timedelta(days=l), np.nan)
+            if v == v and v <= base:
+                r = l; break
+        rows.append(dict(t=t, prior=bool(strong[t - pd.Timedelta(days=8):t - pd.Timedelta(days=3)].any()), stress=float(mag[t]),
+                         on=np.nanmax([cls.get(t + pd.Timedelta(days=k), np.nan) for k in (0, 1)]), rec=r))
+    Sx = pd.DataFrame(rows).set_index("t")
+    A, B = Sx[Sx.prior], Sx[~Sx.prior]
+    p_on = stats.mannwhitneyu(A["on"].dropna(), B["on"].dropna()).pvalue
+    p_rec = stats.mannwhitneyu(A["rec"].dropna(), B["rec"].dropna()).pvalue
+    p_st = stats.mannwhitneyu(A["stress"], B["stress"]).pvalue
+    # plume box flushing time
+    BOX = dict(lon=(-123.55, -123.30), lat=(49.0, 49.2))
+    c_lat = np.mean(BOX["lat"]); kx = 111.32 * np.cos(np.deg2rad(c_lat)); ky = 110.57
+    x = (lon - BOX["lon"][0]) * kx; y = (lat - BOX["lat"][0]) * ky
+    X1 = (BOX["lon"][1] - BOX["lon"][0]) * kx; Y1 = (BOX["lat"][1] - BOX["lat"][0]) * ky
+    inside = (x >= 0) & (x <= X1) & (y >= 0) & (y <= Y1); band = 0.75
+    Qout = np.zeros(len(U)); covs = []
+    for m, nv, pos, Ls in [(x < band, (-1, 0), y, Y1), (x > X1 - band, (1, 0), y, Y1), (y < band, (0, -1), x, X1), (y > Y1 - band, (0, 1), x, X1)]:
+        m = m & inside
+        o, wd = _section_weights(pos[m], 0.0, Ls)
+        vn = ((U.values[:, m] * nv[0] + V.values[:, m] * nv[1])[:, o]) / 100.0
+        covs.append(np.isfinite(vn).mean(1))
+        vf = np.where(np.isfinite(vn), vn, np.nanmean(vn, axis=1, keepdims=True))
+        Qout += (np.clip(vf, 0, None) * wd * 1000).sum(1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        tf = pd.Series(X1 * Y1 * 1e6 / Qout / 86400, index=U.index)
+    tf[np.min(np.vstack(covs), axis=0) < 0.7] = np.nan
+    sday = pd.Series(False, index=tf.index)
+    for t in ev:
+        sday[t:t + pd.Timedelta(days=1)] = True
+    Qf = lib.fraser()["Q"].astype(float).reindex(tf.index)
+    ok = tf.notna() & Qf.notna()
+    terc = pd.qcut(Qf[ok], 3, labels=["low", "middle", "high"])
+    p_fl = stats.mannwhitneyu(tf[sday].dropna(), tf[~sday].dropna()).pvalue
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw=dict(wspace=0.45))
+    rng = np.random.default_rng(1)
+    for i, (G, lab, col) in enumerate([(B, "isolated", S.BLUE), (A, "within 3–8 d\nof another storm", S.ORANGE)]):
+        a.scatter(i + rng.uniform(-0.12, 0.12, len(G)), G["on"] + rng.uniform(-0.12, 0.12, len(G)), s=10, color=col, alpha=0.7)
+        a.plot([i - 0.25, i + 0.25], [G["on"].median()] * 2, color="k", lw=1.5)
+    a.set_xticks([0, 1]); a.set_xticklabels([f"isolated\n(n = {len(B)})", f"after another storm\n(n = {len(A)})"], fontsize=7)
+    a.set_ylabel("SOM state on storm day (1 weak … 6 strong)"); a.set_ylim(0.5, 6.5)
+    a.set_title(f"Preceded storms: p = {p_on:.2f} (state), {p_rec:.2f} (recovery)", fontsize=8.5); S.letter(a, "a")
+    data = [tf[ok][terc == k].dropna().values for k in ["low", "middle", "high"]] + [tf[sday].dropna().values]
+    bp = b.boxplot(data, widths=0.55, showfliers=False, patch_artist=True)
+    for patch, col in zip(bp["boxes"], [S.BAND, S.BAND, S.BAND, "#f6d7b8"]):
+        patch.set_facecolor(col)
+    for med in bp["medians"]:
+        med.set_color("k")
+    b.set_xticks([1, 2, 3, 4]); b.set_xticklabels(["low", "middle", "high", "storm\ndays"], fontsize=7)
+    b.set_xlabel("Fraser discharge (terciles)", fontsize=7.5); b.set_ylabel("Surface flushing time (days)")
+    b.set_title(f"Box off the Fraser mouth, {X1:.0f} × {Y1:.0f} km, {int(tf.notna().sum())} days", fontsize=8.5); S.letter(b, "b")
+    S.save(fig, os.path.join(out, "fig_sog_sequence_flush.png"))
+    return dict(sq_n_prior=len(A), sq_n_iso=len(B), sq_on_prior=f"{A['on'].mean():.1f}", sq_on_iso=f"{B['on'].mean():.1f}", sq_p_on=f"{p_on:.2f}",
+                sq_rec_prior=f"{A['rec'].median():.0f}", sq_rec_iso=f"{B['rec'].median():.0f}", sq_p_rec=f"{p_rec:.2f}",
+                sq_st_prior=f"{A['stress'].median():.3f}", sq_st_iso=f"{B['stress'].median():.3f}", sq_p_st=f"{p_st:.2f}",
+                fl_box=f"{X1:.0f} × {Y1:.0f} km", fl_n=int(tf.notna().sum()), fl_med=f"{tf.median():.1f}", fl_q25=f"{tf.quantile(.25):.1f}", fl_q75=f"{tf.quantile(.75):.1f}",
+                fl_low=f"{tf[ok][terc == 'low'].median():.2f}", fl_high=f"{tf[ok][terc == 'high'].median():.2f}",
+                fl_storm=f"{tf[sday].median():.2f}", fl_other=f"{tf[~sday].median():.2f}", fl_p=f"{p_fl:.2f}")
+
+
+def fig_jdf_section(out):
+    """Surface transport per metre of depth across a cross-strait section of Juan de Fuca Strait (JFCS), Voronoi-weighted."""
+    import fig_drivers as D
+    U, V, lon, lat = D.radar_daily("JFCS", list(range(2020, pd.Timestamp.now().year + 1)), 2024, cov=0.6)
+    c_lat, c_lon = np.mean(lib.JDF_BOX["lat"]), np.mean(lib.JDF_BOX["lon"])
+    kx = 111.32 * np.cos(np.deg2rad(c_lat)); ky = 110.57
+    x = (lon - c_lon) * kx; y = (lat - c_lat) * ky
+    ang = np.deg2rad(lib.JDF_AXIS); ea = np.array([np.sin(ang), np.cos(ang)])
+    al = x * ea[0] + y * ea[1]; cr = -x * ea[1] + y * ea[0]
+    sel = np.abs(al) < 1.2
+    o, wd = _section_weights(cr[sel])
+    vn = ((U.values[:, sel] * ea[0] + V.values[:, sel] * ea[1])[:, o]) / 100.0
+    good = np.isfinite(vn).mean(1) >= 0.7
+    vf = np.where(np.isfinite(vn), vn, np.nanmean(vn, axis=1, keepdims=True))
+    Q = pd.Series(np.where(good, (vf * wd * 1000).sum(1), np.nan), index=U.index)          # m2/s (per metre of depth)
+    L = float(wd.sum())
+    box = lib.subtidal_daily(lib.jdf_outflow_hourly("box")["along"])
+    r = pd.concat([Q, box], axis=1).dropna().corr().iloc[0, 1]
+    mon = Q.groupby(Q.index.month).mean()
+    nov = Q[Q.index.month == 11]; novy = nov.groupby(nov.index.year).agg(["mean", "count"]); novy = novy[novy["count"] >= 20]["mean"]
+    yr = pd.Timestamp.now().year
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.8), gridspec_kw=dict(wspace=0.4, width_ratios=[1.6, 1]))
+    q7 = Q.rolling(7, center=True, min_periods=4).mean()
+    for y_ in sorted(set(Q.index.year)):
+        z = q7[str(y_)]
+        a.plot(z.index.dayofyear, z.values / L, color=S.RED if y_ == yr else S.BAND, lw=1.3 if y_ == yr else 0.7, label=str(y_) if y_ == yr else None)
+    a.plot(mon.index * 30.4 - 15, mon.values / L, "o-", color=S.CLIM, ms=3, lw=1, label="monthly mean, all years")
+    a.axhline(0, color=S.GREY, lw=0.6); a.set_xlabel("Day of year"); a.set_ylabel("Seaward transport (m²/s per km)")
+    a.set_title(f"Across a {L:.0f} km section, 7-day means", fontsize=8.5); a.legend(fontsize=6.5); S.letter(a, "a")
+    b.bar(novy.index, novy.values / L, color=[S.RED if y_ == yr else S.BLUE for y_ in novy.index], width=0.7)
+    b.set_ylabel("November mean (m²/s per km)"); b.set_title("November, by year", fontsize=8.5); b.tick_params(axis="x", labelsize=7); S.letter(b, "b")
+    S.save(fig, os.path.join(out, "fig_jdf_section.png"))
+    rk = int((novy <= novy.get(yr, np.nan)).sum()) if yr in novy.index else None
+    return dict(sec_L=f"{L:.0f}", sec_ncell=int(sel.sum()), sec_mean=f"{Q.mean() / L:.0f}", sec_r=f"{r:.2f}",
+                sec_max_month=pd.Timestamp(2001, int(mon.idxmax()), 1).strftime("%B"), sec_max=f"{mon.max() / L:.0f}",
+                sec_min_month=pd.Timestamp(2001, int(mon.idxmin()), 1).strftime("%B"), sec_min=f"{mon.min() / L:.0f}",
+                sec_nov=f"{novy.get(yr, np.nan) / L:.0f}", sec_nov_rank=({1: "lowest", 2: "second lowest", 3: "third lowest"}.get(rk, f"{rk}th lowest") if rk else "—"), sec_vel=f"{Q.mean() / L / 10:.1f}", sec_nov_n=len(novy), sec_days=int(Q.notna().sum()))
+
+
 def build(out):
     M = {}
-    for f in (fig_sog_recovery, fig_jdf_reversals):
+    for f in (fig_sog_recovery, fig_jdf_reversals, fig_sog_sequence_flush, fig_jdf_section):
         try:
             M.update(f(out))
         except Exception as e:

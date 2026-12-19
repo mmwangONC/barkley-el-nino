@@ -19,8 +19,8 @@ TOK=os.environ["ONC_TOKEN"]; B="https://data.oceannetworks.ca/api"; S=requests.S
 SITES={"FGPPN":("Folger Pinnacle",25),"FGPD":("Folger Deep",96),"NCBC":("Barkley Upper Slope",396),
        "BACND":("Barkley Node",643),"BACAX":("Barkley Canyon Axis",985)}
 TODAY=pd.Timestamp(dt.datetime.utcnow().date())
-P4=pickle.load(open("p4_clim.pkl","rb"))["clim"]
-GL=pickle.load(open("glider_note.pkl","rb"))
+P4=pickle.load(open("barkley/p4_clim.pkl","rb"))["clim"]
+GL=pickle.load(open("barkley/glider_note.pkl","rb"))
 
 def fetch(lc,cat,y0=2009):
     out=[]

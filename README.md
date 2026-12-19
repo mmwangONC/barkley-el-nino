@@ -36,6 +36,7 @@ Networks Canada. Other sources keep their own terms (see the Data for users page
 ## Questions and ideas
 
 Planning a study with these records, found a problem, or have an idea? Please [open an issue](https://github.com/mmwangONC/barkley-el-nino/issues).
+Scientific contact: Manman Wang, HF radar and physical oceanography, Ocean Networks Canada.
 
 ## How it is built
 
@@ -43,6 +44,11 @@ Planning a study with these records, found a problem, or have an idea? Please [o
 |---|---|
 | `fetch_onc_data.py` | Downloads ONC and public data onto the `data` branch (GitHub Actions workflow `fetch-onc-data`, Mondays and Thursdays). |
 | `salish/` | Analysis and figure code (`fig_*.py`), page sources (`pages/`), news and literature tables (`news/`) and the site builder (`build_site.py`). |
+| `generate_site.py`, `barkley/` | The Barkley Slope El Niño page at the site root (workflow `weekly-update`, Mondays) and its static inputs. |
 | `docs/` | The built website, served by GitHub Pages. |
 
 To build the site locally: `SALISH_DATA=<path to a checkout of the data branch> python salish/build_site.py`.
+
+## Licence
+
+Code: MIT (see `LICENSE`). Data: as licensed by each provider; ONC data CC-BY 4.0.

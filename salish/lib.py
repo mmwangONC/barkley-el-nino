@@ -269,3 +269,26 @@ def site_xy(code, snap_km=1.5):
             best = (d[j], lo[j], la[j])
     _SITE_XY[code] = (x, y) if inside or best[0] > snap_km else (best[1], best[2])
     return _SITE_XY[code]
+
+
+def neap_days():
+    """Neap tides at Friday Harbor (Haro Strait): minima of the semidiurnal-band envelope of the NOAA tide prediction,
+    from the yearly files plus the 13-month forecast (fetch step 'tideforecast'). Same envelope as fig_deep.fig_straining."""
+    import glob
+    from scipy import signal as sg
+    base = os.path.join(DATA, "sealevel", "9449880")
+    parts = [pd.read_csv(f, index_col=0, parse_dates=True)["pred_m"] for f in sorted(glob.glob(os.path.join(base, "2*.csv.gz")))]
+    fp = os.path.join(base, "forecast.csv.gz")
+    if os.path.exists(fp):
+        parts.append(pd.read_csv(fp, index_col=0, parse_dates=True)["pred_m"])
+    if not parts:
+        return pd.DatetimeIndex([])
+    P = pd.concat(parts).sort_index()
+    P = P[~P.index.duplicated(keep="last")].interpolate(limit=6).dropna()
+    sos = sg.butter(4, [1.7 / 24, 2.3 / 24], btype="band", fs=1.0, output="sos")
+    sd = pd.Series(sg.sosfiltfilt(sos, P.values - P.mean()), index=P.index)
+    env = np.sqrt((sd ** 2).rolling(25, center=True).mean()).resample("D").mean()
+    mn = env.rolling(11, center=True).min()
+    nd = env.index[(env == mn) & env.notna()]
+    keep = [t for i, t in enumerate(nd) if i == 0 or (t - nd[i - 1]).days > 7]
+    return pd.DatetimeIndex(keep)
