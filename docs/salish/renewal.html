@@ -78,10 +78,36 @@ decade (p = 0.74), indistinguishable from zero.</p>
 <h3>Comparison with published work and caveats</h3>
 <p>Our detector finds most events in June–September and few in spring. Masson (2002) found a distinct late-winter–spring renewal season. A detector based on density
 increases favours the denser summer–autumn intrusions: the cold spring water need not raise σθ as sharply at 300 m. Detection settings (smoothing, the 10 %
-threshold) change the count, so the event list is indicative, not a catalogue. <a href="https://doi.org/10.4319/lo.2014.59.1.0211">Johannessen et al. (2014)</a>
+threshold) change the count, so this event list is indicative. The event catalogue of Section 2b uses a threshold that adapts to the
+background variability and finds spring and autumn events in similar numbers; it is the one used for the 2027 watch. <a href="https://doi.org/10.4319/lo.2014.59.1.0211">Johannessen et al. (2014)</a>
 documented a multi-decadal decline of deep-water oxygen in the Strait of Georgia. They also argued that vigorous mixing in Haro Strait buffers the deep basin
 against low-oxygen shelf water. Over 2008–2026 the 300 m minima show no significant trend. This is one site and an 18-year record, too short to test their
 multi-decadal decline.</p>
+
+<h2>2b. Renewal event catalogue and the neap tide</h2>
+<figure><img src="fig/fig_renewal_events.png" alt="Renewal events and neap tides"><figcaption><b>Figure 5.2b.</b> (a) Daily σθ at 300 m (SCVIP) minus its
+31-day running median over the last three years, the detection threshold, detected events (blue: spring, February–July; orange: autumn, August–January) and neap
+tides at Friday Harbor (grey). (b) Days from the preceding neap tide to each event's onset, Jul 2010–present; dashed: the count expected if events were
+unrelated to the tide. (c) Spring events per year; red: years after an El Niño; pale: years with 60–80 % of spring days.</figcaption></figure>
+<h3>Methods</h3>
+<p>An event starts on a day when daily σθ rises more than three robust standard deviations above its 31-day running median (robust SD: 1.4826 times the
+365-day running median absolute deviation); days less than 8 days apart belong to one event. For each event the temperature and oxygen change over the next
+5 days is measured against their own 31-day running medians. Neap tides are the minima of the semidiurnal-band envelope of the NOAA tide prediction at Friday
+Harbor in Haro Strait, the same envelope as Section 6; for 2027 the NOAA forecast is used. Years with less than 60 % of spring days (here 2009, 2021, 2023)
+are left out of the counts; the CTD record before mid-2010 is removed by the quality check of Section 2. The full event table is published as
+<a href="fig/data/renewal_events.csv">renewal_events.csv</a> and is rebuilt at every update.</p>
+<h3>Results</h3>
+<p>The detector finds 105 events since Jul 2010, 54 of them in spring. 82 % of them start 0–3 days after a neap tide,
+against about 27 % if timing were unrelated to the tide, and consecutive spring events are a median 28 days apart: about every second neap tide.
+Both results reproduce <a href="https://doi.org/10.1006/ecss.2001.0833">Masson (2002)</a> from an independent, 16-year record. A typical spring has
+4 events (range 3–4 over 11 complete springs), each raising oxygen at 300 m by a median
+0.30 mL/L over five days.</p>
+<p>Spring 2010, after the moderate 2009–10 El Niño, had a single event in the 64 % of spring days with data, consistent with the failed renewal
+reported by Johannessen et al. (2014). Spring 2016 had 4 events, a normal number, and they raised oxygen more than usual (median
+0.50 mL/L): in 2016 the renewal pulses came on schedule, but they started from water that was unusually light, warm and low in oxygen, so the
+May–June oxygen stayed below normal. The number of events alone does not decide the refill. The most recent event was on 20 Oct 2026 (autumn).</p>
+<p><b>For 2027.</b> Spring 2027 events so far: none yet. The next neap tides at Friday Harbor are 02 Jan, 17 Jan, 01 Feb, 15 Feb, 02 Mar, 16 Mar, 31 Mar, 14 Apr; events, if they come, are most
+likely 0–3 days after these dates.</p>
 
 <h2>3. Upwelling at the shelf: the Bakun index</h2>
 <figure><img src="fig/fig_bakun.png" alt="Bakun">
@@ -145,4 +171,4 @@ more than 300 days of data; least-squares trend of the minima over complete year
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data each week; the interpretation was written by hand on the date shown on each page.
-Built 2026-12-19 04:15 UTC.</p></body></html>
+Built 2026-12-19 04:50 UTC.</p></body></html>

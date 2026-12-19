@@ -59,7 +59,7 @@ straight from the web, for example the 2026 Strait of Georgia deep CTD record:</
 <pre style="background:#f6f8fb;padding:10px;font-size:13px;overflow-x:auto">import pandas as pd
 url = "https://raw.githubusercontent.com/mmwangONC/barkley-el-nino/data/scalar/SCVIP_CTD/2026.csv.gz"
 ctd = pd.read_csv(url, index_col=0, parse_dates=True)   # hourly, UTC, columns 'sensor[unit]'</pre>
-<p>The full list of files, variables and formats is in <code>DATA_CATALOG.md</code> on the <code>data</code> branch.</p>
+<p>The full list of files, variables and formats is in <code>DATA_CATALOG.md</code> on the <code>data</code> branch. Derived products are also published with the site and rebuilt at every update, for example the <a href="fig/data/renewal_events.csv">catalogue of deep-water renewal events</a> at 300 m in the Strait of Georgia (onset, density jump, temperature and oxygen change, days after neap tide).</p>
 <p><b>Full archive.</b> Every ONC record, at full resolution and with ONC's quality flags, is available through
 <a href="https://data.oceannetworks.ca">Oceans 3.0</a> (free account and API token), either interactively or through the
 Oceans 3.0 API (documented on the Oceans 3.0 site):</p>
@@ -73,8 +73,10 @@ r = requests.get("https://data.oceannetworks.ca/api/scalardata/location", params
 <li>ONC data: © Ocean Networks Canada, licensed CC-BY 4.0. Cite the dataset DOI shown for each instrument in Oceans 3.0 Data Search, and
 acknowledge Ocean Networks Canada.</li>
 <li>Other sources on this site (NOAA, ECCC, DFO, C-PROOF) keep their own terms; see the table in section 5.</li>
-<li>Questions, ideas or a planned study using these records: open an issue on this repository on GitHub, or contact the ONC HF-radar and
-physical-oceanography team through <a href="https://www.oceannetworks.ca">oceannetworks.ca</a>. We are glad to help new users get started.</li>
+<li>Questions, ideas or a planned study using these records: open an <a href="https://github.com/mmwangONC/barkley-el-nino/issues">issue on this
+repository</a>, or contact the scientific contact for these pages, Manman Wang (HF radar and physical oceanography, Ocean Networks Canada), through
+<a href="https://www.oceannetworks.ca">oceannetworks.ca</a>. We are glad to help new users get started.</li>
+<li>The analysis code on this site is open (MIT licence) and can be reused for other regions.</li>
 </ul>
 
 <h2>5. Maps and coverage</h2>
@@ -123,4 +125,4 @@ fortnightly cycle.</li>
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data each week; the interpretation was written by hand on the date shown on each page.
-Built 2026-12-19 04:15 UTC.</p></body></html>
+Built 2026-12-19 04:50 UTC.</p></body></html>
