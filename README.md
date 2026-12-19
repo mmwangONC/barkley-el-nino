@@ -36,7 +36,7 @@ Networks Canada. Other sources keep their own terms (see the Data for users page
 ## Questions and ideas
 
 Planning a study with these records, found a problem, or have an idea? Please [open an issue](https://github.com/mmwangONC/barkley-el-nino/issues).
-Scientific contact: Manman Wang, HF radar and physical oceanography, Ocean Networks Canada.
+Scientific contact: Manman Wang, HF radar and physical oceanography, Ocean Networks Canada ([manmanw@uvic.ca](mailto:manmanw@uvic.ca)).
 
 ## How it is built
 
