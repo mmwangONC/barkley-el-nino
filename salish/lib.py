@@ -141,7 +141,9 @@ def fraser():
 
 
 def sealevel(station):
-    fs = sorted(glob.glob(os.path.join(DATA, "sealevel", str(station), "*.csv.gz")))
+    # yearly files only: Friday Harbor also holds forecast.csv.gz (prediction only, no water level), which overlaps the
+    # current year and, when read here, replaced about half of the 2026 observed hours with NaN (fixed 19 Dec 2026)
+    fs = sorted(glob.glob(os.path.join(DATA, "sealevel", str(station), "[12][0-9][0-9][0-9].csv.gz")))
     if not fs:
         return None
     X = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True) for f in fs]).sort_index()
