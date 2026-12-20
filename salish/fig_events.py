@@ -267,8 +267,8 @@ def fig_sog_sequence_flush(out):
                 fl_storm=f"{tf[sday].median():.2f}", fl_other=f"{tf[~sday].median():.2f}", fl_p=f"{p_fl:.2f}")
 
 
-def fig_jdf_section(out):
-    """Surface transport per metre of depth across a cross-strait section of Juan de Fuca Strait (JFCS), Voronoi-weighted."""
+def jdf_section_daily():
+    """Daily seaward surface transport per metre of depth (m2/s) across the central JFCS section, its length L (km) and cell count."""
     import fig_drivers as D
     U, V, lon, lat = D.radar_daily("JFCS", list(range(2020, pd.Timestamp.now().year + 1)), 2024, cov=0.6)
     c_lat, c_lon = np.mean(lib.JDF_BOX["lat"]), np.mean(lib.JDF_BOX["lon"])
@@ -282,7 +282,12 @@ def fig_jdf_section(out):
     good = np.isfinite(vn).mean(1) >= 0.7
     vf = np.where(np.isfinite(vn), vn, np.nanmean(vn, axis=1, keepdims=True))
     Q = pd.Series(np.where(good, (vf * wd * 1000).sum(1), np.nan), index=U.index)          # m2/s (per metre of depth)
-    L = float(wd.sum())
+    return Q, float(wd.sum()), int(sel.sum())
+
+
+def fig_jdf_section(out):
+    """Surface transport per metre of depth across a cross-strait section of Juan de Fuca Strait (JFCS), Voronoi-weighted."""
+    Q, L, ncell = jdf_section_daily()
     box = lib.subtidal_daily(lib.jdf_outflow_hourly("box")["along"])
     r = pd.concat([Q, box], axis=1).dropna().corr().iloc[0, 1]
     mon = Q.groupby(Q.index.month).mean()
@@ -300,7 +305,7 @@ def fig_jdf_section(out):
     b.set_ylabel("November mean (m²/s per km)"); b.set_title("November, by year", fontsize=8.5); b.tick_params(axis="x", labelsize=7); S.letter(b, "b")
     S.save(fig, os.path.join(out, "fig_jdf_section.png"))
     rk = int((novy <= novy.get(yr, np.nan)).sum()) if yr in novy.index else None
-    return dict(sec_L=f"{L:.0f}", sec_ncell=int(sel.sum()), sec_mean=f"{Q.mean() / L:.0f}", sec_r=f"{r:.2f}",
+    return dict(sec_L=f"{L:.0f}", sec_ncell=ncell, sec_mean=f"{Q.mean() / L:.0f}", sec_r=f"{r:.2f}",
                 sec_max_month=pd.Timestamp(2001, int(mon.idxmax()), 1).strftime("%B"), sec_max=f"{mon.max() / L:.0f}",
                 sec_min_month=pd.Timestamp(2001, int(mon.idxmin()), 1).strftime("%B"), sec_min=f"{mon.min() / L:.0f}",
                 sec_nov=f"{novy.get(yr, np.nan) / L:.0f}", sec_nov_rank=({1: "lowest", 2: "second lowest", 3: "third lowest"}.get(rk, f"{rk}th lowest") if rk else "—"), sec_vel=f"{Q.mean() / L / 10:.1f}", sec_nov_n=len(novy), sec_days=int(Q.notna().sum()))

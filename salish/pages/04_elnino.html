@@ -23,7 +23,7 @@ the PDO averaged {{PDO_2026_mean}} in 2026 against {{PDO_2015_mean}} in 2015. Th
 cool-phase North Pacific. The Blob was a basin-scale North Pacific warming with a positive PDO
 (<a href="https://doi.org/10.1002/2015gl063306">Bond et al. 2015</a>†; <a href="https://doi.org/10.1038/nclimate3082">Di Lorenzo &amp; Mantua 2016</a>†).</p>
 <h3>Comparison with published work</h3>
-<p>The ENSO link to the northeast Pacific coastal ocean is partial. <a href="https://doi.org/10.1002/2017jc013094">Fiedler &amp; Mantua (2017)</a>† show that much
+<p>The ENSO link to the northeast Pacific coastal ocean is partial. <a href="https://doi.org/10.1002/2017jc013094">Fiedler &amp; Mantua (2017)</a> show that much
 of the California Current's interannual variability is set by regional atmospheric forcing rather than by ENSO: about 42 % of winter coastal SST variance is
 shared with ENSO, and 5 of the 8 El Niños of 1950–2014 brought no California Current warm event. This is why the rest of this page tests the local
 observations directly instead of inferring the response from the index.</p>
@@ -44,7 +44,7 @@ r = {{ctw_r}} (p = {{ctw_p}}, {{ctw_n}} gauges), equivalent to a poleward progre
 <p>Poleward propagation of El Niño sea-level anomalies along the North American coast, as coastal-trapped signals, is well established
 (<a href="https://doi.org/10.1175/1520-0485(1980)010%3C0557:otsado%3E2.0.co;2">Enfield &amp; Allen 1980</a>†;
 <a href="https://doi.org/10.1175/1520-0485(1982)012%3C0757:mmslva%3E2.0.co;2">Chelton &amp; Davis 1982</a>†). The speed here is that of the envelope of the
-daily, 7-day-smoothed anomaly. It is not the phase speed of individual free waves. Local winds along the coast (storms in early and mid-November) also contribute
+daily, 7-day-smoothed anomaly. It is not the phase speed of individual free waves. The lag of the 30-day residual between Crescent City and Neah Bay ({{pw_cc_lag}} days over about 700 km, Section 2b) implies a faster propagation, about {{pw_cc_kmd}} km/day ({{pw_cc_ms}} m/s), close to the 2–2.7 m/s of coastal-trapped waves in reanalysis studies (<a href="https://doi.org/10.1029/2020JC016227">Ray et al. 2020</a>; <a href="https://doi.org/10.1029/2021JC017892">Amaya et al. 2022</a>); the envelope of the 2026 peaks moves more slowly because storms along the coast set the timing of the peaks. Local winds along the coast (storms in early and mid-November) also contribute
 to the peaks, so the timing mixes remote propagation and local forcing. The fit uses ten points and should be read as order-of-magnitude.</p>
 
 <div class="card">
@@ -56,7 +56,7 @@ that is, to the ocean route). The <i>atmospheric</i> route is the teleconnection
 warm air to the coast (<a href="https://doi.org/10.1175/1520-0442(2002)015%3C2205:tabtio%3E2.0.co;2">Alexander et al. 2002</a>†). North of the Columbia River a regional
 model attributes most El Niño coastal sea level to local winds and runoff rather than to the remote wave
 (<a href="https://doi.org/10.1016/j.dsr2.2009.02.005">Hermann et al. 2009</a>†), and the 2015–16 event showed that the two routes are hard to separate
-(<a href="https://doi.org/10.1002/2016GL069716">Jacox et al. 2016</a>†). On this site we use four tests together: (1) poleward propagation along the gauges
+(<a href="https://doi.org/10.1002/2016GL069716">Jacox et al. 2016</a>). On this site we use four tests together: (1) poleward propagation along the gauges
 (Fig. 4.2); (2) what is left of local sea level after air pressure and regional wind are removed (Fig. 4.2b); (3) whether isopycnals offshore are pushed
 down, and whether the water on them is warmer, that is, of different origin (Fig. 4.2c); (4) the response inside the strait (Sections 3–5).</div>
 
@@ -72,6 +72,7 @@ index anomaly at 48°N 125°W passed through a {{pw_tau}}-day exponential memory
 (<a href="https://doi.org/10.1175/1520-0485(1982)012%3C0757:mmslva%3E2.0.co;2">Chelton &amp; Davis 1982</a>†). The wind part uses the Bakun index because it
 measures the alongshore wind over the shelf rather than at one buoy. Its memory was chosen as the e-folding time that best explains the pressure-corrected
 anomaly over 2008–25: {{pw_tau}} days (r = {{pw_r}}, n = {{pw_n}} days; negative because downwelling, a negative Bakun index, raises coastal sea level).
+The pressure coefficient is fixed at the static value rather than fitted. A coefficient fitted to monthly means at Neah Bay is about −2 cm/hPa (<a href="https://digital.lib.washington.edu/researchworks/bitstreams/6e0da75f-e633-46bd-ae25-a418a132e452/download">Roden 1966</a>: −1.7 to −2.3 cm/mb for 1935–63; {{pw_ibfit_m}} cm/hPa here for 2008–25, {{pw_ibfit_d}} cm/hPa from daily values), about twice the static value, because storm winds and low pressure arrive together; fixing the static value keeps that wind effect in the wind term.
 Air pressure and wind together explain {{pw_r2}} % of the daily variance of the anomaly in 2008–25. The residual contains what arrives from elsewhere along the
 coast or from offshore, plus local steric and runoff effects that the model does not include.</p>
 <h3>Results</h3>
@@ -85,13 +86,23 @@ with r = {{pw_cc_r}} at a lag of {{pw_cc_lag}} days, as expected if much of it i
 <p>Both routes are visible, and on different time scales. The slow rise from September, which the local weather does not explain and which is coherent with
 gauges to the south, is the oceanic route. "Oceanic" here means arriving along the coast from the south: it can include coastal-trapped
 waves forced by winds off California and Oregon as well as signals of equatorial origin
-(<a href="https://doi.org/10.1007/s10712-019-09535-x">Hughes et al. 2019</a>†; on this shelf, summer anomalies are better explained by such remote forcing and
-winter ones by the local wind: <a href="https://doi.org/10.1002/2015JC011424">Hickey et al. 2016</a>†). The November peak, the part that produced the largest anomalies and the outflow reversals (Section 4), was
+(<a href="https://doi.org/10.1007/s10712-019-09535-x">Hughes et al. 2019</a>; on this shelf, summer anomalies are better explained by such remote forcing and
+winter ones by the local wind: <a href="https://doi.org/10.1002/2015JC011424">Hickey et al. 2016</a>). The November peak, the part that produced the largest anomalies and the outflow reversals (Section 4), was
 driven by the winds of the November storms, the atmospheric route, as <a href="https://doi.org/10.1016/j.dsr2.2009.02.005">Hermann et al. (2009)</a>† found for
 this coast in their model. ONC's 17 November 2026 news release attributed about 15 cm of a 25 cm anomaly at Bamfield and Tofino to coastal-trapped waves after
 correcting for local wind and air pressure; its method was not given. Our residual at Neah Bay is smaller (about 10 cm). The two are not directly comparable
-(different gauges, windows and wind corrections), and the regression can assign to the wind some remote signal that happens to arrive with the storms,
-so our residual is better read as a lower bound on the remote part.</p>
+(different gauges, windows and wind corrections).</p>
+<h3>Does the wind response depend on period?</h3>
+<figure><img src="fig/fig_pathway_bands.png" alt="Wind gain by period band">
+<figcaption><b>Figure 4.2b-2.</b> (a) Gain of the pressure-corrected Neah Bay sea-level anomaly on the Bakun index anomaly in three period bands (cross-spectral,
+Welch, 360-day segments, 2008–25; blue) and the gain of the {{pw_tau}}-day memory model used above in the same bands (grey). (b) Squared coherence in each band.</figcaption></figure>
+<p>The sea-level response to the alongshore wind grows with period along this coast (<a href="https://doi.org/10.1175/JPO2972.1">Ryan &amp; Noble 2006</a>†). It does so here as well: the observed gain rises from
+{{pb_g1}} cm per Bakun unit at 2–10 days to {{pb_g2}} at 10–30 days and {{pb_g3}} at 30–120 days, with squared coherence {{pb_c1}}, {{pb_c2}} and {{pb_c3}}.
+The {{pw_tau}}-day memory reproduces this rise ({{pb_m1}}, {{pb_m2}} and {{pb_m3}}), because an exponential memory passes slow wind variations more fully than fast
+ones. A second, {{pb_tau2}}-day memory adds almost nothing (explained variance of the pressure-corrected anomaly {{pb_r2_1}} % with one memory,
+{{pb_r2_2}} % with two) and moves the 15 October – 15 December 2026 residual from {{pb_au1}} to {{pb_au2}} cm. The residual is therefore not inflated by wind at long periods. The main remaining bias runs the other way: the
+regression can assign to the wind some remote signal that happens to arrive with the storms, so the residual is more likely too low than too high as a measure
+of the remote part.</p>
 
 <h2>2c. Offshore: isopycnals pushed down along Line P</h2>
 <figure><img src="fig/fig_offshore.png" alt="Line P gliders and P4">
@@ -113,10 +124,10 @@ in November 2026, and saltier, which they read as water carried north from farth
 poleward California Undercurrent (<a href="https://doi.org/10.1029/2024JC021995">Han 2025</a>†) and with the warm deep water recorded at Barkley Canyon (see the
 Barkley page). Offshore along Line P we see the depression without the warming. A depression that reaches 900 km offshore cannot be a coastal-trapped wave that
 arrived this autumn (westward Rossby-wave spreading from the coast at these latitudes takes years over that distance: first-mode baroclinic Rossby waves travel at about 1 cm/s here;
-<a href="https://doi.org/10.1007/s10712-019-09535-x">Hughes et al. 2019</a>†), so wind-driven (Ekman) pumping or a basin-scale
-anomaly must contribute there; we have not yet tested which. The glider baseline is short (two autumns, and autumn 2023 was itself an El Niño onset), so panel (c)
+<a href="https://doi.org/10.1007/s10712-019-09535-x">Hughes et al. 2019</a>), so wind-driven (Ekman) pumping or a basin-scale
+anomaly must contribute there; we have not yet tested which. The sign matters for that test: the deeper Aleutian Low of El Niño winters gives cyclonic wind-stress curl over the central Gulf of Alaska, which raises isopycnals there (<a href="https://psl.noaa.gov/psd1/pubs/2005/details/capotondi_01abs.html">Capotondi et al. 2005</a>†; at Station P a local Ekman-pumping model reproduces the annual pycnocline depth with r = 0.77, <a href="https://doi.org/10.1175/1520-0485(2002)032%3C3207:LFPDVA%3E2.0.CO;2">Cummins &amp; Lagerloef 2002</a>†), so the Ekman explanation needs an anticyclonic curl anomaly along Line P in 2026. The glider baseline is short (two autumns, and autumn 2023 was itself an El Niño onset), so panel (c)
 and its 50-year ship record carry the comparison. <b>Testable expectation:</b> if 2026–27 follows 1997–98, the 26.6 surface at P4 should deepen further, towards
-340–360 m, in January–February 2027; the February Line P cruise and the gliders will test this.</p>
+340–360 m, in January–February 2027; the February Line P cruise and the gliders will test this. Off California the isopycnal depression of strong El Niños peaked in December–January and winter isopycnal depth tracked Niño-3.4 with r ≈ 0.8, but 2015–16 was about 1σ shallower than that relation predicts (<a href="https://doi.org/10.1002/2016GL069716">Jacox et al. 2016</a>). In a 1979–2017 reanalysis, temperature on σθ 26.4 off Washington and Oregon followed Niño-3 by about 4 months and the spice of the water off northern California by about 6 months (<a href="https://doi.org/10.1029/2020JC016227">Ray et al. 2020</a>), so the warming on the slope may peak in spring 2027 rather than now.</p>
 
 <h2>3. The Juan de Fuca surface outflow in 2026</h2>
 <figure><img src="fig/fig_jdf_outflow_2026.png" alt="JdF outflow 2026">
@@ -193,12 +204,14 @@ outflow of {{cs_pred_nb}} cm/s. The cross-strait difference was {{cs_dx_2026}} c
 {{cs_pred_dx}} cm/s. The observed autumn mean was {{cs_out_2026}} cm/s, close to the cross-strait predictor and far from the mouth-sea-level one. On daily, 15-day and monthly time scales the
 correlation between the outflow and the cross-strait difference is weaker: r = {{cs_r_daily}}, {{cs_r15}} and {{cs_rm}}.</p>
 <h3>Comparison with published work and caveats</h3>
-<p><a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a> shows that the surface transport in Juan de Fuca Strait is close to geostrophic
-balance with the cross-strait sea-level difference at the lowest resolved frequencies (r = 0.64–0.76). Our autumn-mean result agrees. The weaker daily and
+<p><a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a> found that the daily surface-layer transport across central Juan de Fuca Strait (ONC radar, 2020–24) correlates with the Victoria − Port Angeles
+sea-level difference (|r| = 0.64–0.76, the transport leading by about one day), and that at periods longer than about 50 days the admittance approaches the
+geostrophic value f/g with the geostrophic phase (Section 5c repeats that test). Correlations with either gauge alone were weaker (0.40–0.56), and the anomalies
+at the two gauges correlate at r = 0.98, consistent with a regional signal that raises both shores together. Our autumn-mean result agrees. The weaker daily and
 monthly correlations here come largely from a mismatch in definitions: the sea-level difference in this figure is observed minus
 predicted tide, and the NOAA prediction contains the annual and semi-annual constituents, so the seasonal cycle is removed from sea level but stays in the
 outflow. With observed water level in both gauges the monthly correlation is much higher (Section 5b). Two gauges inside the eastern strait are an imperfect measure of the slope across the radar box, and the radar measures
-the top ~1 m, not the transport of the whole outflow layer.</p>
+roughly the top metre (effective depth about 0.75 m at 16 MHz; <a href="https://doi.org/10.5194/essd-17-937-2025">Tran et al. 2025</a>), not the transport of the whole outflow layer.</p>
 
 <h2>5b. A month-by-month geostrophic test</h2>
 <figure><img src="fig/fig_crossstrait_monthly.png" alt="Monthly outflow against cross-strait sea-level difference">
@@ -207,28 +220,55 @@ the top ~1 m, not the transport of the whole outflow layer.</p>
 orange May–October, red 2026). (a) With the seasonal cycle; (b) anomalies from each calendar month's mean. Solid: principal-axis fit; dotted: the geostrophic
 expectation. (c) Mean seasonal cycle of both series.</figcaption></figure>
 <h3>Methods</h3>
-<p>This test follows a 19-year HF-radar study of the Soya Warm Current (<a href="https://doi.org/10.1007/s10872-024-00724-w">Ebuchi et al. 2024</a>†), which compared
+<p>This test follows a 19-year HF-radar study of the Soya Warm Current (<a href="https://doi.org/10.1007/s10872-024-00724-w">Ebuchi et al. 2024</a>), which compared
 monthly radar currents with the sea-level difference between two tide gauges. Monthly means, not autumn means, give a sample large enough to fit. The sea-level
 difference uses observed water level: the NOAA tidal prediction includes the annual and semi-annual constituents, so subtracting it (as in Fig. 4.5) removes the
 seasonal cycle from sea level but not from the current. Both series carry errors, so the slope is the principal axis (total least squares), in cm/s of outflow per
 cm of sea-level difference. The geostrophic expectation is U = gΔη/(fL), with L = {{csm_L}} km, the separation of the two gauges across the strait axis:
-{{csm_geo}} cm/s per cm.</p>
+{{csm_geo}} cm/s per cm. This is a lower bound. The sea-level difference builds up only across water that carries the flow, and the Friday Harbor–Port Angeles
+line crosses the San Juan Islands; for a width W ≈ 22–30 km of outflowing water (the section of Fig. 4.4c is {{sec_L}} km), the expectation is
+{{csm_geoW}} cm/s per cm. <a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a> integrates the balance across the strait for the same reason.</p>
 <h3>Results</h3>
 <p>With the seasonal cycle the outflow follows the sea-level difference closely: r = {{csm_tall_r}}, slope {{csm_tall_s}} cm/s per cm (n = {{csm_tall_n}}).
 For the anomalies r = {{csm_aall_r}} (slope {{csm_aall_s}}). Split by season, the relation with the seasonal cycle is tighter in November–April (r = {{csm_twin_r}},
 n = {{csm_twin_n}}) than in May–October (r = {{csm_tsum_r}}, n = {{csm_tsum_n}}); for the anomalies the two seasons are alike (r = {{csm_awin_r}} and {{csm_asum_r}}).
-The fitted slopes are three to four times the geostrophic value. {{csm_n2026}} months of 2026 are included.</p>
+The fitted slopes are {{csm_tall_xW}} times (seasonal cycle) and {{csm_aall_xW}} times (anomalies) the geostrophic value for W = 22–30 km, and {{csm_tall_xL}} and {{csm_aall_xL}} times the value for the full gauge separation. {{csm_n2026}} months of 2026 are included.</p>
 <h3>Comparison with the Soya Strait study and caveats</h3>
 <p>Ebuchi et al. found r = 0.87 with the seasonal cycle and 0.58 for anomalies (0.62 with an altimetric sea-level difference), a better fit in winter than in summer,
 and slopes of 3.3–5.0 cm/s per cm against a geostrophic 2.5, which they explain by the radar box sitting on the current's axis, faster than the section mean. The
 Juan de Fuca numbers are close on every point: slightly lower r with the seasonal cycle, the same r for anomalies, the same winter-better-than-summer pattern, and
-fitted slopes above the geostrophic value. Here the excess is larger, which fits three differences: the radar measures the top ~1 m, which moves faster than the
+fitted slopes above the geostrophic value. With the width of the outflowing water the excess is similar to theirs; with the full gauge separation it is larger. Three differences can contribute: the radar measures the top ~1 m, which moves faster than the
 outflow layer as a whole; Friday Harbor lies in Haro Strait, not directly across from the radar box, so the gauge pair captures only part of the cross-strait slope;
 and, unlike Ebuchi et al., we have not removed the wind-driven surface drift. The seasonal cycle (panel c) shows the sea-level difference peaking in July and the
 outflow in August–September; month-to-month the best correlation is at zero lag. The difference also drifts by about −0.2 cm per year over the record, partly
 vertical land motion between the gauges (Section 6); detrending lowers the anomaly correlation to about 0.57. The result agrees with
-<a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a> (r = 0.64–0.76 at the lowest frequencies): at monthly scales the surface outflow is close to
+<a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a>, who found geostrophic admittance at periods longer than about 50 days: at monthly scales the surface outflow is close to
 geostrophic balance with the cross-strait slope, with a surface-intensified velocity.</p>
+
+<h2>5c. At which periods is the outflow geostrophic?</h2>
+<figure><img src="fig/fig_admittance.png" alt="Admittance of cross-strait sea level to surface transport">
+<figcaption><b>Figure 4.5c.</b> Admittance of the cross-strait sea-level difference (Friday Harbor minus Port Angeles, observed water level, Godin-filtered, daily) to
+the seaward surface transport across the {{adm_L}} km section of Fig. 4.4c, against period: (a) squared coherence with its 99 % level (dotted); (b) gain divided by
+the geostrophic value f/g; (c) phase (0° is geostrophic in this sign convention). Multitaper spectra (time-bandwidth 4, 7 tapers) of {{adm_nblk}} non-overlapping
+{{adm_nb}}-day blocks with radar gaps of up to 7 days filled ({{adm_blocks}}). Grey line: 50 days.</figcaption></figure>
+<h3>Methods</h3>
+<p>This repeats the frequency-domain test of <a href="https://doi.org/10.1080/07055900.2025.2552478">Cummins (2025)</a>, H(ω) = S<sub>ηT</sub>/S<sub>TT</sub>, the cross-spectrum of sea-level difference and transport divided by
+the transport spectrum. For geostrophic flow across the whole flowing width, Δη = (f/g)T, so the gain equals f/g = 1.1 × 10⁻⁵ s/m and the phase is zero. Two
+choices differ from his: Friday Harbor replaces Victoria (no Victoria record is harvested here), and the transport is the section of Fig. 4.4c rather than his
+near-full-width sections.</p>
+<h3>Results</h3>
+<p>At periods longer than 50 days the squared coherence is {{adm_lo_coh}} (99 % level {{adm_thr}}), the gain is {{adm_lo_ratio}} times f/g and the phase {{adm_lo_ph}}°,
+close to geostrophic (the gain rises above 1 at the longest periods, where there are only a few independent estimates). At 20–50 days the gain falls to {{adm_mid_ratio}} f/g (coherence {{adm_mid_coh}}), at 10–20 days to {{adm_syn_ratio}} ({{adm_syn_coh}}) and in the
+2–10 day weather band to {{adm_wk_ratio}} ({{adm_wk_coh}}, phase {{adm_wk_ph}}°). In daily values over {{adm_ndays}} days the correlation is {{adm_lag0_r}} at zero lag
+and highest, {{adm_lag_r}}, with the transport leading the sea-level difference by {{adm_lag}} day(s).</p>
+<h3>Comparison with Cummins (2025)</h3>
+<p>The pattern is his: near-geostrophic gain and phase at periods longer than about 50 days, a gain that falls quickly at shorter periods, and the transport leading
+the sea-level difference by about a day; his daily |r| was 0.64–0.76 with Victoria. At short periods the surface transport is larger than the cross-strait slope can
+balance. He attributes that to wind-driven, ageostrophic intrusions at the mouth, as did <a href="https://doi.org/10.1080/07055900.1982.9649149">Holbrook &amp; Halpern (1982)</a>†. From about 12 to 50 days the phase is
+already close to zero but the gain is lower ({{adm_mid_ratio}} f/g at 20–50 days): the sea-level slope and the surface transport move together, but the surface transport is
+larger than the slope balances, as expected for a surface-intensified outflow (Section 5b). A gain near f/g at long periods is consistent with Section 5b once the
+width of the outflowing water, not the gauge separation, is used. Caveats: Friday Harbor is
+not across from the radar section, the blocks cover only {{adm_nblk}} × {{adm_nb}} days, and the radar measures the top metre, not the outflow layer.</p>
 
 <h2>6. Mouth sea level and cross-strait slope since 1980</h2>
 <figure><img src="fig/fig_crossstrait_long.png" alt="Long cross-strait"><figcaption><b>Figure 4.6.</b> Monthly mean sea level (NOAA, MSL datum) as anomalies from the
@@ -237,7 +277,7 @@ geostrophic balance with the cross-strait slope, with a surface-intensified velo
 <p>Neah Bay averaged {{csl_nb_1982}}, {{csl_nb_1997}}, {{csl_nb_2015}} and {{csl_nb_2026}} cm above normal in the autumns of 1982, 1997, 2015 and 2026
 (standard deviation of all months {{csl_nb_sd}} cm). The rise was large in 1982, 1997 and 2026 but small in 2015, when the El Niño developed on top of the
 Blob rather than through a strong coastal sea-level signal. Off California, too, the 2015–16 El Niño showed little isopycnal
-depression or coastal-trapped-wave signal (<a href="https://escholarship.org/uc/item/730558jh">McClatchie et al. 2016</a>†). The cross-strait difference changed much less: {{csl_dx_1982}},
+depression or coastal-trapped-wave signal (<a href="https://escholarship.org/uc/item/730558jh">McClatchie et al. 2016</a>). The cross-strait difference changed much less: {{csl_dx_1982}},
 {{csl_dx_1997}}, {{csl_dx_2015}} and {{csl_dx_2026}} cm (standard deviation {{csl_dx_sd}} cm). In 1997 it fell by more than one standard deviation, which on
 the geostrophic argument of Section 5 would mean a weaker outflow. The record suggests that remotely forced El Niño sea level mostly raises both shores together,
 as in 2026; 1997 is the exception. Caveat: the difference between two gauges also contains differential land motion and datum changes. The upward drift of panel (b) after 2000 is of
@@ -254,20 +294,27 @@ in November 2026 (Section 3); the table's "surface kept flushing" entry applies 
 <li>Bond, N. A. et al. (2015) <a href="https://doi.org/10.1002/2015gl063306">doi:10.1002/2015gl063306</a> †</li>
 <li>C-PROOF (2026) <a href="https://cproof.uvic.ca/news/ElNino-CPROOF.html">news note on the 2026 El Niño in its glider lines</a>, 16 Nov 2026 (web page; data preliminary)</li>
 <li>Chelton, D. B. &amp; Davis, R. E. (1982) <a href="https://doi.org/10.1175/1520-0485(1982)012%3C0757:mmslva%3E2.0.co;2">J. Phys. Oceanogr. 12, 757</a> †</li>
-<li>Cummins, P. F. (2025) <a href="https://doi.org/10.1080/07055900.2025.2552478">Atmosphere-Ocean, doi:10.1080/07055900.2025.2552478</a></li>
+<li>Amaya, D. J. et al. (2022) J. Geophys. Res. Oceans 127, e2021JC017892, <a href="https://doi.org/10.1029/2021JC017892">doi:10.1029/2021JC017892</a></li>
+<li>Capotondi, A. et al. (2005) Low-frequency pycnocline variability in the northeast Pacific. J. Phys. Oceanogr. 35, 1403, <a href="https://psl.noaa.gov/psd1/pubs/2005/details/capotondi_01abs.html">abstract</a> †</li>
+<li>Cummins, P. F. (2025) Variability of surface currents over central Juan de Fuca Strait. Atmosphere-Ocean 64, 26–46 (2026), <a href="https://doi.org/10.1080/07055900.2025.2552478">doi:10.1080/07055900.2025.2552478</a></li>
+<li>Cummins, P. F. &amp; Lagerloef, G. S. E. (2002) J. Phys. Oceanogr. 32, 3207, <a href="https://doi.org/10.1175/1520-0485(2002)032%3C3207:LFPDVA%3E2.0.CO;2">doi:10.1175/1520-0485(2002)032&lt;3207:LFPDVA&gt;2.0.CO;2</a> †</li>
 <li>Di Lorenzo, E. &amp; Mantua, N. (2016) <a href="https://doi.org/10.1038/nclimate3082">doi:10.1038/nclimate3082</a> †</li>
-<li>Ebuchi, N. et al. (2024) Long-term observation of the Soya Warm Current using HF ocean radars. J. Oceanogr., <a href="https://doi.org/10.1007/s10872-024-00724-w">doi:10.1007/s10872-024-00724-w</a> †</li>
+<li>Ebuchi, N. et al. (2024) Long-term observation of the Soya Warm Current using HF ocean radars. J. Oceanogr., <a href="https://doi.org/10.1007/s10872-024-00724-w">doi:10.1007/s10872-024-00724-w</a></li>
 <li>Enfield, D. B. &amp; Allen, J. S. (1980) <a href="https://doi.org/10.1175/1520-0485(1980)010%3C0557:otsado%3E2.0.co;2">J. Phys. Oceanogr. 10, 557</a> †</li>
-<li>Fiedler, P. C. &amp; Mantua, N. J. (2017) <a href="https://doi.org/10.1002/2017jc013094">doi:10.1002/2017jc013094</a> †</li>
+<li>Fiedler, P. C. &amp; Mantua, N. J. (2017) <a href="https://doi.org/10.1002/2017jc013094">doi:10.1002/2017jc013094</a></li>
 <li>Frisch, A. S., Holbrook, J. &amp; Ages, A. B. (1981) <a href="https://doi.org/10.1029/jc086ic03p02044">doi:10.1029/jc086ic03p02044</a> †</li>
 <li>Han, G. (2025) <a href="https://doi.org/10.1029/2024JC021995">J. Geophys. Res. Oceans 130, e2024JC021995</a> †</li>
 <li>Hermann, A. J. et al. (2009) <a href="https://doi.org/10.1016/j.dsr2.2009.02.005">Deep-Sea Res. II, doi:10.1016/j.dsr2.2009.02.005</a> †</li>
-<li>Hickey, B. et al. (2016) J. Geophys. Res. Oceans 121, 7408, <a href="https://doi.org/10.1002/2015JC011424">doi:10.1002/2015JC011424</a> †</li>
+<li>Hickey, B. et al. (2016) J. Geophys. Res. Oceans 121, 7408, <a href="https://doi.org/10.1002/2015JC011424">doi:10.1002/2015JC011424</a></li>
 <li>Holbrook, J. R. &amp; Halpern, D. (1982) <a href="https://doi.org/10.1080/07055900.1982.9649149">doi:10.1080/07055900.1982.9649149</a> †</li>
-<li>Hughes, C. W. et al. (2019) Surv. Geophys. 40, 1467, <a href="https://doi.org/10.1007/s10712-019-09535-x">doi:10.1007/s10712-019-09535-x</a> †</li>
-<li>Jacox, M. G. et al. (2016) <a href="https://doi.org/10.1002/2016GL069716">Geophys. Res. Lett., doi:10.1002/2016GL069716</a> †</li>
+<li>Hughes, C. W. et al. (2019) Surv. Geophys. 40, 1467, <a href="https://doi.org/10.1007/s10712-019-09535-x">doi:10.1007/s10712-019-09535-x</a></li>
+<li>Jacox, M. G. et al. (2016) <a href="https://doi.org/10.1002/2016GL069716">Geophys. Res. Lett., doi:10.1002/2016GL069716</a></li>
 <li>Masson, D. &amp; Fine, I. (2012) <a href="https://doi.org/10.1029/2012JC008151">J. Geophys. Res. 117, doi:10.1029/2012JC008151</a> †</li>
-<li>McClatchie, S. et al. (2016) State of the California Current 2015–16. CalCOFI Rep. 57, <a href="https://escholarship.org/uc/item/730558jh">escholarship.org/uc/item/730558jh</a> †</li>
+<li>McClatchie, S. et al. (2016) State of the California Current 2015–16. CalCOFI Rep. 57, <a href="https://escholarship.org/uc/item/730558jh">escholarship.org/uc/item/730558jh</a></li>
+<li>Ray, S. et al. (2020) Drivers of subsurface temperature variability in the Northern California Current. J. Geophys. Res. Oceans 125, e2020JC016227, <a href="https://doi.org/10.1029/2020JC016227">doi:10.1029/2020JC016227</a></li>
+<li>Roden, G. I. (1966) Low-frequency sea level oscillations along the Pacific coast of North America. J. Geophys. Res. 71, 4755–4776 (<a href="https://digital.lib.washington.edu/researchworks/bitstreams/6e0da75f-e633-46bd-ae25-a418a132e452/download">UW reprint</a>)</li>
+<li>Ryan, H. F. &amp; Noble, M. A. (2006) J. Phys. Oceanogr. 36, 2173, <a href="https://doi.org/10.1175/JPO2972.1">doi:10.1175/JPO2972.1</a> †</li>
+<li>Tran, M. C., Roughan, M. &amp; Schaeffer, A. (2025) Earth Syst. Sci. Data 17, 937, <a href="https://doi.org/10.5194/essd-17-937-2025">doi:10.5194/essd-17-937-2025</a></li>
 <li>Ocean Networks Canada (2026) <a href="https://www.oceannetworks.ca/news-and-stories/stories/record-high-ocean-temperatures-off-bc-coast/">Record-high ocean temperatures off the BC coast</a>, news release, 17 Nov 2026</li>
 <li>Thomson, R. E., Mihály, S. F. &amp; Kulikov, E. A. (2007) <a href="https://doi.org/10.1029/2006jc003925">doi:10.1029/2006jc003925</a> †</li>
 </ul>

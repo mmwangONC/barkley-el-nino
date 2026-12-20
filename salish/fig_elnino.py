@@ -373,13 +373,93 @@ def fig_crossstrait_monthly(out, min_days=20):
     f2 = lambda v: f"{v:.2f}"
     return {"csm_n": len(m), "csm_first": m.index.min().strftime("%b %Y"), "csm_last": m.index.max().strftime("%b %Y"),
             "csm_n2026": int((m.index.year == YEAR).sum()), "csm_geo": f"{geo:.1f}", "csm_L": f"{L:.0f}",
+            # expectation over the width of water that carries the flow (22 km section of Fig. 4.4c to ~30 km), not the gauge separation
+            "csm_geoW": f"{geo * L / 30:.1f}–{geo * L / 22:.1f}",
+            "csm_tall_xW": f"{R['tall'][0] / (geo * L / 22):.1f}–{R['tall'][0] / (geo * L / 30):.1f}",
+            "csm_aall_xW": f"{R['aall'][0] / (geo * L / 22):.1f}–{R['aall'][0] / (geo * L / 30):.1f}",
+            "csm_tall_xL": f"{R['tall'][0] / geo:.1f}", "csm_aall_xL": f"{R['aall'][0] / geo:.1f}",
             **{f"csm_{k}_r": f2(v[1]) for k, v in R.items()}, **{f"csm_{k}_s": f"{v[0]:.1f}" for k, v in R.items()},
             **{f"csm_{k}_n": v[2] for k, v in R.items()}}
 
 
+# ------------------------------------------------------------------ E5c frequency-domain admittance (Cummins 2025)
+def fig_admittance(out, Nb=800, NW=4, K=7):
+    """Admittance of the cross-strait sea-level difference (Friday Harbor - Port Angeles, observed water level, Godin, daily)
+    to the seaward surface transport across the central JFCS section (Fig. 4.4c), after Cummins (2025):
+    H(w) = S_eta,T / S_T,T from multitaper spectra (NW=4, K=7) of detrended, non-overlapping 800-day blocks in which radar gaps
+    of up to 7 days are filled linearly. Geostrophy across the whole flowing width gives |H| = f/g and zero phase (here the
+    outflow and the sea-level difference are both positive in the geostrophic sense)."""
+    from scipy.signal.windows import dpss
+    from scipy import signal
+    import fig_events
+    Q, L, _ = fig_events.jdf_section_daily()
+    F, P = lib.sealevel(FRIDAY), lib.sealevel(PORTANG)
+    dx = lib.daily(lib.godin(F["wl_m"] - P["wl_m"]))                                     # m
+    df = pd.concat([Q.rename("T"), dx.rename("d")], axis=1)
+    df = df[df["T"].first_valid_index():].asfreq("D")
+    fl = df.interpolate(limit=7, limit_area="inside")
+    ok = fl.notna().all(axis=1)
+    g = (ok != ok.shift()).cumsum()
+    blocks = []
+    for _, z in fl[ok].groupby(g[ok]):
+        for s in range(0, len(z) - Nb + 1, Nb):
+            blocks.append(z.iloc[s:s + Nb])
+    if not blocks:
+        raise ValueError("no continuous block long enough")
+    tp = dpss(Nb, NW, K)
+    fr = np.fft.rfftfreq(Nb, 1.0)
+    Sxx = Syy = Sxy = 0
+    for b in blocks:
+        X = np.fft.rfft(tp * signal.detrend(b["T"].values), axis=1)
+        Y = np.fft.rfft(tp * signal.detrend(b["d"].values), axis=1)
+        Sxx = Sxx + (np.abs(X) ** 2).sum(0); Syy = Syy + (np.abs(Y) ** 2).sum(0); Sxy = Sxy + (Y * np.conj(X)).sum(0)
+    fg = 2 * 7.292e-5 * np.sin(np.radians(48.33)) / 9.81
+    dof = len(blocks) * K
+    thr = 1 - 0.01 ** (1 / (dof - 1))                    # 99 % level of squared coherence
+    m = fr > 0
+    per = 1 / fr[m]; coh2 = (np.abs(Sxy) ** 2 / (Sxx * Syy))[m]; H = (Sxy / Sxx)[m]
+
+    def band(lo, hi):
+        k = (per > lo) & (per <= hi)
+        h = Sxy[m][k].sum() / Sxx[m][k].sum()
+        c = np.abs(Sxy[m][k].sum()) ** 2 / (Sxx[m][k].sum() * Syy[m][k].sum())
+        return abs(h) / fg, np.degrees(np.angle(h)), c
+    bands = {"lo": band(50, Nb), "mid": band(20, 50), "syn": band(10, 20), "wk": band(2, 10)}
+    # daily lagged correlation over all valid days (seasonal cycle kept, as in Cummins 2025)
+    lagr = {}
+    for k in range(-5, 6):
+        z = pd.concat([df["T"], df["d"].shift(-k)], axis=1).dropna()
+        lagr[k] = z.corr().iloc[0, 1]
+    kbest = max(lagr, key=lagr.get)
+
+    fig, axs = plt.subplots(1, 3, figsize=(7.4, 2.9), gridspec_kw=dict(wspace=0.42))
+    sel = per <= 400
+    a = axs[0]
+    a.semilogx(per[sel], coh2[sel], color=S.BLUE, lw=1.1); a.axhline(thr, color=S.GREY, ls=":", lw=0.9)
+    a.set_ylim(0, 1); a.set_ylabel("Squared coherence"); a.set_title("(a) Coherence", fontsize=8.5)
+    a.text(390, thr - 0.07, "99 %", fontsize=6.5, color=S.GREY, ha="right")
+    b = axs[1]
+    b.semilogx(per[sel], np.abs(H[sel]) / fg, color=S.RED, lw=1.1); b.axhline(1, color=S.GREY, ls=":", lw=0.9)
+    b.set_ylabel("|H| / (f/g)"); b.set_title("(b) Gain, geostrophic = 1", fontsize=8.5); b.set_ylim(0, 1.6)
+    c = axs[2]
+    c.semilogx(per[sel], np.degrees(np.angle(H[sel])), ".", ms=2.5, color=S.PURPLE); c.axhline(0, color=S.GREY, ls=":", lw=0.9)
+    c.set_ylim(-180, 180); c.set_yticks([-180, -90, 0, 90, 180]); c.set_ylabel("Phase (°)"); c.set_title("(c) Phase, geostrophic = 0°", fontsize=8.5)
+    for ax in axs:
+        ax.set_xlabel("Period (days)"); ax.axvline(50, color=S.BAND, lw=3, zorder=0)
+        ax.set_xticks([2, 5, 10, 20, 50, 100, 300]); ax.set_xticklabels(["2", "5", "10", "20", "50", "100", "300"], fontsize=7)
+    fig.subplots_adjust(bottom=0.2, left=0.08, right=0.98)
+    S.save(fig, os.path.join(out, "fig_admittance.png"))
+    f2 = lambda v: f"{v:.2f}"
+    return {"adm_L": f"{L:.0f}", "adm_nblk": len(blocks), "adm_nb": Nb, "adm_dof": dof, "adm_thr": f2(thr),
+            "adm_blocks": "; ".join(f"{b.index[0]:%b %Y}–{b.index[-1]:%b %Y}" for b in blocks),
+            **{f"adm_{k}_ratio": f2(v[0]) for k, v in bands.items()}, **{f"adm_{k}_ph": f"{v[1]:.0f}".replace("-", "−") for k, v in bands.items()},
+            **{f"adm_{k}_coh": f2(v[2]) for k, v in bands.items()},
+            "adm_lag": kbest, "adm_lag_r": f2(lagr[kbest]), "adm_lag0_r": f2(lagr[0]), "adm_ndays": int(df.dropna().shape[0])}
+
+
 def build(out):
     M = {}
-    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait, fig_crossstrait_monthly, fig_crossstrait_long):
+    for f in (fig_indices, fig_ctw, fig_outflow, fig_evidence, fig_crossstrait, fig_crossstrait_monthly, fig_crossstrait_long, fig_admittance):
         try:
             M.update(f(out))
         except Exception as e:

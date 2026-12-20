@@ -142,12 +142,90 @@ def fig_pathway(out, t0="2026-07-01"):
             "pw_nov_total": round(float(nov["eta_a"]), 1), "pw_nov_ib": round(float(nov["ib_a"]), 1),
             "pw_nov_wind": round(float(nov["wind"]), 1), "pw_nov_resid": round(float(nov["resid"]), 1),
             "pw_cc_lag": Lbest, "pw_cc_r": round(lagc[Lbest], 2),
+            "pw_cc_kmd": int(round(700 / Lbest, -1)) if Lbest > 0 else None,
+            "pw_cc_ms": f"{700e3 / (Lbest * 86400):.1f}" if Lbest > 0 else None,
             "pw_last": df["resid"].dropna().index.max().strftime("%d %b %Y")}
+
+
+def band_check(out, df, fit):
+    """Ryan & Noble (2006) test: does the sea-level response to the alongshore wind grow with period, and does the single
+    exponential memory capture that? Cross-spectral gain of pressure-corrected Neah Bay sea level on the Bakun anomaly by band
+    (Welch, 360-day segments inside continuous runs, 2008-25), against the gain of the fitted memory model; then the autumn-2026
+    residual recomputed with a second, longer memory. Also the pressure coefficient fitted to monthly means (Roden 1966)."""
+    from scipy import signal
+    y = df["eta_a"] - df["ib_a"]
+    z = pd.concat([y.rename("y"), df["bk_a"].rename("x")], axis=1)[f"{BASE[0]}":f"{BASE[1]}"].interpolate(limit=5, limit_area="inside")
+    ok = z.notna().all(axis=1); g = (ok != ok.shift()).cumsum()
+    Sxx = Syy = Sxy = 0
+    for _, s in z[ok].groupby(g[ok]):
+        n = len(s) // 360
+        if n < 1:
+            continue
+        f_, pxy = signal.csd(s["x"].values, s["y"].values, fs=1.0, nperseg=360, detrend="linear")
+        _, pxx = signal.welch(s["x"].values, fs=1.0, nperseg=360, detrend="linear")
+        _, pyy = signal.welch(s["y"].values, fs=1.0, nperseg=360, detrend="linear")
+        Sxx = Sxx + pxx * n; Syy = Syy + pyy * n; Sxy = Sxy + pxy * n
+    per = 1 / np.maximum(f_, 1e-9)
+    a = np.exp(-1.0 / fit["tau"])
+    mgain = lambda P_: abs(fit["slope"]) * abs((1 - a) / (1 - a * np.exp(-2j * np.pi / P_)))
+    bands = [("2–10 d", 2, 10), ("10–30 d", 10, 30), ("30–120 d", 30, 120)]
+    G = []
+    for nm, lo, hi in bands:
+        k = (per > lo) & (per <= hi)
+        h = Sxy[k].sum() / Sxx[k].sum(); c = abs(Sxy[k].sum()) ** 2 / (Sxx[k].sum() * Syy[k].sum())
+        mg = np.mean([mgain(P_) for P_ in per[k]])
+        G.append((nm, abs(h), c, mg))
+    # second, longer memory
+    best = None
+    for t2 in (20, 30, 45, 60, 90):
+        m1 = _memory(df["bk_a"], fit["tau"]); m2 = _memory(df["bk_a"], t2)
+        q = pd.concat([y.rename("y"), m1.rename("a"), m2.rename("b")], axis=1)[f"{BASE[0]}":f"{BASE[1]}"].dropna()
+        A = np.c_[q["a"], q["b"], np.ones(len(q))]
+        cf, *_ = np.linalg.lstsq(A, q["y"].values, rcond=None)
+        r2 = 1 - np.var(q["y"] - A @ cf) / np.var(q["y"])
+        if best is None or r2 > best[1]:
+            best = (t2, r2, cf[0] * m1 + cf[1] * m2 + cf[2])
+    t2, r2_2, w2 = best
+    q1 = pd.concat([y.rename("y"), df["wind"]], axis=1)[f"{BASE[0]}":f"{BASE[1]}"].dropna()
+    r2_1 = 1 - np.var(q1["y"] - q1["wind"]) / np.var(q1["y"])
+    res2 = y - w2
+    au1 = df["resid"][f"{YEAR}-10-15":f"{YEAR}-12-15"].mean(); au2 = res2[f"{YEAR}-10-15":f"{YEAR}-12-15"].mean()
+    # fitted pressure coefficient, monthly means (Roden 1966) and daily
+    Pa = df["P"] - df["P"][f"{BASE[0]}":f"{BASE[1]}"].mean()
+    ibf = {}
+    for fr in ("MS", "D"):
+        w = pd.concat([df["eta_a"], Pa], axis=1)[f"{BASE[0]}":f"{BASE[1]}"].resample(fr).mean().dropna()
+        ibf[fr] = stats.linregress(w.iloc[:, 1], w.iloc[:, 0]).slope
+
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw=dict(wspace=0.35))
+    xs = np.arange(len(G))
+    ax.bar(xs - 0.18, [v[1] for v in G], width=0.36, color=S.BLUE, label="observed (cross-spectral)")
+    ax.bar(xs + 0.18, [v[3] for v in G], width=0.36, color=S.BAND, edgecolor=S.GREY, label=f"{fit['tau']}-day memory model")
+    ax.set_xticks(xs); ax.set_xticklabels([v[0] for v in G]); ax.set_ylabel("cm per Bakun unit")
+    ax.set_title("(a) Wind-to-sea-level gain by period band", fontsize=8.5); ax.legend(fontsize=6.5, loc="upper left")
+    bx.bar(xs, [v[2] for v in G], width=0.5, color=S.PURPLE)
+    bx.set_xticks(xs); bx.set_xticklabels([v[0] for v in G]); bx.set_ylim(0, 1); bx.set_ylabel("Squared coherence")
+    bx.set_title(f"(b) Coherence, {BASE[0]}–{BASE[1]}", fontsize=8.5)
+    fig.subplots_adjust(bottom=0.15, left=0.09, right=0.98)
+    S.save(fig, os.path.join(out, "fig_pathway_bands.png"))
+    f3 = lambda v: f"{v:.3f}"
+    return {"pb_g1": f3(G[0][1]), "pb_g2": f3(G[1][1]), "pb_g3": f3(G[2][1]),
+            "pb_m1": f3(G[0][3]), "pb_m2": f3(G[1][3]), "pb_m3": f3(G[2][3]),
+            "pb_c1": f"{G[0][2]:.2f}", "pb_c2": f"{G[1][2]:.2f}", "pb_c3": f"{G[2][2]:.2f}",
+            "pb_tau2": t2, "pb_r2_1": int(round(100 * r2_1)), "pb_r2_2": int(round(100 * r2_2)),
+            "pb_au1": f"{au1:.1f}", "pb_au2": f"{au2:.1f}", "pb_dau": f"{abs(au2 - au1):.1f}",
+            "pw_ibfit_m": f"{ibf['MS']:.1f}".replace("-", "−"), "pw_ibfit_d": f"{ibf['D']:.1f}".replace("-", "−")}
 
 
 def build(out):
     try:
-        return fig_pathway(out)
+        M = fig_pathway(out)
     except Exception as e:
         print(f"pathway: {type(e).__name__}: {e}")
         return {}
+    try:
+        df, fit = decompose()
+        M.update(band_check(out, df, fit))
+    except Exception as e:
+        print(f"pathway bands: {type(e).__name__}: {e}")
+    return M
