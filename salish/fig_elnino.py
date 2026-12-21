@@ -122,23 +122,40 @@ def fig_ctw(out, base=(2014, 2025), t0="2026-07-01"):
     peak = win.idxmax()
     pdays = np.array([(peak[c] - pd.Timestamp("2026-09-01")).days for c in A.columns])
     lr = stats.linregress(dd, pdays)
-    fig = plt.figure(figsize=(7.2, 3.8))
-    gs = fig.add_gridspec(1, 3, width_ratios=[3.0, 0.1, 1.45], wspace=0.75, left=0.11, right=0.98, bottom=0.17, top=0.84)
+    # one colour per gauge, shared by both panels; gauges numbered 1 (south) to n (north)
+    cols = plt.get_cmap("tab10")(np.arange(len(A.columns)) % 10)
+    fig = plt.figure(figsize=(7.6, 4.2))
+    gs = fig.add_gridspec(1, 3, width_ratios=[2.5, 0.08, 1.9], wspace=0.95, left=0.17, right=0.98, bottom=0.15, top=0.86)
     ax = fig.add_subplot(gs[0, 0]); cax = fig.add_subplot(gs[0, 1]); ax2 = fig.add_subplot(gs[0, 2])
     v = np.nanpercentile(np.abs(A.values), 98)
     pc = ax.pcolormesh(A.index, np.arange(len(A.columns)), A.T.values, cmap="RdBu_r", vmin=-v, vmax=v, shading="nearest")
-    ax.plot(peak.values, np.arange(len(A.columns)), "k.", ms=5)
-    ax.set_yticks(np.arange(len(A.columns))); ax.set_yticklabels(A.columns, fontsize=7)
+    for k, c in enumerate(A.columns):
+        ax.plot(peak[c], k, "o", ms=5, mfc=cols[k], mec="k", mew=0.6)
+    ax.set_yticks(np.arange(len(A.columns)))
+    ax.set_yticklabels([f"{c} ({k + 1})" for k, c in enumerate(A.columns)], fontsize=7)
+    for k, tl in enumerate(ax.get_yticklabels()):
+        tl.set_color(cols[k]); tl.set_fontweight("bold")
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b")); ax.tick_params(axis="x", labelsize=7)
     cb = fig.colorbar(pc, cax=cax); cb.set_label("Anomaly (cm)", fontsize=7.5); cb.ax.tick_params(labelsize=6.5)
-    ax.set_title(f"2026 non-tidal sea level minus the\n{base[0]}–{base[1]} same-day mean (7-day smoothed)", fontsize=8.5, loc="left")
-    S.letter(ax, "a", dx=-0.16, dy=1.08)
-    ax2.plot(dd, pdays, "o", color=S.RED, ms=4)
-    xx = np.linspace(0, dd.max(), 10); ax2.plot(xx, lr.intercept + lr.slope * xx, color=S.GREY, ls="--", lw=1)
-    ax2.set_xlabel("Along-coast distance\nfrom San Diego (km)", fontsize=7.5); ax2.set_ylabel("Day of peak after 1 Sep", fontsize=7.5)
-    ax2.tick_params(labelsize=7)
+    ax.set_title(f"(a) 2026 non-tidal sea level minus the\n{base[0]}–{base[1]} same-day mean (7-day smoothed)", fontsize=8.5, loc="left")
+    t_peak = pd.Timestamp("2026-09-01") + pd.to_timedelta(pdays, unit="D")
+    xx = np.linspace(0, dd.max(), 10)
+    ax2.plot(xx, pd.Timestamp("2026-09-01") + pd.to_timedelta(lr.intercept + lr.slope * xx, unit="D"), color=S.GREY, ls="--", lw=0.9,
+             label=f"linear fit, r = {lr.rvalue:.2f}")
+    seen = {}
+    for k, c in enumerate(A.columns):
+        ax2.plot(dd[k], t_peak[k], "o", ms=6, mfc=cols[k], mec="k", mew=0.6)
+        n_same = seen.get(pdays[k], 0); seen[pdays[k]] = n_same + 1
+        dy = 1.3 if n_same % 2 == 0 else -1.6                      # alternate labels above / below where peaks share a date
+        ax2.annotate(str(k + 1), (dd[k], t_peak[k]), xytext=(0, 7 if dy > 0 else -11), textcoords="offset points",
+                     ha="center", fontsize=7, color=cols[k], fontweight="bold")
+    ax2.yaxis.set_major_formatter(mdates.DateFormatter("%-d %b")); ax2.tick_params(labelsize=7)
+    lo_, hi_ = t_peak.min() - pd.Timedelta(days=3), t_peak.max() + pd.Timedelta(days=4)
+    ax2.set_ylim(lo_, hi_)
+    ax2.set_xlabel("Along-coast distance\nfrom San Diego (km)", fontsize=7.5); ax2.set_ylabel("Date of 2026 peak", fontsize=7.5)
+    ax2.legend(fontsize=6.5, loc="lower right", frameon=False)
+    ax2.set_title("(b) Date of each gauge's peak\n(numbers and colours as in a)", fontsize=8.5, loc="left")
     spd = 1 / lr.slope if lr.slope > 0 else np.nan
-    ax2.set_title(f"Peak timing\nr = {lr.rvalue:.2f}, p = {lr.pvalue:.3f}", fontsize=8.5, loc="left"); S.letter(ax2, "b", dx=-0.45, dy=1.08)
     S.save(fig, os.path.join(out, "fig_ctw.png"))
     nb = A["Neah Bay"] if "Neah Bay" in A else None
     return {"ctw_r": round(lr.rvalue, 2), "ctw_p": round(lr.pvalue, 4), "ctw_speed_kmd": round(spd, 0) if np.isfinite(spd) else None,
