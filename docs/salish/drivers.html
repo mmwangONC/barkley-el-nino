@@ -27,7 +27,7 @@ table{border-collapse:collapse;font-size:14px;margin:10px 0}td,th{border:1px sol
 <div class="key"><b>Summary.</b> The two radar-covered straits are run by different forcing. In Juan de Fuca Strait the tides carry 82 % of
 the surface-current variance, and 80–94 % near the bottom. The small subtidal remainder at the surface is best explained by the
 outer-coast (remote) wind at a few days' lag, not by the local wind. Over the Strait of Georgia plume only 22 % of the variance is tidal, and
-the local wind explains 29 % of the total. In the interior of the Strait of Georgia (100–275 m) the currents are again more
+the local wind explains 29 % of the total (72 % of the day-to-day, subtidal current; most of the remaining variance, 37 % of the total, is sub-daily but not tidal: inertial and sea-breeze currents, plume fronts and eddies). In the interior of the Strait of Georgia (100–275 m) the currents are again more
 than 90 % tidal. Fraser discharge and the spring–neap cycle add little to the box-mean currents at any level (Surface ↔ deep page for the deep spring–neap signal).</div>
 
 <h2>1. Where the energy is: rotary spectra</h2>
@@ -42,7 +42,9 @@ shoulder, the signature of wind-driven motion. Below 100 m that energy is gone a
 <figure><img src="fig/fig_budget.png" alt="Variance budget"><figcaption><b>Figure 2.2.</b> Share of along-channel current variance explained by the tide
 (12-constituent harmonic fit) and by each subtidal driver: local wind stress (Sand Heads for the Strait of Georgia, buoy 46087 along 288°T for Juan de Fuca),
 remote wind (46087 along 340°T), Fraser discharge, and the spring–neap envelope. Drop-one partial R² from a multiple regression of the daily subtidal current, each
-driver at its best lag of 0–10 days. "Unexplained" is the remainder. Periods on the right.</figcaption></figure>
+driver at its best lag of 0–10 days. 100 % is the whole hourly variance, tides included. What the drivers do not explain is split into two parts:
+"daily, unexplained" (the day-to-day subtidal current the regression misses) and "sub-daily, non-tidal" (variability faster than a day that is not tidal, such as
+inertial and sea-breeze currents, fronts, eddies and measurement noise, which the daily regression cannot address). Periods on the right.</figcaption></figure>
 <h3>Methods</h3>
 <p>Box-mean radar currents (Juan de Fuca box 48.18–48.33°N, 124.05–123.70°W; plume box 49.00–49.22°N, 123.45–123.20°W) and profiler bin means are rotated to
 288.4°T (Juan de Fuca), 305°T (plume box) or 300°T (SCVIP). Tides: least-squares fit of M2, S2, N2, K2, K1, O1, P1, Q1, M4, MS4, Mf and Mm. Subtidal: Godin
@@ -52,7 +54,7 @@ is (subtidal fraction) × R² × (its partial R² / sum of partials).</p>
 <p>Juan de Fuca surface (Mar 2020–Dec 2025): 82 % tidal; the regression explains R² = 0.26 of the subtidal current, with
 the remote wind the only driver above 1 % of the total (2 %). Near the bottom (AS04, JF2C; Nov 2025–Oct 2026) the tides take
 80 % and 94 %. Strait of Georgia surface (Jan 2020–Dec 2025): 22 % tidal, local wind
-29 %, Fraser 0 %; the regression explains R² = 0.74 of the subtidal current. SCVIP ADCP
+29 %, Fraser 0 %; the subtidal current carries 40 % of the total variance and the regression explains R² = 0.74 of it, so the local wind accounts for 72 % of the day-to-day current. Sub-daily, non-tidal variability takes 37 % of the total and daily variance left unexplained 11 %. SCVIP ADCP
 (Jan 2020–Dec 2026): 16 % tidal at 10–40 m with most of the rest unexplained by these drivers (R² = 0.09);
 93 % and 91 % tidal at 100–200 m and 250–275 m.</p>
 <h3>Comparison with published work</h3>
@@ -71,7 +73,7 @@ This is a hypothesis.</p>
 direction only (one arrow per 1 km radar cell), colour shows the relative amplitude. Land: GSHHS full-resolution shoreline. Triangles: radar sites.</figcaption></figure>
 <p>EOF1 explains 48 % (Juan de Fuca) and 52 % (Strait of Georgia) of the subtidal variance. In both straits it is a nearly in-phase,
 along-channel mode: the whole surface layer speeding up and slowing down together. EOF2 (21 %, 12 %) has cross-channel structure. In
-Juan de Fuca it is concentrated in the central and southern strait; in the Strait of Georgia it is a north–south dipole about the Fraser plume. Note: the GSHHS
+Juan de Fuca it is concentrated in the central and southern strait; in the Strait of Georgia it is a north–south dipole about the Fraser plume. These percentages describe spatial patterns, not causes: an EOF says how much of the daily variance one pattern holds, while the budget of Section 2 says how much a driver explains. They are measured against different totals (daily variance here, hourly variance including tides there). Note: the GSHHS
 shoreline predates the Roberts Bank terminal expansion, so the Westshore terminal site (VCOL) is drawn on the nearest GSHHS shoreline, 0.8 km east of its true
 position.</p>
 
@@ -118,4 +120,4 @@ does so only in episodes, and the Fraser mainly near the annual period.</p>
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data twice a week (Mondays and Thursdays); the interpretation was written by hand on the date shown on each page.
-Built 2026-12-21 05:22 UTC.</p></body></html>
+Built 2026-12-21 05:27 UTC.</p></body></html>
