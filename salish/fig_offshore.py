@@ -151,9 +151,53 @@ def fig_offshore(out):
     return M
 
 
+def barkley_isopycnal(year=2026, base=(2009, 2025), bin_w=0.05):
+    """Barkley Canyon upper slope (NCBC, 396 m): heave versus water-mass change in autumn of `year`.
+    Daily T, S, sigma-theta and corrected oxygen; the baseline relation of T, S and O2 to sigma-theta is the median in 0.05 kg/m3
+    bins over `base`; on-isopycnal anomalies are departures from it (Sep-Dec means), compared with every other autumn."""
+    C = lib.scalar("NCBC", "CTD"); O = lib.scalar("NCBC", "OXYSENSOR")
+    d = pd.concat([C["temperature[C]"].rename("T"), C["salinity[psu]"].rename("S"), C["sigma_theta[kg/m3]"].rename("sig"),
+                   O["oxygen_corrected[ml/l]"].rename("O2")], axis=1).resample("D").mean()
+    d = d[(d["sig"] > 25) & (d["sig"] < 27.5) & (d["S"] > 33)]
+    b = d.loc[str(base[0]):str(base[1])].dropna(subset=["sig"]).copy()
+    bins = np.arange(25.5, 27.5 + bin_w, bin_w)
+    b["bin"] = pd.cut(b["sig"], bins)
+    med = {v: b.groupby("bin", observed=True)[v].median() for v in ("T", "S", "O2")}
+
+    def iso(q):
+        q = q.dropna(subset=["sig"]).copy(); q["bin"] = pd.cut(q["sig"], bins)
+        for v in ("T", "S", "O2"):
+            q["d" + v] = q[v] - q["bin"].map(med[v]).astype(float)
+        return q
+    aut = lambda q: q[q.index.month >= 9]
+    yrs = {}
+    for y in range(base[0], year + 1):
+        q = aut(d.loc[str(y)]) if (d.index.year == y).any() else d.iloc[:0]
+        if q["sig"].notna().sum() >= 30:
+            q = iso(q)
+            yrs[y] = (q["dT"].mean(), q["dO2"].mean() if q["O2"].notna().sum() >= 30 else np.nan)
+    Y = pd.DataFrame(yrs, index=["dT", "dO2"]).T
+    oth = Y.drop(index=year, errors="ignore")
+    nov = lambda q: q[q.index.month == 11]
+    a, bb = nov(d.loc[str(year)]), nov(b)
+    o2 = Y["dO2"].dropna()
+    f2 = lambda v: f"{v:+.2f}".replace("-", "−")
+    return {"bk_T_nov": f"{a['T'].mean():.2f}", "bk_T_nov_base": f"{bb['T'].mean():.2f}", "bk_dT_nov": f"{a['T'].mean() - bb['T'].mean():.1f}",
+            "bk_dsig_nov": f"{bb['sig'].mean() - a['sig'].mean():.2f}",
+            "bk_O2_nov": f"{a['O2'].mean():.2f}", "bk_O2_nov_base": f"{bb['O2'].mean():.2f}", "bk_dO2_nov": f2(a['O2'].mean() - bb['O2'].mean()),
+            "bk_iso_dT": f2(Y.loc[year, "dT"]), "bk_iso_dT_rng": f"{f2(oth['dT'].min())} to {f2(oth['dT'].max())}",
+            "bk_iso_dO2": f2(Y.loc[year, "dO2"]), "bk_iso_dO2_rng": f"{f2(oth['dO2'].dropna().min())} to {f2(oth['dO2'].dropna().max())}",
+            "bk_iso_dO2_rank": int((o2 <= o2[year]).sum()), "bk_iso_n": len(o2)}
+
+
 def build(out):
+    M = {}
     try:
-        return fig_offshore(out)
+        M.update(fig_offshore(out))
     except Exception as e:
         print(f"offshore: {type(e).__name__}: {e}")
-        return {}
+    try:
+        M.update(barkley_isopycnal())
+    except Exception as e:
+        print(f"barkley isopycnal: {type(e).__name__}: {e}")
+    return M
