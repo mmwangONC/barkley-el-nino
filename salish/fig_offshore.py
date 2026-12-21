@@ -151,7 +151,7 @@ def fig_offshore(out):
     return M
 
 
-def barkley_isopycnal(year=2026, base=(2009, 2025), bin_w=0.05):
+def barkley_isopycnal(out=None, year=2026, base=(2009, 2025), bin_w=0.05):
     """Barkley Canyon upper slope (NCBC, 396 m): heave versus water-mass change in autumn of `year`.
     Daily T, S, sigma-theta and corrected oxygen; the baseline relation of T, S and O2 to sigma-theta is the median in 0.05 kg/m3
     bins over `base`; on-isopycnal anomalies are departures from it (Sep-Dec means), compared with every other autumn."""
@@ -181,6 +181,22 @@ def barkley_isopycnal(year=2026, base=(2009, 2025), bin_w=0.05):
     nov = lambda q: q[q.index.month == 11]
     a, bb = nov(d.loc[str(year)]), nov(b)
     o2 = Y["dO2"].dropna()
+    if out:
+        ba = b; ya = aut(d.loc[str(year)]).dropna(subset=["sig"])
+        fig, axs = plt.subplots(1, 3, figsize=(7.4, 2.9), gridspec_kw=dict(wspace=0.45, width_ratios=[1, 1, 1.1]))
+        for ax, v, lab in ((axs[0], "T", "Temperature (°C)"), (axs[1], "O2", "Oxygen (mL/L)")):
+            ax.plot(ba["sig"], ba[v], ".", ms=1.5, color=S.BAND, label=f"{base[0]}–{base[1]}, all days")
+            mm = med[v]; ax.plot([iv.mid for iv in mm.index], mm.values, color=S.CLIM, lw=1, label="median relation")
+            ax.plot(ya["sig"], ya[v], ".", ms=3, color=S.RED, label=f"Sep–Dec {year}")
+            ax.set_xlabel("σθ (kg/m³)"); ax.set_ylabel(lab); ax.set_xlim(26.3, 27.0)
+        axs[0].set_title("(a) Temperature on density", fontsize=8.5, loc="left"); axs[0].legend(fontsize=6, markerscale=3, loc="lower left")
+        axs[1].set_title("(b) Oxygen on density", fontsize=8.5, loc="left")
+        c = axs[2]
+        c.bar(o2.index, o2.values, color=[S.RED if y_ == year else S.BLUE for y_ in o2.index], width=0.7)
+        c.axhline(0, color=S.GREY, lw=0.6); c.set_ylabel("On-density O₂ anomaly (mL/L)")
+        c.set_title("(c) Sep–Dec, each year", fontsize=8.5, loc="left"); c.tick_params(axis="x", labelsize=6.5, rotation=90)
+        fig.subplots_adjust(bottom=0.22, left=0.08, right=0.98)
+        S.save(fig, os.path.join(out, "fig_barkley_iso.png"))
     f2 = lambda v: f"{v:+.2f}".replace("-", "−")
     return {"bk_T_nov": f"{a['T'].mean():.2f}", "bk_T_nov_base": f"{bb['T'].mean():.2f}", "bk_dT_nov": f"{a['T'].mean() - bb['T'].mean():.1f}",
             "bk_dsig_nov": f"{bb['sig'].mean() - a['sig'].mean():.2f}",
@@ -197,7 +213,7 @@ def build(out):
     except Exception as e:
         print(f"offshore: {type(e).__name__}: {e}")
     try:
-        M.update(barkley_isopycnal())
+        M.update(barkley_isopycnal(out))
     except Exception as e:
         print(f"barkley isopycnal: {type(e).__name__}: {e}")
     return M
