@@ -95,6 +95,13 @@ def build(out):
     S.save(fig, os.path.join(out, "fig_renewal_events.png"))
 
     nxt = neap[(neap > pd.Timestamp.now()) & (neap < pd.Timestamp("2027-08-01"))]
+    # chance level: share of days lying 0-3 days after a neap, from the mean neap spacing over the event record
+    nr = neap[(neap >= E.index.min()) & (neap <= E.index.max())]
+    chance = 4.0 / np.mean(np.diff(nr).astype("timedelta64[D]").astype(float)) if len(nr) > 2 else np.nan
+    # neaps per event, counting only neaps followed by at least 4 of 5 days of valid 300 m density
+    okd = D["sig"].notna()
+    n_ok = sum(int(okd[t:t + pd.Timedelta(days=4)].sum() >= 4) for t in nr)
+    nxt_spring = neap[(neap >= pd.Timestamp("2027-02-01")) & (neap < pd.Timestamp("2027-08-01"))]
     y27 = 2027
     sp27 = sp[sp.index.year == y27]
     last = E.index.max()
@@ -107,5 +114,7 @@ def build(out):
                 ev_last=last.strftime("%d %b %Y"), ev_last_season=E.loc[last, "season"],
                 ev_2027_n=len(sp27), ev_2027_list=", ".join(t.strftime("%d %b") for t in sp27.index) or "none yet",
                 ev_next_neaps=", ".join(t.strftime("%d %b") for t in nxt[:8]),
+                ev_chance=f"{100 * chance:.0f}", ev_neaps_per_event=f"{n_ok / len(E):.0f}" if len(E) else "—",
+                ev_neaps_spring27=", ".join(t.strftime("%-d %b") for t in nxt_spring),
                 ev_missing_years=", ".join(str(y) for y in range(2009, 2026) if cov[y] < 0.6),
                 ev_cov_2010=f"{100 * cov[2010]:.0f}")
