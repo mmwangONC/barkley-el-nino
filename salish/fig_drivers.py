@@ -201,7 +201,11 @@ def budget(a, D, maxlag=10):
     share = {"tide": tide.var() / tot}
     for k in names:
         share[k] = subfrac * R2 * part[k] / sp if sp > 0 else 0
-    share["unexplained"] = 1 - sum(share.values())
+    # what the drivers cannot explain is split into (i) sub-daily, non-tidal variance (inertial, sea breeze, fronts, eddies, noise),
+    # which the Godin low-pass removes before the regression, and (ii) the daily (subtidal) variance the regression leaves unexplained
+    share["daily, unexplained"] = subfrac * (1 - R2)
+    share["sub-daily, non-tidal"] = max(1 - sum(share.values()), 0.0)
+    share["unexplained"] = share["daily, unexplained"] + share["sub-daily, non-tidal"]
     return share, dict(R2=R2, subfrac=subfrac, n=len(df), period=f"{a.dropna().index.min():%b %Y}–{a.dropna().index.max():%b %Y}")
 
 
@@ -226,10 +230,16 @@ def fig_budget(out, S_uv, t_moor):
                "SoG surface (radar plume box)": "sog_surf", "SoG Central 10–40 m (SCVIP ADCP)": "scvip_top",
                "SoG Central 100–200 m (SCVIP ADCP)": "scvip_mid", "SoG Central 250–275 m (SCVIP ADCP)": "scvip_bot"}[lab]
         for k, v in sh.items():
+            if k in ("daily, unexplained", "sub-daily, non-tidal"):
+                continue
             M[f"bud_{key}_{k.split()[0].replace('–', '_')}"] = round(v * 100)
-        M[f"bud_{key}_R2"] = round(info["R2"], 2); M[f"bud_{key}_period"] = info["period"]
-    order = ["tide", "local wind", "remote wind (46087)", "Fraser", "spring–neap", "unexplained"]
-    colors = [S.BLUE, S.ORANGE, S.PURPLE, S.GREEN, "#d4b106", "#cccccc"]
+        M[f"bud_{key}_subun"] = round(sh["daily, unexplained"] * 100); M[f"bud_{key}_hf"] = round(sh["sub-daily, non-tidal"] * 100)
+        M[f"bud_{key}_sub"] = round(info["subfrac"] * 100)
+        loc_part = sh.get("local wind", 0) / info["subfrac"] if info["subfrac"] > 0 else 0
+        M[f"bud_{key}_local_sub"] = round(loc_part * 100)
+        M[f"bud_{key}_R2"] = round(info["R2"], 2); M[f"bud_{key}_R2pct"] = round(info["R2"] * 100); M[f"bud_{key}_period"] = info["period"]
+    order = ["tide", "local wind", "remote wind (46087)", "Fraser", "spring–neap", "daily, unexplained", "sub-daily, non-tidal"]
+    colors = [S.BLUE, S.ORANGE, S.PURPLE, S.GREEN, "#d4b106", "#a6a6a6", "#e3e3e3"]
     fig, ax = plt.subplots(figsize=(7.2, 0.5 * len(rows) + 1.4))
     for i, (lab, sh, info) in enumerate(rows):
         left = 0
@@ -237,13 +247,13 @@ def fig_budget(out, S_uv, t_moor):
             v = max(sh.get(k, 0), 0)
             ax.barh(i, v, left=left, color=c, edgecolor="white", lw=0.5, label=k if i == 0 else None)
             if v > 0.06:
-                ax.text(left + v / 2, i, f"{v * 100:.0f}", ha="center", va="center", fontsize=6.5, color="white" if k != "unexplained" else "k")
+                ax.text(left + v / 2, i, f"{v * 100:.0f}", ha="center", va="center", fontsize=6.5, color="k" if k in ("daily, unexplained", "sub-daily, non-tidal") else "white")
             left += v
         ax.text(1.01, i, info["period"], va="center", fontsize=6.3, color=S.GREY)
     ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows]); ax.invert_yaxis()
     ax.set_xlim(0, 1); ax.set_xlabel("Fraction of along-channel current variance")
-    ax.legend(ncol=6, loc="upper center", bbox_to_anchor=(0.45, -0.22 if len(rows) > 4 else -0.35), fontsize=6.5)
-    ax.set_title("What explains the current variance at each site and level")
+    ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.45, -0.22 if len(rows) > 4 else -0.35), fontsize=6.5)
+    ax.set_title("What explains the hourly current variance at each site and level (100 % = all variance, tides included)", fontsize=8.5)
     S.save(fig, os.path.join(out, "fig_budget.png"))
     return M
 
