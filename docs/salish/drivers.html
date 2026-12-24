@@ -105,6 +105,38 @@ does so only in episodes, and the Fraser mainly near the annual period.</p>
 (2026, 54 clean bins ≈10–275 m). Tides are barotropic (same at all depths); the subtidal, broadband and clockwise near-inertial energy is concentrated in the upper
 ~60 m.</figcaption></figure>
 
+<h2>5. How the surface current responds to the wind</h2>
+<figure><img src="fig/fig_wind_response.png" alt="Wind response"><figcaption><b>Figure 2.7.</b> Response of the hourly surface current to the wind, after
+<a href="https://doi.org/10.1002/2014JC010671">Fontan &amp; Cornuelle (2015)</a>. Strait of Georgia: Fraser-plume box of SOGCS with the Sand Heads wind, 2012–2026; Juan de Fuca: central box of JFCS with the wind at
+NDBC buoy 46087, 2020–2026. (a, c) Gain of the transfer function from wind velocity to current against frequency (negative frequencies: clockwise rotation;
+dotted lines: ±f, the local inertial frequency). Blue: isotropic model; red dashed: co-rotating part of the anisotropic model. Panel titles: cross-validated R² of
+the along- and cross-channel components. (b, d) Magnitude of the isotropic impulse response against lag.</figcaption></figure>
+<h3>Methods</h3>
+<p>Tides (M2, S2, N2, K2, K1, O1, P1, Q1, fitted each calendar year) and the yearly means of current and wind are removed. The hourly current, written as
+u + iv, is regressed on the hourly wind velocity at lags of 0–72 h (hourly) and 75–240 h (every 3 h). In the isotropic model one complex coefficient per lag turns
+and scales the wind; in the anisotropic model a second set acting on the complex conjugate lets the response differ along and across the channel. A ridge penalty
+that grows with lag favours recent winds; its strength is chosen by leave-one-year-out cross-validation, and the explained variance is that of years left out of
+the fit. The transfer function is the Fourier transform of the impulse response; its value at zero frequency, in cm/s per m/s, is the speed factor in per cent.</p>
+<h3>Results</h3>
+<p>In the Strait of Georgia the wind explains 66 % of the hourly along-strait and 48 % of the cross-strait current variance in the
+plume box (67 % and 51 % with the anisotropic model). At low frequency the current moves at 2.61 % of the wind
+speed, -2° from the wind direction (angles counter-clockwise), so almost downwind. The gain peaks at the clockwise inertial frequency
+(1.52 cycles/day, a period of about 16 h) at 5.55 cm/s per m/s, and this inertial ringing decays with an e-folding time of
+2.2 days. In Juan de Fuca the wind at the entrance explains 24 % of the along-strait current (34 % with the
+anisotropic model) and almost none of the cross-strait current, and no inertial response is resolved. The low-frequency response turns -119° from
+the wind, so that winds toward the north at the entrance, the downwelling winds of autumn storms, drive surface water into the strait: the reversal mechanism
+of the El Niño page, Section 4.</p>
+<h3>Comparison with published work and caveats</h3>
+<p>For a 4.5 MHz radar in the Bay of Biscay, Fontan &amp; Cornuelle (2015) found that the wind explained 36–45 % of the current variance, that the anisotropic model
+added 2–16 points (most near the coast), that the low-frequency speed factor was about 1.1 ± 0.2 % with a phase within ±45°, and that inertial ringing decayed with
+an e-folding time of about 2.5 days. The Strait of Georgia plume box responds more strongly, with higher explained variance and a larger speed factor, and its
+inertial ringing decays at about the same rate; as in the Bay of Biscay, the anisotropic model adds little there. A larger speed factor is expected: the 25 MHz
+radar measures roughly the top 0.5 m rather than the 2–3 m of a 4.5 MHz radar (effective depth λ/8π), and the Fraser plume confines wind momentum to a thin
+surface layer; Fontan &amp; Cornuelle also found larger responses in the stratified summer. Sand Heads is a lighthouse station at the edge of the plume, not an
+over-water average. In Juan de Fuca the anisotropic model gains most, as expected in a narrow channel; the response is weak because the surface current there is
+dominated by the estuarine exchange and the tides, and the wind is measured at the entrance rather than over the strait. The explained variance is for box means;
+cell by cell it will be lower.</p>
+
 <h2>Planned updates</h2>
 <ul><li>Extend Fig. 2.4 to 2020–2026 and add the cross-strait sea-level difference as a Juan de Fuca driver in Fig. 2.5.</li>
 <li>Add SEVIP ADCP layers and the 2020–26 SCVIP record by depth to Fig. 2.6.</li>
@@ -115,9 +147,10 @@ does so only in episodes, and the Fraser mainly near the annual period.</p>
 <li>Cummins, P. F. (2025) <a href="https://doi.org/10.1080/07055900.2025.2552478">doi:10.1080/07055900.2025.2552478</a></li>
 <li>Halverson, M. &amp; Pawlowicz, R. (2016) <a href="https://doi.org/10.1080/07055900.2016.1138927">doi:10.1080/07055900.2016.1138927</a> †</li>
 <li>Li, S. &amp; Pawlowicz, R. (2025) <a href="https://doi.org/10.1029/2024jc021432">doi:10.1029/2024JC021432</a> †</li>
+<li>Fontan, A. &amp; Cornuelle, B. (2015) Anisotropic response of surface circulation to wind forcing, as inferred from high-frequency radar currents in the southeastern Bay of Biscay. J. Geophys. Res. Oceans 120, 2945–2957, <a href="https://doi.org/10.1002/2014JC010671">doi:10.1002/2014JC010671</a></li>
 </ul>
 <p class="meta">† checked from the abstract or a summary only; not read in full.</p>
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data twice a week (Mondays and Thursdays); the interpretation was written by hand on the date shown on each page.
-Built 2026-12-24 07:56 UTC.</p></body></html>
+Built 2026-12-24 12:46 UTC.</p></body></html>
