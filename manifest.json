@@ -85,7 +85,7 @@
     "2020-03"
    ],
    "tries": {
-    "2026-12": 4
+    "2026-12": 5
    }
   },
   "SOGCS": {
@@ -264,7 +264,7 @@
     "2012-08"
    ],
    "tries": {
-    "2026-12": 4
+    "2026-12": 5
    }
   },
   "PRCS": {
@@ -387,7 +387,7 @@
     "2019-01"
    ],
    "tries": {
-    "2026-12": 4
+    "2026-12": 5
    }
   }
  },
@@ -2029,6 +2029,72 @@
     "[02:57:18] adcp SCVIP 2026-12: downloaded 1 files, 554 hourly records",
     "[02:57:19] adcp SEVIP 2026-12: downloaded 1 files, 554 hourly records"
    ]
+  },
+  {
+   "finished_utc": "2026-12-24T07:55:32.598795+00:00",
+   "minutes": 4.7,
+   "log_tail": [
+    "[07:55:12] scalar JF2C_ADCP2MHZ 2018: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category ADCP2MHZ was deployed at location JF2C b",
+    "[07:55:13] scalar JF2C_ADCP2MHZ 2017: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category ADCP2MHZ was deployed at location JF2C b",
+    "[07:55:13] scalar JF2C_ADCP2MHZ 2014: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category ADCP2MHZ was deployed at location JF2C b",
+    "[07:55:13] scalar JF2C_ADCP2MHZ 2013: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category ADCP2MHZ was deployed at location JF2C b",
+    "[07:55:14] scalar AS04_CTD 2026: 7054 rows",
+    "[07:55:14] scalar AS04_OXYSENSOR 2026: 7054 rows",
+    "[07:55:15] scalar JF2C_CTD 2026: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[07:55:15] scalar JF2C_CTD 2025: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[07:55:15] scalar JF2C_CTD 2024: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[07:55:16] scalar JF2C_CTD 2023: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[07:55:16] scalar JF2C_OXYSENSOR 2026: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[07:55:16] scalar JF2C_OXYSENSOR 2025: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[07:55:16] scalar JF2C_OXYSENSOR 2024: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[07:55:17] scalar JF2C_OXYSENSOR 2023: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[07:55:17] scalar IONA_WINDMONITOR 2026: 8575 rows",
+    "[07:55:18] scalar FGPPN_CTD 2026: 356 rows",
+    "[07:55:18] scalar FGPPN_CTD 2018: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location FGPPN but n",
+    "[07:55:18] scalar FGPD_CTD 2026: 199 rows",
+    "[07:55:19] scalar NCBC_CTD 2026: 358 rows",
+    "[07:55:19] scalar NCBC_OXYSENSOR 2026: 358 rows",
+    "[07:55:20] scalar NCBC_OXYSENSOR 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[07:55:20] scalar NCBC_OXYSENSOR 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[07:55:20] scalar NCBC_OXYSENSOR 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[07:55:20] scalar NCBC_OXYSENSOR 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[07:55:21] scalar BACND_CTD 2026: 358 rows",
+    "[07:55:21] scalar BACND_CTD 2017: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:21] scalar BACND_CTD 2016: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:22] scalar BACND_CTD 2015: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:22] scalar BACND_CTD 2014: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:22] scalar BACND_CTD 2013: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:23] scalar BACND_CTD 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:23] scalar BACND_CTD 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:23] scalar BACND_CTD 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:23] scalar BACND_CTD 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[07:55:24] scalar BACND_OXYSENSOR 2026: 358 rows",
+    "[07:55:24] scalar BACND_OXYSENSOR 2017: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:24] scalar BACND_OXYSENSOR 2016: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:25] scalar BACND_OXYSENSOR 2015: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:25] scalar BACND_OXYSENSOR 2014: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:25] scalar BACND_OXYSENSOR 2013: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:26] scalar BACND_OXYSENSOR 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:26] scalar BACND_OXYSENSOR 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:26] scalar BACND_OXYSENSOR 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:26] scalar BACND_OXYSENSOR 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[07:55:27] scalar BACAX_CTD 2026: 358 rows",
+    "[07:55:27] scalar BACAX_CTD 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[07:55:27] scalar BACAX_CTD 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[07:55:28] scalar BACAX_CTD 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[07:55:28] scalar BACAX_CTD 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[07:55:29] scalar BACAX_OXYSENSOR 2026: 358 rows",
+    "[07:55:29] scalar BACAX_OXYSENSOR 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[07:55:29] scalar BACAX_OXYSENSOR 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[07:55:29] scalar BACAX_OXYSENSOR 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[07:55:30] scalar BACAX_OXYSENSOR 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[07:55:30] === refill ===",
+    "[07:55:30] === adcp ===",
+    "[07:55:30] === radar ===",
+    "[07:55:30] radar JFCS 2026-12: listed 559, new 559, failed 0, total hours 1114",
+    "[07:55:32] radar SOGCS 2026-12: listed 559, new 557, failed 2, total hours 1110",
+    "[07:55:32] radar PRCS 2026-12: listed 552, new 552, failed 0, total hours 1099"
+   ]
   }
  ],
  "sealevel": {
@@ -2305,14 +2371,14 @@
   ]
  },
  "indices": {
-  "oni.ascii.txt": "2026-12-24T02:00:00",
-  "RONI.ascii.txt": "2026-12-24T02:00:00",
-  "ersst5.nino.mth.91-20.ascii": "2026-12-24T02:00:00",
-  "pna.monthly.txt": "2026-12-24T02:00:00",
-  "pdo.ersst.v5.dat": "2026-12-24T02:00:00",
-  "npgo.txt": "2026-12-24T02:00:00",
-  "meiv2.data": "2026-12-24T02:00:00",
-  "pdo.psl.csv": "2026-12-24T02:00:00"
+  "oni.ascii.txt": "2026-12-24T07:00:00",
+  "RONI.ascii.txt": "2026-12-24T07:00:00",
+  "ersst5.nino.mth.91-20.ascii": "2026-12-24T07:00:00",
+  "pna.monthly.txt": "2026-12-24T07:00:00",
+  "pdo.ersst.v5.dat": "2026-12-24T07:00:00",
+  "npgo.txt": "2026-12-24T07:00:00",
+  "meiv2.data": "2026-12-24T07:00:00",
+  "pdo.psl.csv": "2026-12-24T07:00:00"
  },
  "linep_fetched": "2026-12-18T04:00:00",
  "cproof": {
