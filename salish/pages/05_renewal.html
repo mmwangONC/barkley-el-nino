@@ -116,6 +116,35 @@ this site.</div>
 mean a weaker or warmer renewal. The indicators to watch through spring 2027 are the Bakun spring transition (Fig. 5.3), the density and oxygen at AS04 (this
 figure), and whether the 300 m temperature at SCVIP drops in spring as it does in normal years (Fig. 5.1).</p>
 
+<h2>4b. Spiciness and oxygen of the deep water in spring</h2>
+<figure><img src="fig/fig_spice_oxygen.png" alt="Spring oxygen against spiciness"><figcaption><b>Figure 5.4b.</b> April–June means of oxygen (µmol/kg) against
+spiciness (TEOS-10 spiciness0) at AS04 (eastern Juan de Fuca, ~113 dbar), SEVIP (170 m) and SCVIP (300 m), one point per year with at least 45 days of CTD and
+oxygen data. Black: least-squares fit; dashed: slopes of −11 and −13 µmol/kg per 0.1 kg/m³ found over the Vancouver Island slope by Maier et al. (2026), drawn
+through the mean. The AS04 value for 2026 (open red circle) is from a deployment whose oxygen calibration has not been checked, and is not used in the fit.</figcaption></figure>
+<h3>Methods</h3>
+<p>Over the continental slope off Vancouver Island, spring oxygen on the σθ 26.0–26.6 isopycnals falls by about 11–13 µmol/kg for every 0.1 kg/m³ increase in
+spiciness, because the warmer, saltier water of southern origin carries less oxygen (<a href="https://doi.org/10.5194/egusphere-2026-4197">Maier, Ianson &amp; Hamme 2026</a>, preprint). ONC's moorings measure at a fixed depth rather than
+on an isopycnal, and at a fixed depth spiciness also changes when isopycnals move up or down. The fit is therefore repeated with potential density as a second
+predictor: a slope that holds with density fixed reflects a change of water mass rather than heave. Oxygen in mL/L is converted to µmol/kg with the potential density.</p>
+<h3>Results</h3>
+<p>At SCVIP (300 m) spring oxygen falls by {{so_scvip_slope}} ± {{so_scvip_ci}} µmol/kg per 0.1 of spiciness (95 % interval; r = {{so_scvip_r}},
+n = {{so_scvip_n}} springs, {{so_scvip_years}}), and by {{so_scvip_slope_sig}} ± {{so_scvip_se_sig}} µmol/kg (standard error) with density held fixed;
+spiciness and density are almost uncorrelated there (r = {{so_scvip_r_spice_sig}}). The springs of 2010, 2015 and 2016 combine high spiciness with low oxygen, and
+in spring 2026 the 300 m water was the spiciest of the record (spiciness0 {{so_scvip_spice_2026}}, median {{so_scvip_spice_med}}) with oxygen of
+{{so_scvip_o2_2026}} µmol/kg (median {{so_scvip_o2_med}}). At AS04 the slope is {{so_as04_slope}} ± {{so_as04_ci}} µmol/kg per 0.1 (r = {{so_as04_r}},
+n = {{so_as04_n}}), not significant at the 95 % level, and it cannot be separated from heave: there spiciness and density rise together (r =
+{{so_as04_r_spice_sig}}), and with density held fixed the slope is {{so_as04_slope_sig}} ± {{so_as04_se_sig}}. The lowest AS04 spring oxygen, in 2021, came in the
+year near-bottom hypoxia covered more than half of the Washington–Oregon shelf (<a href="https://doi.org/10.1038/s41598-024-54476-0">Barth et al. 2024</a>).
+At SEVIP (170 m) there is no relation (slope {{so_sevip_slope}} ± {{so_sevip_ci}}, r = {{so_sevip_r}}, n = {{so_sevip_n}}).</p>
+<h3>Comparison with published work and caveats</h3>
+<p>The SCVIP slope has the same sign as the relation over the continental slope and is smaller, though within the uncertainty of both. A smaller slope is expected inside the strait: the deep water
+of the Strait of Georgia is shelf water mixed in Haro Strait with fresher, oxygen-rich water from above (<a href="https://doi.org/10.4319/lo.2014.59.1.0211">Johannessen
+et al. 2014</a>), which narrows both the spiciness and the oxygen range, and oxygen there is also drawn down by respiration between renewals. The 170 m water at
+SEVIP lies within the intermediate layer that winter mixing and the Fraser reach, so its spiciness reflects mixing more than source. With one point per year the
+records are short (10–17 springs) and the intervals wide. For 2027, the SCVIP relation gives a first-order expectation: if spicier water of southern origin
+reaches the sills in spring, as the continental-slope records suggest (Section 4; El Niño page, Section 2c), the spring oxygen at 300 m should be lower by about
+{{so_scvip_slope}} µmol/kg for every 0.1 increase in spiciness.</p>
+
 <h2>5. Water-mass view</h2>
 <figure><img src="fig/fig_ts.png" alt="T-S"><figcaption><b>Figure 5.5.</b> Daily T–S and oxygen–salinity at SCVIP (~300 m), 2026 (red) against
 {{rec_start}}–2025 (grey). Grey lines: σθ, from a quadratic fit to ONC's own σθ.</figcaption></figure>
@@ -142,5 +171,7 @@ more than 300 days of data; least-squares trend of the minima over complete year
 <li>Ayranci, K. &amp; Dashtgard, S. E. (2020) <a href="https://doi.org/10.1038/s41598-020-63123-3">Sci. Rep., doi:10.1038/s41598-020-63123-3</a> †</li>
 <li>Masson, D. (2002) <a href="https://doi.org/10.1006/ecss.2001.0833">Estuar. Coast. Shelf Sci., doi:10.1006/ecss.2001.0833</a></li>
 <li>Johannessen, S. C., Masson, D. and Macdonald, R. W. (2014) Oxygen in the deep Strait of Georgia, 1951–2009. <a href="https://doi.org/10.4319/lo.2014.59.1.0211">Limnol. Oceanogr., doi:10.4319/lo.2014.59.1.0211</a></li>
+<li>Maier, M., Ianson, D. &amp; Hamme, R. C. (2026) Linking spiciness and oxygen variability on isopycnals off Vancouver Island. EGUsphere preprint, <a href="https://doi.org/10.5194/egusphere-2026-4197">doi:10.5194/egusphere-2026-4197</a></li>
+<li>Barth, J. A. et al. (2024) Sci. Rep. 14, 3798, <a href="https://doi.org/10.1038/s41598-024-54476-0">doi:10.1038/s41598-024-54476-0</a></li>
 </ul>
 <p class="meta">† checked from the abstract or a summary only; not read in full. Bakun index: NOAA PFEL via the CoastWatch ERDDAP server.</p>

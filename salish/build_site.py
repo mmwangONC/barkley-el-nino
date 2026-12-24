@@ -62,9 +62,9 @@ def fill(text, M):
 def run_figures():
     style.apply()
     os.makedirs(FIG, exist_ok=True)
-    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_bulletin, fig_events, fig_catalog, fig_renewal_events, fig_wavelet, fig_pathway, fig_offshore
+    import fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_bulletin, fig_events, fig_catalog, fig_renewal_events, fig_wavelet, fig_pathway, fig_offshore, fig_spice_oxygen, fig_wind_response
     M = {}
-    for mod in (fig_bulletin, fig_events, fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_catalog, fig_renewal_events, fig_wavelet, fig_pathway, fig_offshore):
+    for mod in (fig_bulletin, fig_events, fig_elnino, fig_twolayer, fig_deep, fig_surface, fig_drivers, fig_inventory, fig_catalog, fig_renewal_events, fig_wavelet, fig_pathway, fig_offshore, fig_spice_oxygen, fig_wind_response):
         try:
             M.update(mod.build(FIG))
         except Exception as e:
