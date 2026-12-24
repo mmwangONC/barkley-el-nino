@@ -704,6 +704,25 @@ def do_tideforecast(D, M, sid="9449880"):
         log(f"tide forecast {sid}: {s.index.min():%Y-%m-%d} to {s.index.max():%Y-%m-%d}")
 
 
+def _on_the_hour(s):
+    """Hourly values from 6-min preliminary water levels, matching the verified hourly_height
+    product: the reading at HH:00, or, where it is missing, a linear interpolation between the
+    readings on either side of HH:00 if both lie within 12 min of it; otherwise left empty.
+    (A plain resample('h').mean() labels each hour by its start while its readings centre near
+    HH:27, which shifts the tide by about half an hour and leaves a false semidiurnal oscillation
+    of 15-35 cm in the non-tidal residual.)"""
+    s = s.dropna()
+    hours = pd.date_range(s.index.min().ceil("h"), s.index.max().floor("h"), freq="h")
+    inst = s[s.index.minute == 0].reindex(hours)
+    t = s.index.values
+    i = np.searchsorted(t, hours.values)                       # first reading at or after HH:00
+    ok = (i > 0) & (i < len(t))
+    i = np.clip(i, 1, len(t) - 1)
+    near = ok & ((hours.values - t[i - 1]) <= np.timedelta64(12, "m")) & ((t[i] - hours.values) <= np.timedelta64(12, "m"))
+    interp = pd.Series(np.interp(hours.values.astype("int64"), t.astype("int64"), s.values), index=hours).where(near)
+    return inst.fillna(interp)
+
+
 def do_sealevel(D, M):
     st_all = M.setdefault("sealevel", {})
     for sid, (name, y0) in TIDE_STATIONS.items():
@@ -722,7 +741,7 @@ def do_sealevel(D, M):
                     prelim = []
                     while c < b:
                         s = _coops(sid, "water_level", c, min(c + pd.Timedelta(days=30), b))
-                        if s is not None: prelim.append(s.resample("h").mean())
+                        if s is not None: prelim.append(_on_the_hour(s))
                         c += pd.Timedelta(days=30)
                     if prelim:
                         p_ = pd.concat(prelim); p_ = p_[p_.index > (last if wl is not None else a - pd.Timedelta(hours=1))]
