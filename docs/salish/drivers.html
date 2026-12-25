@@ -27,7 +27,7 @@ table{border-collapse:collapse;font-size:14px;margin:10px 0}td,th{border:1px sol
 <div class="key"><b>Summary.</b> The two radar-covered straits are run by different forcing. In Juan de Fuca Strait the tides carry 82 % of
 the surface-current variance, and 80–94 % near the bottom. The small subtidal remainder at the surface is best explained by the
 outer-coast (remote) wind at a few days' lag, not by the local wind. Over the Strait of Georgia plume only 22 % of the variance is tidal, and
-the local wind explains 29 % of the total (72 % of the day-to-day, subtidal current; most of the remaining variance, 37 % of the total, is sub-daily but not tidal: inertial and sea-breeze currents, plume fronts and eddies). In the interior of the Strait of Georgia (100–275 m) the currents are again more
+the local wind explains 29 % of the total (72 % of the day-to-day, subtidal current; most of the remaining variance, 37 % of the total, is sub-daily but not tidal: inertial and sea-breeze currents, plume fronts and eddies; the solar-day cycle of the plume current is only 1.63–1.89 cm/s and barely changes between summer and winter, Section 5b). In the interior of the Strait of Georgia (100–275 m) the currents are again more
 than 90 % tidal. Fraser discharge and the spring–neap cycle add little to the box-mean currents at any level (Surface ↔ deep page for the deep spring–neap signal).</div>
 
 <h2>1. Where the energy is: rotary spectra</h2>
@@ -98,7 +98,7 @@ contours: 95 % level against AR1 red noise (Monte Carlo). Pale areas: cone of in
 interpolated (including the 11-day radar gap of 4–14 July 2022); interpolated stretches longer than 5 days are hatched and left out of the numbers below.
 Rebuilt twice a week.</figcaption></figure>
 <p>In the 2–10 day weather band, outside gaps and the cone of influence, the mean coherence with the local wind is 0.78
-(84 % of that area above the 95 % level), with the outer-coast wind 0.42 (25 %) and with the Fraser
+(84 % of that area above the 95 % level), with the outer-coast wind 0.42 (26 %) and with the Fraser
 0.26 (6 %). The local wind controls the plume-box current on weather time scales almost continuously; the outer-coast wind
 does so only in episodes, and the Fraser mainly near the annual period.</p>
 <figure><img src="static/v4_fig17_rotary_depth.png" alt="Rotary vs depth"><figcaption><b>Figure 2.6</b> <span class="static">STATIC</span>. Rotary spectra against depth from the SCVIP 150 kHz ADCP
@@ -137,6 +137,31 @@ over-water average. In Juan de Fuca the anisotropic model gains most, as expecte
 dominated by the estuarine exchange and the tides, and the wind is measured at the entrance rather than over the strait. The explained variance is for box means;
 cell by cell it will be lower.</p>
 
+<h2>5b. The daily cycle over the plume: sea breeze or diurnal tide?</h2>
+<figure><img src="fig/fig_vorticity_s1k1.png" alt="Solar-day and tidal daily cycles"><figcaption><b>Figure 2.8.</b> (a) Amplitudes of the diurnal and semidiurnal
+constituents, including the solar-day frequency S1, from a harmonic fit to the hourly box-mean normalized vorticity ζ/f (×10) and the along- and cross-strait
+surface current over the Fraser-plume box, 2016–2026 (90950 hours). (b) De-tided ζ/f averaged by hour of the local solar day, May–September and
+November–March (mean removed). (c) Sand Heads wind towards the mainland (35°T) averaged the same way.</figcaption></figure>
+<h3>Methods</h3>
+<p>In ten years of hourly HF-radar maps of the Southern California Bight, <a href="https://doi.org/10.1029/2023JC019914">Payandeh et al. (2023)</a> found that vorticity and eddy formation vary most at the solar-day
+frequency S1 (24.00 h) rather than at the diurnal tide K1 (23.93 h), and attributed the daily cycle to the sea breeze. The two frequencies differ by one cycle
+per year and are separated here by a least-squares harmonic fit over 2016–2026 (the radar grid before 2016 differs). The vorticity ζ = ∂v/∂x − ∂u/∂y is computed
+by centred differences on the 1 km grid where all four neighbours have data, divided by f (1.10×10<sup>−4</sup> s<sup>−1</sup>) and averaged over the plume box
+(at least 10 cells). For the seasonal comparison, the tides fitted without S1 are removed and the residual is averaged by hour of the solar day.</p>
+<h3>Results</h3>
+<p>Over the plume the daily cycle is tidal. The S1 amplitude of ζ/f is 0.011, against 0.096 for K1 and 0.101 for M2 (S1/K1 = 0.12).
+For the along-strait current, S1 is 1.63 cm/s and K1 5.66 cm/s; for the cross-strait current, 1.89 and 6.57 cm/s.
+The sea breeze at Sand Heads is strong in summer: the solar-day amplitude of the wind towards the mainland is 0.97 m/s in May–September
+(peak at about 14:00 local solar time) and 0.36 m/s in November–March. The solar-day cycle of the current hardly follows
+it: 1.92 cm/s cross-strait in summer and 1.76 cm/s in winter, and 0.012 against 0.010 for ζ/f.
+The K1 part left in the de-tided residual within each season is 0.006 (summer) and 0.006 (winter), small beside the S1 values.</p>
+<h3>Comparison with published work and caveats</h3>
+<p>The Southern California Bight result does not carry over to the Fraser plume. There the tides are weak and the sea breeze dominates the daily cycle of
+vorticity; in the Strait of Georgia the diurnal and semidiurnal tidal currents are several times larger than any solar-day signal, and the S1 current is about
+the same in winter as in summer, although the sea breeze nearly triples. A season-independent S1 current points to the small radiational tide or to a daily
+cycle in the radar itself (daytime interference changes coverage and noise) rather than to the wind. The box mean averages out eddies smaller than the box, so
+this does not exclude a sea-breeze effect on individual plume fronts and eddies, which an eddy census of the kind made by Payandeh et al. would test.</p>
+
 <h2>Planned updates</h2>
 <ul><li>Extend Fig. 2.4 to 2020–2026 and add the cross-strait sea-level difference as a Juan de Fuca driver in Fig. 2.5.</li>
 <li>Add SEVIP ADCP layers and the 2020–26 SCVIP record by depth to Fig. 2.6.</li>
@@ -148,9 +173,10 @@ cell by cell it will be lower.</p>
 <li>Halverson, M. &amp; Pawlowicz, R. (2016) <a href="https://doi.org/10.1080/07055900.2016.1138927">doi:10.1080/07055900.2016.1138927</a> †</li>
 <li>Li, S. &amp; Pawlowicz, R. (2025) <a href="https://doi.org/10.1029/2024jc021432">doi:10.1029/2024JC021432</a> †</li>
 <li>Fontan, A. &amp; Cornuelle, B. (2015) Anisotropic response of surface circulation to wind forcing, as inferred from high-frequency radar currents in the southeastern Bay of Biscay. J. Geophys. Res. Oceans 120, 2945–2957, <a href="https://doi.org/10.1002/2014JC010671">doi:10.1002/2014JC010671</a></li>
+<li>Payandeh, A. R., Washburn, L., Emery, B. &amp; Ohlmann, J. C. (2023) The occurrence, variability, and potential drivers of submesoscale eddies in the Southern California Bight. J. Geophys. Res. Oceans 128, e2023JC019914, <a href="https://doi.org/10.1029/2023JC019914">doi:10.1029/2023JC019914</a></li>
 </ul>
 <p class="meta">† checked from the abstract or a summary only; not read in full.</p>
 
 <p class="meta">Ocean Networks Canada observations, with NOAA, ECCC and DFO public data. Figures and the numbers in the text are
 rebuilt automatically from the data twice a week (Mondays and Thursdays); the interpretation was written by hand on the date shown on each page.
-Built 2026-12-24 22:07 UTC.</p></body></html>
+Built 2026-12-25 16:22 UTC.</p></body></html>
