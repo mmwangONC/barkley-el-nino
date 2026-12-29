@@ -1,6 +1,6 @@
 # Data catalog
 
-Last harvest: 2026-12-24 22:06 UTC by fetch_onc_data.py. ONC data © Ocean Networks Canada (CC-BY 4.0); other sources as credited.
+Last harvest: 2026-12-29 01:14 UTC by fetch_onc_data.py. ONC data © Ocean Networks Canada (CC-BY 4.0); other sources as credited.
 
 | Path | What | How to read | Files | Latest |
 |---|---|---|---|---|
@@ -18,6 +18,6 @@ Last harvest: 2026-12-24 22:06 UTC by fetch_onc_data.py. ONC data © Ocean Netwo
 | `indices/*` | Climate indices as published: ONI, RONI, Nino regions (CPC), PNA, PDO (NCEI ERSSTv5), NPGO, MEI.v2 | raw text; see each provider's format | 8 | pna.monthly.txt |
 | `bakun/erdUI486hr.csv` | PFEL Bakun upwelling index 48N 125W, 6-hourly | ERDDAP csv (2nd line = units) | 1 | erdUI486hr.csv |
 | `linep/P4_IOS_CTD.csv.gz` | IOS CTD casts at Line P station P4 (48.65N 126.67W), 1972-present | ERDDAP csv (2nd line = units); oxygen DOXYZZ01/DOXMZZ01 mL/L | 1 | P4_IOS_CTD.csv.gz |
-| `cproof/*.nc` | C-PROOF Line P glider gridded profiles, 2023-present deployments | xarray.open_dataset; depth x time; T, S, oxygen_concentration (umol/L), potential_density | 8 | dfo-walle652-20261023_grid.nc |
+| `cproof/*.nc` | C-PROOF Line P glider gridded profiles, 2023-present deployments | xarray.open_dataset; depth x time; T, S, oxygen_concentration (umol/L), potential_density | 9 | dfo-walle652-20261023_grid.nc |
 
 Progress, pending ONC data-product requests and the last run's log are in `manifest.json`.
