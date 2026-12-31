@@ -85,7 +85,7 @@
     "2020-03"
    ],
    "tries": {
-    "2026-12": 8
+    "2026-12": 9
    }
   },
   "SOGCS": {
@@ -264,7 +264,7 @@
     "2012-08"
    ],
    "tries": {
-    "2026-12": 8
+    "2026-12": 9
    }
   },
   "PRCS": {
@@ -387,7 +387,7 @@
     "2019-01"
    ],
    "tries": {
-    "2026-12": 8
+    "2026-12": 9
    }
   }
  },
@@ -1026,7 +1026,7 @@
    ],
    "pending": {},
    "last_to": {
-    "2026-12": "2026-12-29T01:00:00",
+    "2026-12": "2026-12-31T22:00:00",
     "2026-11": "2026-12-01T00:00:00",
     "2026-10": "2026-11-01T00:00:00",
     "2026-09": "2026-10-01T00:00:00",
@@ -1200,7 +1200,7 @@
    ],
    "pending": {},
    "last_to": {
-    "2026-12": "2026-12-29T01:00:00",
+    "2026-12": "2026-12-31T22:00:00",
     "2026-11": "2026-12-01T00:00:00",
     "2026-10": "2026-11-01T00:00:00",
     "2026-09": "2026-10-01T00:00:00",
@@ -1620,76 +1620,10 @@
   }
  },
  "fraser": {
-  "last_day": "2026-12-28",
-  "n_days": 41941
+  "last_day": "2026-12-31",
+  "n_days": 41944
  },
  "runs": [
-  {
-   "finished_utc": "2026-12-18T04:21:41.789710+00:00",
-   "minutes": 48.9,
-   "log_tail": [
-    "[04:12:52] radar SOGCS 2017-07: listed 740, new 740, failed 0, total hours 740 (complete)",
-    "[04:13:03] radar SOGCS 2017-06: listed 719, new 709, failed 10, total hours 709",
-    "[04:13:18] radar SOGCS 2017-05: listed 742, new 742, failed 0, total hours 742 (complete)",
-    "[04:13:32] radar SOGCS 2017-04: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:13:46] radar SOGCS 2017-03: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:13:54] radar SOGCS 2017-02: listed 672, new 672, failed 0, total hours 672 (complete)",
-    "[04:14:03] radar SOGCS 2017-01: listed 744, new 743, failed 1, total hours 743",
-    "[04:14:15] radar SOGCS 2016-12: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:14:26] radar SOGCS 2016-11: listed 720, new 719, failed 1, total hours 719",
-    "[04:14:35] radar SOGCS 2016-10: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:14:45] radar SOGCS 2016-09: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:14:58] radar SOGCS 2016-08: listed 744, new 742, failed 2, total hours 742",
-    "[04:15:10] radar SOGCS 2016-07: listed 744, new 741, failed 3, total hours 741",
-    "[04:15:23] radar SOGCS 2016-06: listed 720, new 700, failed 20, total hours 700",
-    "[04:15:33] radar SOGCS 2016-05: listed 744, new 693, failed 51, total hours 693",
-    "[04:15:44] radar SOGCS 2016-04: listed 720, new 696, failed 24, total hours 696",
-    "[04:15:57] radar SOGCS 2016-03: listed 743, new 742, failed 1, total hours 742",
-    "[04:16:10] radar SOGCS 2016-02: listed 696, new 696, failed 0, total hours 696 (complete)",
-    "[04:16:25] radar SOGCS 2016-01: listed 743, new 743, failed 0, total hours 743 (complete)",
-    "[04:16:37] radar SOGCS 2015-12: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:16:47] radar SOGCS 2015-11: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:16:58] radar SOGCS 2015-10: listed 744, new 742, failed 2, total hours 742",
-    "[04:17:08] radar SOGCS 2015-09: listed 719, new 719, failed 0, total hours 719 (complete)",
-    "[04:17:16] radar SOGCS 2015-08: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:17:24] radar SOGCS 2015-07: listed 686, new 685, failed 1, total hours 685",
-    "[04:17:32] radar SOGCS 2015-06: listed 720, new 679, failed 41, total hours 679",
-    "[04:17:38] radar SOGCS 2015-05: listed 744, new 655, failed 89, total hours 655",
-    "[04:17:45] radar SOGCS 2015-04: listed 714, new 671, failed 43, total hours 671",
-    "[04:17:53] radar SOGCS 2015-03: listed 743, new 724, failed 19, total hours 724",
-    "[04:18:00] radar SOGCS 2015-02: listed 672, new 607, failed 65, total hours 607",
-    "[04:18:09] radar SOGCS 2015-01: listed 744, new 725, failed 19, total hours 725",
-    "[04:18:19] radar SOGCS 2014-12: listed 713, new 701, failed 12, total hours 701",
-    "[04:18:26] radar SOGCS 2014-11: listed 648, new 601, failed 47, total hours 601",
-    "[04:18:35] radar SOGCS 2014-10: listed 684, new 684, failed 0, total hours 684 (complete)",
-    "[04:18:42] radar SOGCS 2014-09: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:18:48] radar SOGCS 2014-08: listed 609, new 608, failed 1, total hours 608",
-    "[04:18:54] radar SOGCS 2014-07: listed 742, new 669, failed 73, total hours 669",
-    "[04:18:58] radar SOGCS 2014-06: listed 562, new 448, failed 114, total hours 448",
-    "[04:19:03] radar SOGCS 2014-05: listed 744, new 597, failed 147, total hours 597",
-    "[04:19:11] radar SOGCS 2014-04: listed 717, new 716, failed 1, total hours 716",
-    "[04:19:15] radar SOGCS 2014-03: listed 305, new 305, failed 0, total hours 305 (complete)",
-    "[04:19:18] radar SOGCS 2014-02: listed 269, new 269, failed 0, total hours 269 (complete)",
-    "[04:19:28] radar SOGCS 2014-01: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:19:38] radar SOGCS 2013-12: listed 744, new 742, failed 2, total hours 742",
-    "[04:19:47] radar SOGCS 2013-11: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:19:57] radar SOGCS 2013-10: listed 744, new 741, failed 3, total hours 741",
-    "[04:20:07] radar SOGCS 2013-09: listed 701, new 656, failed 45, total hours 656",
-    "[04:20:17] radar SOGCS 2013-08: listed 720, new 709, failed 11, total hours 709",
-    "[04:20:26] radar SOGCS 2013-07: listed 744, new 710, failed 34, total hours 710",
-    "[04:20:34] radar SOGCS 2013-06: listed 720, new 520, failed 200, total hours 520",
-    "[04:20:44] radar SOGCS 2013-05: listed 744, new 581, failed 163, total hours 581",
-    "[04:20:54] radar SOGCS 2013-04: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:21:02] radar SOGCS 2013-03: listed 736, new 736, failed 0, total hours 736 (complete)",
-    "[04:21:08] radar SOGCS 2013-02: listed 672, new 672, failed 0, total hours 672 (complete)",
-    "[04:21:14] radar SOGCS 2013-01: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:21:20] radar SOGCS 2012-12: listed 744, new 744, failed 0, total hours 744 (complete)",
-    "[04:21:26] radar SOGCS 2012-11: listed 720, new 718, failed 2, total hours 718",
-    "[04:21:31] radar SOGCS 2012-10: listed 743, new 741, failed 2, total hours 741",
-    "[04:21:37] radar SOGCS 2012-09: listed 720, new 720, failed 0, total hours 720 (complete)",
-    "[04:21:41] radar SOGCS 2012-08: listed 741, new 738, failed 3, total hours 738"
-   ]
-  },
   {
    "finished_utc": "2026-12-18T07:56:15.078530+00:00",
    "minutes": 185.8,
@@ -2227,6 +2161,72 @@
     "[01:11:56] adcp: 1 requests pending at ONC, checking again in 3 min",
     "[01:14:57] adcp SCVIP 2026-12: downloaded 1 files, 673 hourly records"
    ]
+  },
+  {
+   "finished_utc": "2026-12-31T22:50:50.119009+00:00",
+   "minutes": 9.8,
+   "log_tail": [
+    "[22:44:28] scalar JF2C_CTD 2025: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[22:44:28] scalar JF2C_CTD 2024: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[22:44:28] scalar JF2C_CTD 2023: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location JF2C but no",
+    "[22:44:29] scalar JF2C_OXYSENSOR 2026: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[22:44:29] scalar JF2C_OXYSENSOR 2025: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[22:44:29] scalar JF2C_OXYSENSOR 2024: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[22:44:30] scalar JF2C_OXYSENSOR 2023: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location JF2C ",
+    "[22:44:30] scalar IONA_WINDMONITOR 2026: 8758 rows",
+    "[22:44:31] scalar FGPPN_CTD 2026: 357 rows",
+    "[22:44:31] scalar FGPPN_CTD 2018: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location FGPPN but n",
+    "[22:44:32] scalar FGPD_CTD 2026: 199 rows",
+    "[22:44:32] scalar NCBC_CTD 2026: 365 rows",
+    "[22:44:33] scalar NCBC_OXYSENSOR 2026: 365 rows",
+    "[22:44:33] scalar NCBC_OXYSENSOR 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[22:44:33] scalar NCBC_OXYSENSOR 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[22:44:34] scalar NCBC_OXYSENSOR 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[22:44:34] scalar NCBC_OXYSENSOR 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location NCBC ",
+    "[22:44:35] scalar BACND_CTD 2026: 365 rows",
+    "[22:44:35] scalar BACND_CTD 2017: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:35] scalar BACND_CTD 2016: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:36] scalar BACND_CTD 2015: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:36] scalar BACND_CTD 2014: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:36] scalar BACND_CTD 2013: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:36] scalar BACND_CTD 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:37] scalar BACND_CTD 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:37] scalar BACND_CTD 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:37] scalar BACND_CTD 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACND but n",
+    "[22:44:38] scalar BACND_OXYSENSOR 2026: 365 rows",
+    "[22:44:38] scalar BACND_OXYSENSOR 2017: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:39] scalar BACND_OXYSENSOR 2016: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:39] scalar BACND_OXYSENSOR 2015: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:39] scalar BACND_OXYSENSOR 2014: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:40] scalar BACND_OXYSENSOR 2013: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:40] scalar BACND_OXYSENSOR 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:40] scalar BACND_OXYSENSOR 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:41] scalar BACND_OXYSENSOR 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:41] scalar BACND_OXYSENSOR 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACND",
+    "[22:44:42] scalar BACAX_CTD 2026: 365 rows",
+    "[22:44:42] scalar BACAX_CTD 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[22:44:42] scalar BACAX_CTD 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[22:44:43] scalar BACAX_CTD 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[22:44:43] scalar BACAX_CTD 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category CTD was deployed at location BACAX but n",
+    "[22:44:43] scalar BACAX_OXYSENSOR 2026: 365 rows",
+    "[22:44:44] scalar BACAX_OXYSENSOR 2012: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[22:44:44] scalar BACAX_OXYSENSOR 2011: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[22:44:44] scalar BACAX_OXYSENSOR 2010: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[22:44:45] scalar BACAX_OXYSENSOR 2009: HTTP 400: {\n    \"errors\": [\n        {\n            \"errorCode\": 127,\n            \"errorMessage\": \"A device with category OXYSENSOR was deployed at location BACAX",
+    "[22:44:45] === refill ===",
+    "[22:44:45] === adcp ===",
+    "[22:44:45] adcp SCVIP 2026-12: requested 2026-12-29 01:00 to 2026-12-31 22:00 (est. 884 kB)",
+    "[22:44:46] adcp SEVIP 2026-12: requested 2026-12-29 01:00 to 2026-12-31 22:00 (est. 884 kB)",
+    "[22:44:46] === radar ===",
+    "[22:44:46] radar JFCS 2026-12: listed 570, new 0, failed 0, total hours 570",
+    "[22:44:47] radar SOGCS 2026-12: listed 570, new 0, failed 2, total hours 568",
+    "[22:44:47] radar PRCS 2026-12: listed 563, new 0, failed 0, total hours 563",
+    "[22:44:47] adcp: 2 requests pending at ONC, checking again in 3 min",
+    "[22:47:47] adcp SCVIP 2026-12: still processing at ONC",
+    "[22:47:49] adcp SEVIP 2026-12: downloaded 1 files, 742 hourly records",
+    "[22:47:49] adcp: 1 requests pending at ONC, checking again in 3 min",
+    "[22:50:50] adcp SCVIP 2026-12: downloaded 1 files, 742 hourly records"
+   ]
   }
  ],
  "sealevel": {
@@ -2503,14 +2503,14 @@
   ]
  },
  "indices": {
-  "oni.ascii.txt": "2026-12-29T01:00:00",
-  "RONI.ascii.txt": "2026-12-29T01:00:00",
-  "ersst5.nino.mth.91-20.ascii": "2026-12-29T01:00:00",
-  "pna.monthly.txt": "2026-12-29T01:00:00",
-  "pdo.ersst.v5.dat": "2026-12-29T01:00:00",
-  "npgo.txt": "2026-12-29T01:00:00",
-  "meiv2.data": "2026-12-29T01:00:00",
-  "pdo.psl.csv": "2026-12-29T01:00:00"
+  "oni.ascii.txt": "2026-12-31T22:00:00",
+  "RONI.ascii.txt": "2026-12-31T22:00:00",
+  "ersst5.nino.mth.91-20.ascii": "2026-12-31T22:00:00",
+  "pna.monthly.txt": "2026-12-31T22:00:00",
+  "pdo.ersst.v5.dat": "2026-12-31T22:00:00",
+  "npgo.txt": "2026-12-31T22:00:00",
+  "meiv2.data": "2026-12-31T22:00:00",
+  "pdo.psl.csv": "2026-12-31T22:00:00"
  },
  "linep_fetched": "2026-12-18T04:00:00",
  "cproof": {
